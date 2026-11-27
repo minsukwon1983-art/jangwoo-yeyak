@@ -14,8 +14,15 @@
   const q = new URLSearchParams(location.search);
   if (q.get('k')){ localStorage.setItem('jv_key', q.get('k')); q.delete('k');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); }
-  const KEY = localStorage.getItem('jv_key') || '';
+  // 같은 주소(github.io)의 휴대폰 마이크 화면(jw_k)·장우 운영판 임원 링크(jc_k)를 한 번 연 브라우저면 그 열쇠를 같이 쓴다
+  const KEY = localStorage.getItem('jv_key') || localStorage.getItem('jw_k') || localStorage.getItem('jc_k') || '';
   window.JV_REMOTE = true;
+  if (!KEY) addEventListener('DOMContentLoaded', () => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:rgba(40,8,16,.92);border:1px solid #ff4d6a;color:#ffd6dc;padding:14px 22px;font:16px "Malgun Gothic",sans-serif;border-radius:10px;text-align:center;line-height:1.6';
+    d.innerHTML = '🔑 이 컴퓨터는 아직 열쇠가 없습니다.<br>지메일의 <b>장우 운영판(임원) 링크</b>나 <b>[장우 예약] 버튼 링크</b>를 이 컴퓨터에서 한 번 열고,<br>다시 이 화면을 열어 주세요.';
+    document.body.appendChild(d);
+  });
   const real = window.fetch.bind(window);
   const hm = () => new Date().toTimeString().slice(0, 5);
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
