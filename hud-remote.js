@@ -1,0 +1,86 @@
+/* 🛰 자비스 화면 — 원격판 (2026-11-28 대표 "학교 노트북에도 어제 화면 해줘")
+   사무실 컴퓨터의 자비스HUD.py 서버 없이, 어느 컴퓨터 브라우저에서든 같은 화면을 띄운다.
+   /api/* 요청을 가로채 Apps Script 웹 앱(휴대폰 자비스·운영판과 같은 곳)으로 바로 묻는다.
+   - 예약: ?p=cal (손님 이름은 첫 글자만 보이게 가림, 전화번호는 쓰지 않음)
+   - 매장 매출: ?p=offline
+   - 말 걸기: POST (휴대폰 [장우 예약] 마이크와 같은 자비스)
+   - 목소리: 브라우저 기본 한국어 목소리 (사무실의 낮은 자비스 목소리는 사무실 컴퓨터에서만)
+   - 택배 건수·자동화 불빛·컴퓨터 상태는 사무실 컴퓨터 안의 자료라 원격판에는 없다.
+   열쇠는 이 파일에 넣지 않는다: 주소 끝 ?k=열쇠 로 한 번 열면 그 브라우저에 기억하고 주소에서 지운다. */
+(() => {
+  const h = location.hostname;
+  if (h === '127.0.0.1' || h === 'localhost') return;   // 사무실 서버로 열렸으면 원래대로
+  const API = 'https://script.google.com/macros/s/AKfycbwPOkSzu48JYIuWm_2B0cKNOdfr_rwQ3VTt1shG05Ew1wMB92dqQj2maYzbq36Mw0-_/exec';
+  const q = new URLSearchParams(location.search);
+  if (q.get('k')){ localStorage.setItem('jv_key', q.get('k')); q.delete('k');
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); }
+  const KEY = localStorage.getItem('jv_key') || '';
+  window.JV_REMOTE = true;
+  const real = window.fetch.bind(window);
+  const hm = () => new Date().toTimeString().slice(0, 5);
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const mask = n => { n = String(n || '').trim(); if (!n || n.includes('확인')) return '이름 확인'; return n.length > 1 ? n[0] + '*'.repeat(n.length - 1) : n; };
+  const ok = v => String(v || '').startsWith('✅');
+  const json = o => new Response(JSON.stringify(o), {headers: {'Content-Type': 'application/json'}});
+  const ST = {resv: null, money: null, mkt: null, updated: {}}, last = {resv: 0, money: 0, mkt: 0};
+
+  async function resv(){
+    const now = new Date(), tm = new Date(now.getTime() + 864e5), today = ymd(now), tmr = ymd(tm);
+    const months = [...new Set([today.slice(0, 7), tmr.slice(0, 7)])];
+    let rows = [];
+    for (const m of months){ const j = await (await real(API + '?p=cal&m=' + m + '&k=' + encodeURIComponent(KEY))).json(); rows = rows.concat(j.rows || []); }
+    const live = rows.filter(x => x.status !== '취소' && x.status !== '노쇼');
+    const pick = d => live.filter(x => x.date === d).sort((a, b) => String(a.time).localeCompare(String(b.time)))
+      .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check)}));
+    const t = pick(today), n = pick(tmr);
+    return {today: t, tomorrow: n, todayPeople: t.reduce((a, x) => a + x.people, 0), tomorrowPeople: n.reduce((a, x) => a + x.people, 0),
+            warnCount: live.filter(x => (x.date || '') >= today && !ok(x.check)).length};
+  }
+  async function money(){
+    const j = await (await real(API + '?p=offline&k=' + encodeURIComponent(KEY))).json();
+    const m = (j.months || [{}]).slice(-1)[0];
+    return {live: j.live || [], month: m.month, biz: (m.biz || []).map(b => ({name: b.name, sales: b.sales})), readAt: String(j.readAt || '').slice(16, 21)};
+  }
+  async function mkt(){ try{ return await (await real('mkt.json?' + Date.now())).json(); }catch(e){ return {}; } }
+  async function refresh(force){
+    const jobs = [['resv', resv, 120e3], ['money', money, 600e3], ['mkt', mkt, 1800e3]];
+    await Promise.all(jobs.map(async ([k, fn, every]) => {
+      if (!force && Date.now() - last[k] < every) return;
+      last[k] = Date.now();
+      try{ ST[k] = await fn(); ST.updated[k] = hm(); }catch(e){ console.warn('자비스 원격', k, e); }
+    }));
+  }
+  let first = refresh(true);
+  function status(){
+    return {resv: ST.resv, ship: null, money: ST.money, mkt: ST.mkt || {}, updated: ST.updated,
+      lights: [{name: '원격 보기', ok: !!KEY, note: KEY ? '노트북 · 휴대폰 어디서나' : '열쇠 없음 — 메일의 주소로 여세요'},
+               {name: '예약 장부', ok: !!ST.resv, note: '노션 · 2분마다'},
+               {name: '매장 매출', ok: !!ST.money, note: '포스 · 10분마다'},
+               {name: '인터넷', ok: navigator.onLine, note: '이 컴퓨터'}],
+      log: [{t: hm(), tag: '원격', msg: '사무실 컴퓨터 상태(택배·불빛)는 사무실 화면에서 보입니다'}],
+      sys: {cpu: 0, ram: 0, disk: 0}, now: new Date().toISOString()};
+  }
+  async function post(body){
+    const r = await real(API, {method: 'POST', body: JSON.stringify(Object.assign({key: KEY, who: '권민수'}, body))});
+    return r.text();
+  }
+  window.fetch = async (url, opt) => {
+    const u = String(url);
+    if (!u.startsWith('/api/')) return real(url, opt);
+    try{
+      if (u.startsWith('/api/status')){ await first; refresh(false); return json(status()); }
+      if (u.startsWith('/api/show')) return json({ok: true});
+      if (u.startsWith('/api/results')){
+        const since = Number(new URL(u, location.href).searchParams.get('since') || 0);
+        try{ return json(JSON.parse(await post({type: 'jvresults', since}))); }catch(e){ return json({ok: false}); }
+      }
+      if (u.startsWith('/api/ask')){
+        const text = (JSON.parse((opt && opt.body) || '{}').text || '').trim();
+        let reply = (await post({mode: text.startsWith('본부') ? 'hq' : '', text})).replace(/\n?#job:\S*/g, '').trim();
+        try{ const j = JSON.parse(reply); reply = j.reply || j.text || j.message || reply; }catch(e){}
+        return json({reply: reply || '네, 알겠어요.'});
+      }
+    }catch(e){ return json({error: String(e)}); }
+    return new Response('', {status: 404});
+  };
+})();
