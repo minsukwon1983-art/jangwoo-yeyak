@@ -1,0 +1,82 @@
+# 💻 노트북을 메인(사무실) 컴퓨터와 같이 쓰게 맞추는 도구 (2026-11-28 대표 "노트북도 항상 메인이랑 같이 써야 하니 셋팅")
+# 노트북 PowerShell 에 한 줄:  irm https://minsukwon1983-art.github.io/jangwoo-yeyak/laptop.ps1 | iex
+# 하는 일 (여러 번 돌려도 안전):
+#   1) 업무 폴더(GitHub 비공개 저장소) 찾기 — 없으면 받아 옴
+#   2) 최신으로 받기 + 30분마다·켤 때마다 저절로 받는 작업 스케줄러 '장우 저장소 받기'
+#   3) 바탕화면·시작 메뉴에 '자비스 화면' (메인과 같은 화면, 인터넷 주소판)
+#   4) 결과를 docs/PC/노트북.md 에 적어 올림 → 메인 컴퓨터 자비스가 확인
+# 비밀번호·열쇠는 다루지 않는다.
+$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+function Write-Step($m) { Write-Host "▶ $m" -ForegroundColor Cyan }
+$HUD = 'https://minsukwon1983-art.github.io/jangwoo-yeyak/hud.html'
+$REPO = 'minsukwon1983-art/jangwoo-automation'
+$log = @()
+
+# 0) git / gh
+$git = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $git -and (Test-Path 'C:\Program Files\Git\cmd\git.exe')) { $git = 'C:\Program Files\Git\cmd\git.exe' }
+if (-not $git) {
+  Write-Step 'Git 설치 중 (처음 한 번)'
+  winget install -e --id Git.Git --silent --accept-package-agreements --accept-source-agreements | Out-Null
+  $git = 'C:\Program Files\Git\cmd\git.exe'
+}
+$gh = (Get-Command gh -ErrorAction SilentlyContinue).Source
+if (-not $gh -and (Test-Path 'C:\Program Files\GitHub CLI\gh.exe')) { $gh = 'C:\Program Files\GitHub CLI\gh.exe' }
+
+# 1) 업무 폴더 찾기
+Write-Step '업무 폴더 찾는 중'
+$cands = @("$env:USERPROFILE\OneDrive\문서\장우-업무자동화", "$env:USERPROFILE\Documents\장우-업무자동화",
+           "$env:USERPROFILE\OneDrive\Documents\장우-업무자동화", "$env:USERPROFILE\문서\장우-업무자동화")
+$dir = $cands | Where-Object { Test-Path (Join-Path $_ '.git') } | Select-Object -First 1
+if (-not $dir) {
+  $dir = "$env:USERPROFILE\Documents\장우-업무자동화"
+  Write-Step "폴더가 없어 GitHub 에서 받는 중 → $dir"
+  if (-not $gh) { winget install -e --id GitHub.cli --silent --accept-package-agreements --accept-source-agreements | Out-Null; $gh = 'C:\Program Files\GitHub CLI\gh.exe' }
+  & $gh auth status 2>$null; if ($LASTEXITCODE -ne 0) { Write-Host '  GitHub 로그인 창이 뜨면 [Authorize] 를 눌러 주세요' -ForegroundColor Yellow; & $gh auth login -w -p https -h github.com }
+  & $gh repo clone $REPO $dir
+}
+$log += "폴더: $dir"
+
+# 2) 최신으로 받기 + 자동 받기
+Write-Step '최신 내용 받는 중'
+& $git -C $dir pull --rebase --autostash -q 2>&1 | Out-Null
+$log += "받기: " + $(if ($LASTEXITCODE -eq 0) { '성공' } else { '실패 (충돌 또는 로그인)' })
+$cmd = "-NoProfile -WindowStyle Hidden -Command `"& '$git' -C '$dir' pull --rebase --autostash -q`""
+$act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $cmd
+$t1 = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$t2 = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 30)
+$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+Register-ScheduledTask -TaskName '장우 저장소 받기' -Action $act -Trigger $t1, $t2 -Settings $set -Force | Out-Null
+$log += "자동 받기: 작업 스케줄러 '장우 저장소 받기' (켤 때 + 30분마다)"
+
+# 3) 자비스 화면 바로가기
+Write-Step '자비스 화면 바로가기 만드는 중'
+$chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+            "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$sh = New-Object -ComObject WScript.Shell
+foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+  $l = $sh.CreateShortcut((Join-Path $p '자비스 화면.lnk'))
+  if ($chrome) { $l.TargetPath = $chrome; $l.Arguments = "--app=$HUD --start-maximized"; $l.IconLocation = "$chrome,0" }
+  else { $l.TargetPath = $HUD }
+  $l.Description = '장우 J.A.R.V.I.S. 화면 (메인 컴퓨터와 같은 화면)'
+  $l.Save()
+}
+$log += "자비스 화면: 바탕화면·시작 메뉴 바로가기 (" + $(if ($chrome) { '크롬 앱 창' } else { '기본 브라우저' }) + ")"
+
+# 4) 결과 기록 → 메인 자비스가 봄
+$md = Join-Path $dir 'docs\PC\노트북.md'
+New-Item -ItemType Directory -Force (Split-Path $md) | Out-Null
+$py = (Get-Command python -ErrorAction SilentlyContinue).Source
+$body = @("# 노트북 셋팅 결과", "", "- 마지막 실행: $(Get-Date -Format 'yyyy-MM-dd HH:mm')", "- 컴퓨터: $env:COMPUTERNAME / 사용자 $env:USERNAME",
+          "- git: $git", "- gh: $(if ($gh) { $gh } else { '없음' })", "- 파이썬: $(if ($py) { $py } else { '없음' })",
+          "- 구글 드라이브 G: $(if (Test-Path 'G:\') { '있음' } else { '없음' })", "- 크롬: $(if ($chrome) { '있음' } else { '없음' })", "") + ($log | ForEach-Object { "- $_" })
+[IO.File]::WriteAllLines($md, $body, (New-Object Text.UTF8Encoding $false))
+& $git -C $dir add -- 'docs/PC/노트북.md' | Out-Null
+& $git -C $dir commit -q -m "노트북 셋팅 결과 ($env:COMPUTERNAME)" | Out-Null
+& $git -C $dir push -q 2>&1 | Out-Null
+$log | ForEach-Object { Write-Host "  ✔ $_" -ForegroundColor Green }
+
+Write-Step '자비스 화면을 엽니다'
+if ($chrome) { Start-Process $chrome "--app=$HUD --start-maximized" } else { Start-Process $HUD }
+Write-Host "`n다 됐습니다. 화면 위에 빨간 열쇠 안내가 보이면 지메일의 '[장우 예약] 마이크 버튼 새 링크' 메일에서 대표님 링크를 한 번 눌러 주세요." -ForegroundColor Yellow
