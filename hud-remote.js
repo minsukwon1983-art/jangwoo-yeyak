@@ -49,8 +49,13 @@
     return {live: j.live || [], month: m.month, biz: (m.biz || []).map(b => ({name: b.name, sales: b.sales})), readAt: String(j.readAt || '').slice(16, 21)};
   }
   async function mkt(){ try{ return await (await real('mkt.json?' + Date.now())).json(); }catch(e){ return {}; } }
+  // 사무실 컴퓨터가 1분마다 맡겨 두는 것: 택배 건수·자동화 불빛·작업 기록·컴퓨터 상태
+  async function office(){
+    const j = await (await real(API + '?p=hud&k=' + encodeURIComponent(KEY))).json();
+    return j.snap || null;
+  }
   async function refresh(force){
-    const jobs = [['resv', resv, 120e3], ['money', money, 600e3], ['mkt', mkt, 1800e3]];
+    const jobs = [['resv', resv, 120e3], ['money', money, 600e3], ['mkt', mkt, 1800e3], ['office', office, 60e3]];
     await Promise.all(jobs.map(async ([k, fn, every]) => {
       if (!force && Date.now() - last[k] < every) return;
       last[k] = Date.now();
@@ -59,6 +64,11 @@
   }
   let first = refresh(true);
   function status(){
+    const O = ST.office;
+    if (O) return {resv: ST.resv, ship: O.ship, money: ST.money, mkt: ST.mkt || {},
+      updated: Object.assign({}, ST.updated, {ship: (O.updated || {}).ship}),
+      lights: (O.lights || []).concat([{name: '사무실 연결', ok: true, note: O.at + ' 기준 · 1분마다'}]),
+      log: O.log || [], sys: O.sys || {cpu: 0, ram: 0, disk: 0}, now: new Date().toISOString()};
     return {resv: ST.resv, ship: null, money: ST.money, mkt: ST.mkt || {}, updated: ST.updated,
       lights: [{name: '원격 보기', ok: !!KEY, note: KEY ? '노트북 · 휴대폰 어디서나' : '열쇠 없음 — 메일의 주소로 여세요'},
                {name: '예약 장부', ok: !!ST.resv, note: '노션 · 2분마다'},
