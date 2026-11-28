@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1795825263"></script>
+<script src="hud-remote.js?v=1795825561"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -652,8 +652,12 @@ async function handle(text){
 async function run(cmd){
   busy = true; stopRec(); setMode('think'); cap(cmd, '<span style="color:#ffb648">생각 중…</span>');
   let reply = local(cmd);
-  if (!reply){ try{ reply = (await (await fetch('/api/ask', {method:'POST', body: JSON.stringify({text: cmd})})).json()).reply; }
-    catch(e){ reply = '지금 서버 연결이 안 돼요.'; } }
+  // 🧠 11/28 대표 "자비스 화면에서도 다 되게": 예약 일(넣기·바꾸기·현황)은 빠른 자비스가 바로, 나머지(웹 검색·조사·만들기·업무)는 전부 본부 자비스(사무실 Claude)에게
+  const quick = /예약|룸|자리|몇 팀|몇팀/.test(cmd) && !/^본부/.test(cmd);
+  const send = quick ? cmd : '본부 ' + cmd.replace(/^본부[\s,]*/, '');
+  if (!reply){ try{ reply = (await (await fetch('/api/ask', {method:'POST', body: JSON.stringify({text: send})})).json()).reply; }
+    catch(e){ reply = '지금 서버 연결이 안 돼요.'; }
+    if (!quick && /넘겼어요/.test(reply || '')){ pending++; reply = '본부 자비스에게 넘겼어요. 사무실 컴퓨터에서 처리하고, 끝나면 이 화면에서 말씀드릴게요.'; } }
   cap(cmd, ''); showAns(cmd, reply); busy = false; await speak(reply.replace(/[✅⚠📦🎤💬📝]/g, ''));
 }
 // 화면에 이미 있는 건 바로 대답 (빠름)

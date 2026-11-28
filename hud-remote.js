@@ -93,7 +93,8 @@
       }
       if (u.startsWith('/api/ask')){
         const text = (JSON.parse((opt && opt.body) || '{}').text || '').trim();
-        let reply = (await post({mode: text.startsWith('본부') ? 'hq' : '', text})).replace(/\n?#job:\S*/g, '').trim();
+        const hq = text.startsWith('본부');
+        let reply = (await post({mode: hq ? 'hq' : '', text: hq ? (text.replace(/^본부[\s,]*/, '') || text) : text})).replace(/\n?#job:\S*/g, '').trim();
         try{ const j = JSON.parse(reply); reply = j.reply || j.text || j.message || reply; }catch(e){}
         return json({reply: reply || '네, 알겠어요.'});
       }
