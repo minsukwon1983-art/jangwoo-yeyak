@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1795825882"></script>
+<script src="hud-remote.js?v=1795825903"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -503,7 +503,10 @@ async function wake(){ if (FX.sting()) fetch('/api/show').catch(() => {}); armed
 
 /* ---------- 마이크 크기 (메아리 지우기 켬) ---------- */
 let analyser = null;
-async function micLevel(){ if (window.JV_REMOTE){ $('mic').textContent = 'MIC 끔 · 글로만 (노트북)'; return; } try{
+async function micLevel(){ if (window.JV_REMOTE){ const m = $('mic'); m.style.cursor = 'pointer'; m.title = '눌러서 마이크 켜기/잠그기';
+  m.onclick = () => { localStorage.setItem('hud_mic', MIC_ON() ? '0' : '1'); location.reload(); };
+  if (!MIC_ON()){ m.textContent = '🔒 MIC 잠금 · 누르면 켜짐'; return; } }
+ try{
   const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
   const ac = new AudioContext(), src = ac.createMediaStreamSource(st); analyser = ac.createAnalyser(); analyser.fftSize = 512; src.connect(analyser);
   const buf = new Uint8Array(analyser.fftSize);
@@ -630,7 +633,9 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, want = false, armed = 0, busy = false;
 function stopRec(){ want = false; try{ rec && rec.stop(); }catch(e){} }
 // 🎤 11/28 노트북(원격판)은 늘 듣지 않는다: 동그라미를 누르거나 스페이스를 눌렀을 때만 몇 초 듣고 끈다 (학교에서 옆 사람 말이 섞여 들어감)
-function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE) return;   // 11/28 대표 "노트북은 듣지 말고 글로만" want = true; try{ rec.start(); }catch(e){} }
+// 🎤 11/28 노트북(원격판): 마이크 잠금이 기본. 오른쪽 아래 MIC 글자를 누르면 켜고/잠금. 켜도 늘 듣지 않고 동그라미·스페이스 누를 때만 몇 초
+const MIC_ON = () => !window.JV_REMOTE || localStorage.getItem('hud_mic') === '1';
+function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE && (!MIC_ON() || Date.now() > armed)) return; want = true; try{ rec.start(); }catch(e){} }
 function cap(you, msg){ $('cap').innerHTML = (you ? `<span class="you">“${you}”</span>` : '') + (msg || ''); }
 if (SR){
   rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
