@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1795825561"></script>
+<script src="hud-remote.js?v=1795825868"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -629,7 +629,8 @@ function speak(text){ return new Promise(res => {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, want = false, armed = 0, busy = false;
 function stopRec(){ want = false; try{ rec && rec.stop(); }catch(e){} }
-function startRec(){ if (!SR || busy) return; want = true; try{ rec.start(); }catch(e){} }
+// 🎤 11/28 노트북(원격판)은 늘 듣지 않는다: 동그라미를 누르거나 스페이스를 눌렀을 때만 몇 초 듣고 끈다 (학교에서 옆 사람 말이 섞여 들어감)
+function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE && Date.now() > armed) return; want = true; try{ rec.start(); }catch(e){} }
 function cap(you, msg){ $('cap').innerHTML = (you ? `<span class="you">“${you}”</span>` : '') + (msg || ''); }
 if (SR){
   rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
@@ -638,7 +639,7 @@ if (SR){
     const heard = (fin || inter).trim();
     if (/자비스|재비스|자비즈|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
     if (fin) handle(fin.trim()); };
-  rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
+  rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && Date.now() > armed) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
   rec.onerror = e => { if (e.error === 'not-allowed') $('mic').textContent = 'MIC 허용 필요'; };
 }
 async function handle(text){
@@ -647,7 +648,9 @@ async function handle(text){
   if (m){ cmd = m[1].trim(); if (!cmd){ armed = Date.now() + 8000; setMode('listen'); cap('', '말씀하세요.'); return; } }
   else if (Date.now() < armed){ cmd = text; }
   else return;
-  armed = 0; await run(cmd);
+  armed = 0; if (window.JV_REMOTE) stopRec();
+  if (cmd.replace(/[\s.,!?~]/g, '').length < 5 && !local(cmd)){ cap(cmd, '잘 못 들었어요. 동그라미를 누르고 다시 말씀해 주세요.'); return; }   // 짧은 말·잡음은 본부로 안 보냄
+  await run(cmd);
 }
 async function run(cmd){
   busy = true; stopRec(); setMode('think'); cap(cmd, '<span style="color:#ffb648">생각 중…</span>');
