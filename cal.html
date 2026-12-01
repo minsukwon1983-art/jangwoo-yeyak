@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>장우 운영판</title>
-<meta name="apple-mobile-web-app-title" content="장우 운영판">
+<title>장우 그룹 운영판</title>
+<meta name="apple-mobile-web-app-title" content="장우 그룹 운영판">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,6 +30,8 @@ button{font-family:inherit}
 /* 머리 */
 .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
 .hd img{width:40px;height:40px;border-radius:10px}
+.lgs{display:flex;gap:4px;flex:none}.lgs img{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.login .lgs{justify-content:center;gap:10px}.login .lgs img{margin:0}
 .hd .tt{flex:1;min-width:0}
 .hd .tt b{display:block;font-size:20px;letter-spacing:-.5px}
 .hd .tt span{font-size:14px;color:var(--muted)}
@@ -225,9 +227,9 @@ body.nl .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 <a class="fab" id="fab" href="./" title="예약 넣기" style="display:none">🎤</a>
 <div class="tb"><nav>
   <button data-t="today" class="on"><span class="i">☀️</span>오늘</button>
-  <button data-t="week"><span class="i">🗓️</span>이번 주</button>
-  <button data-t="month"><span class="i">📅</span>달력</button>
-  <button data-t="stats"><span class="i">📊</span>통계</button>
+  <button data-t="week" class="hq-x"><span class="i">🗓️</span>이번 주</button>
+  <button data-t="month" class="hq-x"><span class="i">📅</span>달력</button>
+  <button data-t="stats" class="hq-x"><span class="i">📊</span>통계</button>
   <button data-t="margin" id="tbm" hidden><span class="i">💰</span>마진</button>
   <button data-t="offline" id="tbo" hidden><span class="i">🏪</span>오프라인</button>
   <button data-t="gift" id="tbg" hidden><span class="i">🎁</span>선물</button>
@@ -253,7 +255,7 @@ var HOL = {
 var q = new URLSearchParams(location.search), K = q.get("k") || "", V = q.get("v") || "";
 try { if (K || V) { localStorage.setItem("jc_k", K); localStorage.setItem("jc_v", V); } else { K = localStorage.getItem("jc_k") || ""; V = localStorage.getItem("jc_v") || ""; } } catch (e) {}
 try { if (K && localStorage.getItem("jw_k")) document.getElementById("fab").style.display = "flex"; } catch (e) {}
-if (!(V && !K)) { document.getElementById("tbm").hidden = false; document.getElementById("tbo").hidden = false; document.getElementById("tbg").hidden = false; }  // 💰 마진 탭은 임원 링크·본사 로그인만 (직원용 링크엔 안 보임)
+if (!(V && !K)) { document.getElementById("tbm").hidden = false; document.getElementById("tbo").hidden = false; document.getElementById("tbg").hidden = false; [].forEach.call(document.querySelectorAll(".hq-x"), function (b) { b.remove(); }); }  // 12/1 대표: 임원판은 이번 주·달력·통계 지움 (직원 링크엔 남김)  // 💰 마진 탭은 임원 링크·본사 로그인만 (직원용 링크엔 안 보임)
 
 /* ---------- 로그인 (링크 열쇠가 없을 때: 예전 "장우가든 예약" 앱처럼 발주 앱 본사 계정으로) ---------- */
 var FIREBASE_API_KEY = "AIzaSyD1gPJ1VR0EEEDbi8drWSp5Zew9c2gvTo4";   // 파이어베이스 웹 키 (공개용, 비밀 아님)
@@ -286,7 +288,7 @@ function auth() {
 }
 function showLogin(err) {
   document.querySelector(".tb").hidden = true;
-  app.innerHTML = '<div class="login"><img src="logo-180.png" alt=""><h2>장우 운영판</h2>' +
+  app.innerHTML = '<div class="login"><div class="lgs"><img src="logo-180.png" alt="장우가든"><img src="fnb-192.png" alt="장우 F&B"></div><h2>장우 그룹 운영판</h2>' +
     '<input id="em" type="email" placeholder="이메일 (발주 앱 본사 계정)" autocomplete="username">' +
     '<input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">' +
     '<button id="lg">들어가기</button><div class="err">' + (err || "") + '</div></div>';
@@ -375,7 +377,7 @@ function draw() {
 
 /* ---------- 공통 ---------- */
 function head() {
-  return '<div class="hd"><img src="logo-180.png" alt=""><div class="tt"><b>장우 운영판</b><span>' + lbl(todayStr()) + (V && !K ? " · 직원용" : "") + '</span></div>' +
+  return '<div class="hd"><div class="lgs"><img src="logo-180.png" alt="장우가든"><img src="fnb-192.png" alt="장우 F&B"></div><div class="tt"><b>장우 그룹 운영판</b><span>' + lbl(todayStr()) + (V && !K ? " · 직원용" : "") + '</span></div>' +
     '<button class="ib" onclick="openSearch()" aria-label="검색">🔍</button><button class="ib" onclick="go(true)" aria-label="새로고침">↻</button></div>';
 }
 function row(r, opt) {
