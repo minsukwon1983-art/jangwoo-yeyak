@@ -34,7 +34,7 @@ Write-Step '바탕화면 "장우 명함" 폴더에 명함 파일 저장'
 $desk = [Environment]::GetFolderPath('Desktop')
 $out = Join-Path $desk '장우 명함'
 New-Item -ItemType Directory -Force $out | Out-Null
-foreach ($f in '권민수-명함-인쇄용.pdf','박상미-명함-인쇄용.pdf','박혜진-명함-인쇄용.pdf','박상근-명함-인쇄용.pdf','4명-명함.png','권민수-확정안.png','권민수-명함-확정안.png','노트북-바탕화면.png') {
+foreach ($f in '권민수-명함-인쇄용.pdf','박상미-명함-인쇄용.pdf','박혜진-명함-인쇄용.pdf','박상근-명함-인쇄용.pdf','4명-명함.png','박상미-명함-시안.png','권민수-명함-시안.png','박혜진-명함-시안.png','박상근-명함-시안.png','노트북-바탕화면.png') {
   foreach ($base in @($gd, $src)) { if (-not $base) { continue }; $p = Join-Path $base $f; if (Test-Path $p) { Copy-Item $p $out -Force; break } } }
 
 # 3) 바탕화면 바꾸고 고정
