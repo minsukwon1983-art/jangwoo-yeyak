@@ -40,16 +40,13 @@ foreach ($f in '권민수-명함-인쇄용.pdf','박상미-명함-인쇄용.pdf'
 # 3) 바탕화면 바꾸고 고정
 Write-Step '바탕화면을 명함 그림으로 바꾸고 고정'
 
-$pol = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System'
-New-Item -Path $pol -Force | Out-Null
-Set-ItemProperty -Path $pol -Name Wallpaper -Value $wall
-Set-ItemProperty -Path $pol -Name WallpaperStyle -Value '4'   # 4 = 채우기
-$ad = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\ActiveDesktop'
-New-Item -Path $ad -Force | Out-Null
-Set-ItemProperty -Path $ad -Name NoChangingWallPaper -Value 1 -Type DWord   # 설정에서 바탕화면 못 바꾸게
-Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name Wallpaper -Value $wall
-Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '10'
-Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
+# 레지스트리는 reg.exe 로 (중간 경로까지 만들어 줌, 12/1 노트북에서 ActiveDesktop 경로 없음 오류)
+reg.exe add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v Wallpaper /t REG_SZ /d "$wall" /f | Out-Null
+reg.exe add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\System" /v WallpaperStyle /t REG_SZ /d 4 /f | Out-Null
+reg.exe add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\ActiveDesktop" /v NoChangingWallPaper /t REG_DWORD /d 1 /f | Out-Null
+reg.exe add "HKCU\Control Panel\Desktop" /v Wallpaper /t REG_SZ /d "$wall" /f | Out-Null
+reg.exe add "HKCU\Control Panel\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f | Out-Null
+reg.exe add "HKCU\Control Panel\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f | Out-Null
 Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class JWWall { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int SystemParametersInfo(int a, int b, string c, int d); }' -ErrorAction SilentlyContinue
 [JWWall]::SystemParametersInfo(20, 0, $wall, 3) | Out-Null
 rundll32.exe user32.dll,UpdatePerUserSystemParameters 1, True
