@@ -223,6 +223,7 @@ body{zoom:1.1}   /* 12/1 대표 "글씨 크게" — 화면 전체 10% 크게 */
 .gl .sm{font-size:12.5px;color:var(--muted);margin-top:2px}.gl .r{text-align:right;white-space:nowrap}
 .gl .s{font-weight:800;font-size:14px}.gl .s.주소대기{color:#b06a00}.gl .s.주소완료{color:#1f5fa8}.gl .s.발송{color:#2e8b57}.gl .s.취소{color:#aaa}
 .gl .r button{font-size:12.5px;padding:5px 8px;border-radius:8px;border:1px solid #d6c6ad;background:#fff;margin:4px 0 0 4px}
+.gkt{display:flex;gap:8px;margin:0 16px 12px}.gkt button{flex:1;font-size:18px;font-weight:800;padding:13px;border-radius:16px;border:1.5px solid #ddd0bc;background:#fff;color:var(--muted)}.gkt button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 #gpc{display:none;height:420px;border:1.5px solid #ddd0bc;border-radius:12px;overflow:hidden;margin-top:8px}
 </style>
 </head>
@@ -824,7 +825,8 @@ document.addEventListener("click", function (ev) {
 /* ---------- 🎁 장우 선물하기 (임원만, 2026-12-01 대표 "어플은 장우운영판, 임원들 다 쓰게") ----------
    결제 없이 선물 → 받는 분 휴대폰에 주소 넣기 문자 → 평일 2시 택배 비서가 함께 출고 → 송장 문자.
    서버: POST {type:"gift"} (선물.gs gift_app_api_, 열쇠·본사 로그인 확인). 받는 분 이름·전화는 공개 코드에 없다. */
-var GF = null, gfSel = null, gfN = 1, gfWho = ls("jw_w") || "";
+var GF = null, gfSel = null, gfN = 1, gfWho = ls("jw_w") || "", gfKind = ls("jw_gk") === "샘플" ? "샘플" : "선물";   // 12/1 선물·샘플 칸 나눔
+function gfW() { return gfKind === "샘플" ? { em: "📦", w: "샘플", hero: "셀러·거래처에 샘플을 바로 보내요", note: "받는 분께 \"장우F&B에서 샘플을 보내 드립니다\" 문자가 가요." } : { em: "🎁", w: "선물", hero: "결제 없이 바로 보내요", note: "받는 분께 \"○○님이 선물을 보내셨습니다\" 문자가 가요." }; }
 function gfPost(body) {
   body.type = "gift"; body.who = gfWho;
   return (K ? Promise.resolve(true) : ensureToken()).then(function (ok) {
@@ -849,10 +851,11 @@ function giftOpen(force) {
 function gfDraw() {
   var fam = GF.family || ["권민수", "박혜진", "박상미", "박상근"];
   app.innerHTML = head() +
-    '<div class="hero"><div style="font-size:15px;opacity:.9">결제 없이 바로 보내요</div><div class="big" style="font-size:30px;margin:2px 0 4px">🎁 장우 선물하기</div>' +
-    '<div style="font-size:14px;opacity:.9">받는 분 휴대폰으로 주소 넣기 문자가 가고, 평일 오후 2시 출고 때 함께 나가요.</div></div>' +
+    '<div class="gkt"><button data-gk="선물"' + (gfKind === "선물" ? ' class="on"' : '') + '>🎁 선물</button><button data-gk="샘플"' + (gfKind === "샘플" ? ' class="on"' : '') + '>📦 샘플</button></div>' +
+    '<div class="hero"><div style="font-size:15px;opacity:.9">' + gfW().hero + '</div><div class="big" style="font-size:30px;margin:2px 0 4px">' + gfW().em + ' 장우 ' + gfW().w + '하기</div>' +
+    '<div style="font-size:14px;opacity:.9">' + gfW().note + ' 주소가 들어오면 평일 오후 2시 출고 때 함께 나가요.</div></div>' +
     '<div class="gf" id="gfForm"><h3>보내는 사람</h3><div class="gw" id="gfWho">' + fam.map(function (n) { return '<button data-w="' + esc(n) + '"' + (n === gfWho ? ' class="on"' : '') + '>' + esc(n) + '</button>'; }).join("") + '</div>' +
-    '<h3 style="margin-top:18px">1. 어떤 선물을?</h3><div class="gi" id="gfItems">' + GF.items.map(function (it) { return '<div data-i="' + esc(it.id) + '"' + (it.id === gfSel ? ' class="on"' : '') + '><img src="' + esc(it.img) + '" alt="" loading="lazy">' + esc(it.name) + '</div>'; }).join("") + '</div>' +
+    '<h3 style="margin-top:18px">1. 어떤 ' + gfW().w + '을?</h3><div class="gi" id="gfItems">' + GF.items.map(function (it) { return '<div data-i="' + esc(it.id) + '"' + (it.id === gfSel ? ' class="on"' : '') + '><img src="' + esc(it.img) + '" alt="" loading="lazy">' + esc(it.name) + '</div>'; }).join("") + '</div>' +
     '<div class="gq"><span style="color:var(--muted);font-weight:700">수량</span><button data-q="-1">−</button><b id="gfN">' + gfN + '</b><button data-q="1">＋</button></div>' +
     '<h3 style="margin-top:18px">2. 누구에게?</h3>' +
     '<label>받는 분 이름</label><input id="gfName" placeholder="예: 김철수" autocomplete="off">' +
@@ -862,15 +865,15 @@ function gfDraw() {
     '<div class="gtog"><input type="checkbox" id="gfKnow"><label for="gfKnow" style="margin:0;color:var(--ink);font-size:16px">주소를 내가 알아요 (바로 넣기)</label></div>' +
     '<div id="gfAddrBox" hidden><button class="gbig" style="background:#fff;color:var(--brand);border:1.5px solid var(--brand);font-size:16px;padding:11px" id="gfFind">🔍 주소 찾기</button><div id="gpc"></div>' +
     '<input id="gfAddr" placeholder="주소" style="margin-top:8px"><input id="gfZip" placeholder="우편번호 (모르면 비워 두세요)" inputmode="numeric" style="margin-top:8px"><input id="gfAddr2" placeholder="상세 주소 (동·호수)" style="margin-top:8px"></div>' +
-    '<button class="gbig" id="gfGo">🎁 선물 보내기</button><div id="gfOut"></div></div>' +
-    '<div class="sec" style="padding:10px 14px"><h3>보낸 선물 <span id="gfCnt"></span></h3><div id="gfList"></div></div><div style="height:90px"></div>';
+    '<button class="gbig" id="gfGo">' + gfW().em + ' ' + gfW().w + ' 보내기</button><div id="gfOut"></div></div>' +
+    '<div class="sec" style="padding:10px 14px"><h3>보낸 ' + gfW().w + ' <span id="gfCnt"></span></h3><div id="gfList"></div></div><div style="height:90px"></div>';
   gfList();
 }
 function gfList() {
   var L = document.getElementById("gfList"); if (!L) return;
-  var a = GF.list || [];
+  var a = (GF.list || []).filter(function (g) { return (g.kind || "선물") === gfKind; });
   document.getElementById("gfCnt").textContent = a.length ? "최근 " + a.length + "건" : "";
-  if (!a.length) { L.innerHTML = '<div style="padding:10px 0;color:var(--muted);font-size:14px">아직 보낸 선물이 없어요.</div>'; return; }
+  if (!a.length) { L.innerHTML = '<div style="padding:10px 0;color:var(--muted);font-size:14px">아직 보낸 ' + gfW().w + '이 없어요.</div>'; return; }
   L.innerHTML = a.map(function (g) {
     var bt = "";
     if (g.st === "주소대기") bt += '<button data-rs="' + esc(g.id) + '">문자 다시</button>';
@@ -896,21 +899,22 @@ function gfFindAddr() {
 function gfSend(b) {
   if (!gfWho) return gfShow({ ok: false, msg: "맨 위에서 보내는 사람(내 이름)을 먼저 눌러 주세요." });
   var it = (GF.items || []).filter(function (x) { return x.id === gfSel; })[0];
-  if (!it) return gfShow({ ok: false, msg: "선물할 상품을 골라 주세요." });
-  var f = { item: gfSel, qty: gfN, name: gfV("gfName"), phone: gfV("gfPhone"), from: gfV("gfFrom"), msg: gfV("gfMsg") };
+  if (!it) return gfShow({ ok: false, msg: gfW().w + "로 보낼 상품을 골라 주세요." });
+  var f = { kind: gfKind, item: gfSel, qty: gfN, name: gfV("gfName"), phone: gfV("gfPhone"), from: gfV("gfFrom"), msg: gfV("gfMsg") };
   if (!f.name || f.phone.replace(/\D/g, "").length < 10) return gfShow({ ok: false, msg: "받는 분 이름과 휴대폰 번호를 넣어 주세요." });
   if (document.getElementById("gfKnow").checked) { f.zip = gfV("gfZip"); f.addr = gfV("gfAddr"); f.addr2 = gfV("gfAddr2"); if (f.addr.length < 5) return gfShow({ ok: false, msg: "주소를 넣어 주세요." }); }
-  var sum = f.name + "님께 " + it.name + (gfN > 1 ? " × " + gfN : "") + " 선물";
+  var sum = f.name + "님께 " + it.name + (gfN > 1 ? " × " + gfN : "") + " " + gfW().w;
   if (b.dataset.ask !== sum) { b.dataset.ask = sum; b.className = "gbig ask"; b.textContent = "✅ 네, 보낼게요"; return gfShow({ ok: true, msg: sum + "을 보낼까요?\n맞으면 [네, 보낼게요]를 한 번 더 눌러 주세요." }); }
   b.dataset.ask = ""; b.disabled = true; b.textContent = "보내는 중…";
   gfPost({ op: "send", f: f }).then(function (r) {
-    b.disabled = false; b.className = "gbig"; b.textContent = "🎁 선물 보내기"; gfShow(r);
+    b.disabled = false; b.className = "gbig"; b.textContent = gfW().em + " " + gfW().w + " 보내기"; gfShow(r);
     if (r.ok) { ["gfName", "gfPhone", "gfMsg", "gfZip", "gfAddr", "gfAddr2"].forEach(function (i) { document.getElementById(i).value = ""; }); giftOpen(true); }
-  }).catch(function (e) { b.disabled = false; b.className = "gbig"; b.textContent = "🎁 선물 보내기"; if (!authFail(e)) gfShow({ ok: false, msg: "보내다가 막혔어요. 인터넷을 확인해 주세요." }); });
+  }).catch(function (e) { b.disabled = false; b.className = "gbig"; b.textContent = gfW().em + " " + gfW().w + " 보내기"; if (!authFail(e)) gfShow({ ok: false, msg: "보내다가 막혔어요. 인터넷을 확인해 주세요." }); });
 }
 document.addEventListener("click", function (e) {
   if (tab !== "gift" || !GF || !e.target.closest) return;
   var t;
+  if ((t = e.target.closest("[data-gk]"))) { gfKind = t.getAttribute("data-gk"); ls("jw_gk", gfKind); gfSel = null; gfDraw(); return; }
   if ((t = e.target.closest("[data-w]"))) { gfWho = t.getAttribute("data-w"); ls("jw_w", gfWho); [].forEach.call(document.querySelectorAll("#gfWho button"), function (x) { x.className = x === t ? "on" : ""; }); var fr = document.getElementById("gfFrom"); if (fr && /^장우F&B/.test(fr.value)) fr.value = "장우F&B " + gfWho; return; }
   if ((t = e.target.closest("[data-i]"))) { gfSel = t.getAttribute("data-i"); [].forEach.call(document.querySelectorAll("#gfItems div"), function (x) { x.className = x === t ? "on" : ""; }); return; }
   if ((t = e.target.closest("[data-q]"))) { gfN = Math.max(1, Math.min(20, gfN + (+t.getAttribute("data-q")))); document.getElementById("gfN").textContent = gfN; return; }
