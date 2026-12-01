@@ -1,0 +1,82 @@
+# 신도리코 복합기 "PC로 스캔" 고치기 (2026-12-01, 장우 자비스)
+# 쓰는 법: 윈도우키+R → 아래 한 줄 붙여넣기 → Enter → "예"
+#   powershell -ep bypass -c "irm https://minsukwon1983-art.github.io/jangwoo-yeyak/scan.txt | iex"
+# 하는 일: ① 인터넷을 '개인 네트워크'로 ② 파일 공유 방화벽 열기 ③ 공유 서비스 켜기
+#          ④ 스캔 받을 폴더(C:\스캔)를 이 컴퓨터 사용자에게만 공유 ⑤ 복합기에 넣을 값을 크게 보여 주고 바탕화면에 저장
+# 비밀번호는 읽거나 보내지 않는다. 다른 곳으로 아무것도 보내지 않는다.
+
+$ErrorActionPreference = 'Continue'
+$me = [Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not ([Security.Principal.WindowsPrincipal]$me).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  Start-Process powershell -Verb RunAs -ArgumentList '-NoExit -ep bypass -c "irm https://minsukwon1983-art.github.io/jangwoo-yeyak/scan.txt | iex"'
+  return
+}
+$Host.UI.RawUI.WindowTitle = '복합기 스캔 고치기'
+function Say($t, $c = 'White') { Write-Host $t -ForegroundColor $c }
+Say "`n=== 🖨  신도리코 스캔 고치기 시작 ===`n" Cyan
+
+# 로그인한 사람 (관리자 창이어도 실제 사용자)
+$user = (Get-CimInstance Win32_ComputerSystem).UserName
+if (-not $user) { $user = $me.Name }
+$short = ($user -split '\\')[-1]
+
+# ① 네트워크를 개인으로 (공용이면 복합기가 못 들어옴)
+Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Public' | ForEach-Object {
+  Set-NetConnectionProfile -InterfaceIndex $_.InterfaceIndex -NetworkCategory Private
+  Say "① 인터넷 '$($_.Name)' → 개인 네트워크로 바꿈" Green
+}
+Say "① 네트워크 종류 확인 끝" Green
+
+# ② 파일 및 프린터 공유 방화벽 열기 (한글/영어 윈도우 모두)
+Get-NetFirewallRule -Group '@FirewallAPI.dll,-28502' -ErrorAction SilentlyContinue | Enable-NetFirewallRule
+Say "② 파일 공유 방화벽 열기 끝" Green
+
+# ③ 공유 서비스 켜기
+foreach ($s in 'LanmanServer', 'FDResPub', 'fdPHost') {
+  Set-Service $s -StartupType Automatic -ErrorAction SilentlyContinue
+  Start-Service $s -ErrorAction SilentlyContinue
+}
+Set-SmbServerConfiguration -EnableSMB2Protocol $true -Force -ErrorAction SilentlyContinue
+Say "③ 공유 서비스 켜기 끝" Green
+
+# ④ 스캔 폴더: 이미 공유 폴더가 있으면 그대로 두고, 없으면 C:\스캔 만들어 공유
+$shares = @(Get-SmbShare | Where-Object { $_.Name -notmatch '\$$' -and $_.Name -ne 'print$' })
+if (-not $shares) {
+  $dir = 'C:\스캔'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  New-SmbShare -Name 'scan' -Path $dir -FullAccess $user, 'Administrators' -ErrorAction SilentlyContinue | Out-Null
+  $acl = Get-Acl $dir
+  $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($user, 'Modify', 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
+  Set-Acl $dir $acl
+  $desk = [Environment]::GetFolderPath('Desktop')
+  $ws = New-Object -ComObject WScript.Shell; $lnk = $ws.CreateShortcut("$desk\스캔 폴더.lnk"); $lnk.TargetPath = $dir; $lnk.Save()
+  $shares = @(Get-SmbShare -Name 'scan')
+  Say "④ 스캔 폴더 C:\스캔 을 새로 만들고 공유함 (바탕화면에 '스캔 폴더' 바로가기)" Green
+} else {
+  foreach ($sh in $shares) {
+    Grant-SmbShareAccess -Name $sh.Name -AccountName $user -AccessRight Full -Force -ErrorAction SilentlyContinue | Out-Null
+  }
+  Say "④ 이미 있는 공유 폴더를 씀: $(($shares | ForEach-Object { $_.Name + ' (' + $_.Path + ')' }) -join ', ')" Green
+}
+
+# ⑤ 복합기에 넣을 값
+$ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254*' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
+$msa = (Get-LocalUser -Name $short -ErrorAction SilentlyContinue).PrincipalSource -eq 'MicrosoftAccount'
+$lines = @(
+  "=== 신도리코 주소록 '박상근(PC)' 항목에 넣을 값 ===",
+  "",
+  "호스트(서버) 주소 : $ip",
+  "공유 폴더(경로)   : $(($shares | ForEach-Object { $_.Name }) -join ' 또는 ')",
+  "사용자 이름(ID)   : $short",
+  "비밀번호          : 이 컴퓨터에 윈도우 로그인할 때 쓰는 비밀번호 (PIN 숫자 아님)",
+  "포트              : 445   /  방식: SMB",
+  ""
+)
+if ($msa) { $lines += "※ 이 컴퓨터는 마이크로소프트 계정으로 로그인함 → 사용자 이름에 이메일 주소를 넣어야 할 수 있음" }
+$lines += "컴퓨터 이름 : $env:COMPUTERNAME     만든 때 : $(Get-Date -Format 'yyyy-MM-dd HH:mm')"
+$txt = "$([Environment]::GetFolderPath('Desktop'))\복합기 설정값.txt"
+$lines | Set-Content -Encoding UTF8 $txt
+Say ""
+$lines | ForEach-Object { Say $_ Yellow }
+Say "`n=== 끝 ===  이 화면을 휴대폰으로 찍어 자비스에게 보내 주세요. (바탕화면 '복합기 설정값.txt' 에도 저장됨)" Cyan
+Say "복합기 주소록의 호스트 주소가 위 숫자와 다르면, 복합기에서 그 숫자로만 바꾸면 됩니다." Cyan
