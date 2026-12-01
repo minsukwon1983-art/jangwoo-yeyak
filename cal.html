@@ -199,6 +199,10 @@ body.nl .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .of-mon span{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .of-mon em{font-style:normal}.of-mon i{font-style:normal;font-weight:800}.of-mon i.pos{color:var(--ok)}.of-mon i.neg{color:var(--warn)}
 .of-mon.open{background:#f3ece2}
+body{zoom:1.1}   /* 12/1 대표 "글씨 크게" — 화면 전체 10% 크게 */
+.tsl{margin:0 16px 14px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.tsl h3{margin:0 0 10px;font-size:16px;display:flex;align-items:baseline;gap:8px;color:var(--muted)}.tsl h3 b{font-size:24px;color:var(--brand);letter-spacing:-.5px}.tsl h3 small{margin-left:auto;font-size:13px;font-weight:600}
+.tsl .of-live div{background:var(--bg);box-shadow:none}.tsn{font-size:12px;color:var(--muted);margin-top:8px}
 .gf{margin:0 16px 14px;background:#fff;border-radius:18px;padding:14px 16px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
 .gf h3{margin:2px 0 10px;font-size:17px;color:var(--brand)}
 .gf label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px;font-weight:700}
@@ -346,6 +350,7 @@ function need(months, force) { return Promise.all(months.map(function (m) { retu
 function rowsOn(ds) { return (cache[ym(ds)] || []).filter(function (r) { return r.date === ds; }); }
 
 function go(force) {
+  if (force) OF = null;   // ↻ 누르면 매출도 새로
   if (!K && !V && !ls("jw_refresh") && !idToken) { showLogin(); return; }
   if (tab === "margin") { marginOpen(); return; }
   if (tab === "offline") { offlineOpen(); return; }
@@ -408,12 +413,33 @@ function mealSecs(list, opt) {
   return h;
 }
 
+/* ---------- 💰 오늘 매출 (임원·본사만, 12/1 대표 "오늘 탭에 오늘 매출도") — 포스 30분마다 → ?p=offline 의 live ---------- */
+var ofLoading = false;
+function ofLoad() {
+  if (ofLoading) return; ofLoading = true;
+  auth().then(function (a) { return fetch(API + "?p=offline" + a); }).then(function (r) { return r.json(); }).then(function (j) {
+    ofLoading = false; if (!j.ok) return;
+    OF = j; var done = j.months.filter(function (m) { return !m.partial; });
+    ofMonth = (done[done.length - 1] || j.months[j.months.length - 1]).month; ofOpen["m" + ofMonth] = true;
+    if (tab === "today") draw(); else if (tab === "offline") ofDraw();
+  }, function () { ofLoading = false; });
+}
+function todaySales() {
+  if (V && !K) return "";
+  if (!OF || !OF.live) { ofLoad(); return '<div class="tsl"><h3>💰 오늘 매출</h3><div class="msg" style="padding:6px 0"><span class="spin"></span> 불러오는 중…</div></div>'; }
+  var tot = OF.live.reduce(function (s, x) { return s + (x.today || 0); }, 0), yd = OF.live.reduce(function (s, x) { return s + (x.yday || 0); }, 0);
+  return '<div class="tsl"><h3>💰 오늘 매출 <b>' + ofWon(tot) + '</b><small>어제 ' + ofWon(yd) + '</small></h3><div class="of-live" style="padding:0">' +
+    OF.live.map(function (s) { return '<div><span>' + esc(s.name) + '</span><b>' + ofWon(s.today) + '</b><span>어제 ' + ofWon(s.yday) + '</span></div>'; }).join("") +
+    '</div><div class="tsn">포스에서 계산 끝난 금액 · 30분마다 들어와요 (아직 계산 안 한 테이블은 빠짐)' + (OF.readAt && !isNaN(new Date(OF.readAt)) ? ' · 마지막 ' + new Date(OF.readAt).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Seoul' }) : '') + '</div></div>';
+}
+
 /* ---------- 오늘 ---------- */
 function vToday() {
   var t = todayStr(), list = rowsOn(t), L = list.filter(live);
   var lu = L.filter(function (r) { return r.meal === "점심"; }), di = L.filter(function (r) { return r.meal !== "점심"; });
   var h = '<div class="hero"><div class="lb">오늘 예약' + (HOL[t] ? " · " + HOL[t] : "") + '</div><div class="big">' + L.length + '팀 <small>· ' + sum(L) + '명</small></div>' +
     '<div class="sp"><div>☀️ 점심<b>' + lu.length + '팀 ' + sum(lu) + '명</b></div><div>🌙 저녁<b>' + di.length + '팀 ' + sum(di) + '명</b></div></div></div>';
+  h += todaySales();
   var nm = nowMin(), nx = L.filter(function (r) { return mins(r.time) >= nm - 10 && r.status !== "방문 완료"; })[0];
   if (nx) {
     var d = mins(nx.time) - nm;
@@ -584,7 +610,7 @@ go();
    고치면 회사 구글에 저장해 가족 모두에게 똑같이 보인다. 비용 = 사는 값 ÷ 사는 양 × 한 번 쓰는 양 */
 var MG = null, MG_SAVED = "", mgTimer = null, mgState = "";
 var MG_P = { handon: "한돈양념구이", bulgogi: "소불고기", la: "LA갈비" };
-var MG_C = { mall: "자사몰", naver: "네이버", kakao: "카카오 선물하기", group: "공구 (셀러)" };
+var MG_C = { mall: "자사몰", naver: "네이버", coupang: "쿠팡", kakao: "카카오 선물하기", group: "공구 (셀러)" };  // 쿠팡 12/1 대표 추가
 var mgUi = { prod: "handon", ch: "naver", packs: 2, monthly: 100, vat: true };
 try { var mu = JSON.parse(localStorage.getItem("jc_mg_ui")); if (mu && mu.prod) mgUi = mu; } catch (e) {}
 var MG_FIELDS = [["meatPrice", "고기 1kg 시세", "원"], ["meatKg", "한 번에 쓰는 고기", "kg"], ["ratio", "팩 속 고기 비율", "%"], ["packG", "한 팩 무게", "g"],
@@ -619,7 +645,8 @@ function marginOpen() {
   auth().then(function (a) { return fetch(API + "?p=margin" + a); }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.ok) throw new Error(j.error || "server");
     if (!j.data) throw new Error("empty");
-    MG = j.data; MG_SAVED = j.saved || ""; if (tab === "margin") mgDraw();
+    MG = j.data; MG_SAVED = j.saved || ""; if (!MG.c.coupang) MG.c.coupang = { fee: 10.8, ship: 3500 };  // 쿠팡 기본값: 식품 판매수수료 약 10.8%(부가세 포함 어림), 고치면 저장
+    if (tab === "margin") mgDraw();
   }).catch(function (e) {
     if (authFail(e)) return;
     var m = String(e && e.message);
@@ -669,13 +696,13 @@ function mgCalc() {
   var cands = (((MG.cands || {})[mgUi.prod] || {})[mgUi.packs] || []).slice();
   if (cands.indexOf(price) < 0) cands.push(price);
   cands.sort(function (a, b) { return a - b; });
-  var tb = "<tr><th>값</th><th>자사몰</th><th>네이버</th><th>카카오</th></tr>";
+  var tb = "<tr><th>값</th><th>자사몰</th><th>네이버</th><th>쿠팡</th><th>카카오</th></tr>";
   cands.forEach(function (v) {
-    tb += '<tr class="' + (v === price ? "now" : "") + '"><td>' + mgWon(v) + "</td>" + ["mall", "naver", "kakao"].map(function (k) {
+    tb += '<tr class="' + (v === price ? "now" : "") + '"><td>' + mgWon(v) + "</td>" + ["mall", "naver", "coupang", "kakao"].map(function (k) {
       var x = mgProfit(v, k, mgUi.packs, pc, p.supply); return '<td class="' + (x.profit >= 0 ? "pos" : "neg") + '">' + mgWon(x.profit) + "</td>"; }).join("") + "</tr>";
   });
   var g = mgProfit(0, "group", mgUi.packs, pc, p.supply);
-  tb += '<tr><td>공구 ' + mgWon(p.supply) + '/팩</td><td colspan="3" class="' + (g.profit >= 0 ? "pos" : "neg") + '">' + mgWon(g.profit) + "</td></tr>";
+  tb += '<tr><td>공구 ' + mgWon(p.supply) + '/팩</td><td colspan="4" class="' + (g.profit >= 0 ? "pos" : "neg") + '">' + mgWon(g.profit) + "</td></tr>";
   set("mgCmp", tb);
   MG.m.sauce.forEach(function (row, i) { set("mgsc-" + i, mgWon(mgSauce(row))); });
   ["wrap", "box"].forEach(function (k) { MG.m[k].forEach(function (row, i) { set("mg" + k + "c-" + i, mgWon(row[1] * row[2])); }); });
@@ -768,7 +795,7 @@ function ofMonthCards(M) {
     h += '<div class="of-bar">' + seg(b.buy, OF_COL.buy) + seg(b.spend, OF_COL.spend) + seg(b.labor || 0, OF_COL.labor) + seg(Math.max(0, net), OF_COL.net) + '</div>';
     h += '<div class="of-leg"><span><i style="background:' + OF_COL.buy + '"></i>매입</span><span><i style="background:' + OF_COL.spend + '"></i>지출</span><span><i style="background:' + OF_COL.labor + '"></i>인건비</span><span><i style="background:' + OF_COL.net + '"></i>순이익</span></div>';
     h += '<div class="of-row"><span class="k">매출 (부가세 뺌)</span><b>' + ofWon(b.sales) + '</b></div>';
-    [["buy", "− 매입 (식자재·물품)"], ["spend", "− 지출 (임대·마케팅·수수료 등)"]].forEach(function (x) {
+    [["buy", "− 매입 (식자재·물품)"], ["spend", "− 지출 (법인카드·임대·마케팅·수수료 등)"]].forEach(function (x) {
       var key = ofMonth + b.biz + x[0], list = b.items[x[0]] || [];
       h += '<div class="of-row"><span class="k"><i style="background:' + OF_COL[x[0]] + '"></i>' + x[1] + (list.length ? '<button data-ofx="' + key + '">' + (ofOpen[key] ? "접기" : list.length + "건 ▾") + '</button>' : '') + '</span><span>' + ofWon(b[x[0]]) + '</span></div>';
       if (ofOpen[key]) h += '<div class="of-items">' + list.map(function (it) { return '<div><span>' + esc(it.v) + (it.memo ? '<em>' + esc(it.memo.replace("(우리 회사끼리)", "")) + '</em>' : '') + '</span><span>' + ofWon(it.amt) + '</span></div>'; }).join("") + '</div>';
