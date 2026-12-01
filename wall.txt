@@ -1,0 +1,57 @@
+# 💻 노트북 명함 바탕화면 + 명함 파일 저장 (2026-12-01 대표 "명함을 활용한 노트북 바탕화면, 고정되게, 명함 파일은 노트북에 저장")
+# 노트북 PowerShell 에 한 줄:  irm https://minsukwon1983-art.github.io/jangwoo-yeyak/wall.txt | iex
+# 하는 일 (여러 번 돌려도 안전):
+#   1) 업무 폴더(비공개 저장소) 찾아서 최신으로 받기
+#   2) 명함 그림·인쇄용 PDF 를 바탕화면 '장우 명함' 폴더에 저장
+#   3) 바탕화면 그림을 명함 그림으로 바꾸고, 바뀌지 않게 고정(내 계정 정책)
+# 그림·전화번호는 공개 주소에 올리지 않는다 (비공개 저장소에서 꺼냄). 비밀번호는 다루지 않는다.
+$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+function Write-Step($m) { Write-Host "▶ $m" -ForegroundColor Cyan }
+
+$git = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $git -and (Test-Path 'C:\Program Files\Git\cmd\git.exe')) { $git = 'C:\Program Files\Git\cmd\git.exe' }
+$cands = @("$env:USERPROFILE\OneDrive\문서\장우-업무자동화", "$env:USERPROFILE\Documents\장우-업무자동화",
+           "$env:USERPROFILE\OneDrive\Documents\장우-업무자동화", "$env:USERPROFILE\문서\장우-업무자동화")
+$dir = $cands | Where-Object { Test-Path (Join-Path $_ '.git') } | Select-Object -First 1
+if (-not $dir) { Write-Host '업무 폴더가 없습니다. 먼저 노트북 셋팅 한 줄을 돌려 주세요:' -ForegroundColor Yellow
+  Write-Host 'irm https://minsukwon1983-art.github.io/jangwoo-yeyak/laptop.txt | iex'; return }
+
+Write-Step "최신으로 받는 중 ($dir)"
+if ($git) { & $git -C $dir pull -q 2>$null }
+$src = Join-Path $dir 'docs\명함\2026-12'
+$wallSrc = Join-Path $src '노트북-바탕화면.png'
+if (-not (Test-Path $wallSrc)) { Write-Host '바탕화면 그림이 아직 안 받아졌습니다. 1~2분 뒤 다시 돌려 주세요.' -ForegroundColor Yellow; return }
+
+# 2) 명함 파일 저장
+Write-Step '바탕화면 "장우 명함" 폴더에 명함 파일 저장'
+$desk = [Environment]::GetFolderPath('Desktop')
+$out = Join-Path $desk '장우 명함'
+New-Item -ItemType Directory -Force $out | Out-Null
+foreach ($f in '권민수-명함-인쇄용.pdf','박상미-명함-인쇄용.pdf','박혜진-명함-인쇄용.pdf','박상근-명함-인쇄용.pdf','4명-명함.png','권민수-확정안.png','노트북-바탕화면.png') {
+  $p = Join-Path $src $f; if (Test-Path $p) { Copy-Item $p $out -Force } }
+
+# 3) 바탕화면 바꾸고 고정
+Write-Step '바탕화면을 명함 그림으로 바꾸고 고정'
+$keep = Join-Path $env:LOCALAPPDATA '장우'; New-Item -ItemType Directory -Force $keep | Out-Null
+$wall = Join-Path $keep '장우-명함-바탕화면.png'
+Copy-Item $wallSrc $wall -Force
+$pol = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System'
+New-Item -Path $pol -Force | Out-Null
+Set-ItemProperty -Path $pol -Name Wallpaper -Value $wall
+Set-ItemProperty -Path $pol -Name WallpaperStyle -Value '4'   # 4 = 채우기
+$ad = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\ActiveDesktop'
+New-Item -Path $ad -Force | Out-Null
+Set-ItemProperty -Path $ad -Name NoChangingWallPaper -Value 1 -Type DWord   # 설정에서 바탕화면 못 바꾸게
+Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name Wallpaper -Value $wall
+Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '10'
+Set-ItemProperty -Path 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class JWWall { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int SystemParametersInfo(int a, int b, string c, int d); }' -ErrorAction SilentlyContinue
+[JWWall]::SystemParametersInfo(20, 0, $wall, 3) | Out-Null
+rundll32.exe user32.dll,UpdatePerUserSystemParameters 1, True
+
+Write-Host ''
+Write-Host '✅ 끝났습니다.' -ForegroundColor Green
+Write-Host "  · 바탕화면: 명함 그림으로 바꾸고 고정 (안 바뀌어 보이면 로그아웃 후 다시 로그인)"
+Write-Host "  · 명함 파일: 바탕화면 '장우 명함' 폴더"
+Write-Host "  · 고정 풀기: 자비스에게 '노트북 바탕화면 고정 풀어'"
