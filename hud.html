@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796134874"></script>
+<script src="hud-remote.js?v=1796135068"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -622,10 +622,17 @@ function speak(text){ return new Promise(res => {
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); setMode('idle'); setTimeout(startRec, 400); res(); };
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
-  const say = () => { // 예비·원격판: 브라우저 목소리
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; const vs = speechSynthesis.getVoices(); u.voice = vs.find(v => /InJoon/i.test(v.name)) || vs.find(v => /ko-KR/i.test(v.lang) && /Online|Natural/i.test(v.name)) || vs.find(v => /ko/i.test(v.lang)) || null; u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); };   // 12/1 노트북 엣지: 사무실과 같은 인준 목소리
+  let fin = false; const end = () => { if (!fin){ fin = true; done(); } };
+  const say = async () => { // 예비·원격판: 브라우저 목소리 (12/1 노트북 엣지: 사무실과 같은 인준 목소리)
+    let vs = speechSynthesis.getVoices();
+    if (!vs.length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1500); }), vs = speechSynthesis.getVoices();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR';
+    u.voice = vs.find(v => /InJoon/i.test(v.name)) || vs.find(v => /ko-KR/i.test(v.lang) && /Online|Natural/i.test(v.name)) || vs.find(v => /ko/i.test(v.lang)) || null;
+    u.onend = end; u.onerror = e => { if (window.JV_REMOTE) $('mic').textContent = '🔇 소리 막힘(' + (e.error || '') + ') · 화면을 한 번 클릭'; end(); };
+    speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u);
+    setTimeout(end, 4000 + text.length*260); };   // 소리가 끝내 안 나도 SPEAKING 에 멈추지 않게
   if (window.JV_REMOTE){ say(); return; }   // 원격판은 사무실 서버 목소리(/api/tts)가 없으니 바로 엣지 목소리
-  audio.src = '/api/tts?t=' + encodeURIComponent(text); audio.onended = done; audio.onerror = say;
+  audio.src = '/api/tts?t=' + encodeURIComponent(text); audio.onended = end; audio.onerror = say;
   audio.play().catch(say);
 }); }
 
@@ -681,6 +688,7 @@ function local(c){
   if (/몇 시|시간/.test(c) && c.length < 12){ const d = new Date(); return `지금은 ${d.getHours()}시 ${d.getMinutes()}분이에요.`; }
   if (/날씨/.test(c) && window.WX) return `남양주 진접은 ${window.WX}예요.`;
   if (/안녕|고마워|수고/.test(c) && c.length < 12) return '네, 대표님. 언제든 불러 주세요.';
+  if (/들리|들려|테스트|시험/.test(c) && c.length < 16) return '네, 대표님. 잘 들립니다.';   // 12/1 노트북 마이크 시험은 본부로 안 보냄
   return '';
 }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
