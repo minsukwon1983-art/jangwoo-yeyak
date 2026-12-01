@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796126228"></script>
+<script src="hud-remote.js?v=1796134581"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -622,10 +622,11 @@ function speak(text){ return new Promise(res => {
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); setMode('idle'); setTimeout(startRec, 400); res(); };
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
-  audio.src = '/api/tts?t=' + encodeURIComponent(text); audio.onended = done;
-  audio.onerror = () => { // 예비: 윈도우 기본 목소리
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.onend = done; speechSynthesis.speak(u); };
-  audio.play().catch(audio.onerror);
+  const say = () => { // 예비·원격판: 브라우저 목소리
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; const vs = speechSynthesis.getVoices(); u.voice = vs.find(v => /InJoon/i.test(v.name)) || vs.find(v => /ko-KR/i.test(v.lang) && /Online|Natural/i.test(v.name)) || vs.find(v => /ko/i.test(v.lang)) || null; u.onend = done; u.onerror = done; speechSynthesis.cancel(); speechSynthesis.speak(u); };   // 12/1 노트북 엣지: 사무실과 같은 인준 목소리
+  if (window.JV_REMOTE){ say(); return; }   // 원격판은 사무실 서버 목소리(/api/tts)가 없으니 바로 엣지 목소리
+  audio.src = '/api/tts?t=' + encodeURIComponent(text); audio.onended = done; audio.onerror = say;
+  audio.play().catch(say);
 }); }
 
 /* ---------- 듣기 (크롬 무료 음성 인식) ---------- */
@@ -634,8 +635,8 @@ let rec = null, want = false, armed = 0, busy = false;
 function stopRec(){ want = false; try{ rec && rec.stop(); }catch(e){} }
 // 🎤 11/28 노트북(원격판)은 늘 듣지 않는다: 동그라미를 누르거나 스페이스를 눌렀을 때만 몇 초 듣고 끈다 (학교에서 옆 사람 말이 섞여 들어감)
 // 🎤 11/28 노트북(원격판): 마이크 잠금이 기본. 오른쪽 아래 MIC 글자를 누르면 켜고/잠금. 켜도 늘 듣지 않고 동그라미·스페이스 누를 때만 몇 초
-const MIC_ON = () => !window.JV_REMOTE || localStorage.getItem('hud_mic') === '1';
-function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE && (!MIC_ON() || Date.now() > armed)) return; want = true; try{ rec.start(); }catch(e){} }
+const MIC_ON = () => !window.JV_REMOTE || localStorage.getItem('hud_mic') !== '0';   // 12/1 대표 노트북 마이크 설치 → 원격판도 기본 켜짐, MIC 글자 누르면 잠금
+function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE && !MIC_ON()) return; want = true; try{ rec.start(); }catch(e){} }   // 12/1 원격판도 켜져 있으면 늘 듣고 '자비스'로 부름
 function cap(you, msg){ $('cap').innerHTML = (you ? `<span class="you">“${you}”</span>` : '') + (msg || ''); }
 if (SR){
   rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
@@ -644,7 +645,7 @@ if (SR){
     const heard = (fin || inter).trim();
     if (/자비스|재비스|자비즈|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
     if (fin) handle(fin.trim()); };
-  rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && Date.now() > armed) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
+  rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && !MIC_ON()) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
   rec.onerror = e => { if (e.error === 'not-allowed') $('mic').textContent = 'MIC 허용 필요'; };
 }
 async function handle(text){
@@ -653,7 +654,7 @@ async function handle(text){
   if (m){ cmd = m[1].trim(); if (!cmd){ armed = Date.now() + 8000; setMode('listen'); cap('', '말씀하세요.'); return; } }
   else if (Date.now() < armed){ cmd = text; }
   else return;
-  armed = 0; if (window.JV_REMOTE) stopRec();
+  armed = 0;
   if (cmd.replace(/[\s.,!?~]/g, '').length < 5 && !local(cmd)){ cap(cmd, '잘 못 들었어요. 동그라미를 누르고 다시 말씀해 주세요.'); return; }   // 짧은 말·잡음은 본부로 안 보냄
   await run(cmd);
 }
