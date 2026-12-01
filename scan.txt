@@ -59,10 +59,22 @@ if (-not $shares) {
   Say "④ 이미 있는 공유 폴더를 씀: $(($shares | ForEach-Object { $_.Name + ' (' + $_.Path + ')' }) -join ', ')" Green
 }
 
+# ⑥ 신도리코 커넥트(sindohConnect) 스캔은 '다운로드\sindohScan' 에 들어온다 → 바탕화면에 '스캔 파일' 바로가기
+$prof = (Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like "*\$short" } | Select-Object -First 1).LocalPath
+if (-not $prof) { $prof = $env:USERPROFILE }
+$sd = Join-Path $prof 'Downloads\sindohScan'
+if (Test-Path $sd) {
+  $ws2 = New-Object -ComObject WScript.Shell; $l2 = $ws2.CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\스캔 파일.lnk"); $l2.TargetPath = $sd; $l2.Save()
+  Say "⑥ 신도리코 스캔 파일은 '$sd' 에 들어와요 → 바탕화면 '스캔 파일' 바로가기 만듦" Green
+}
+$agentUp = [bool](Get-NetTCPConnection -LocalPort 50443 -State Listen -ErrorAction SilentlyContinue)
+Say ("⑥ 신도리코 스캔 프로그램(50443) " + $(if ($agentUp) { '켜져 있음' } else { '꺼져 있음 → 시작 메뉴에서 sindohConnect 를 켜 주세요' })) $(if ($agentUp) { 'Green' } else { 'Red' })
+
 # ⑤ 복합기에 넣을 값
 $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254*' -and $_.PrefixOrigin -ne 'WellKnown' } | Select-Object -First 1).IPAddress
 $msa = (Get-LocalUser -Name $short -ErrorAction SilentlyContinue).PrincipalSource -eq 'MicrosoftAccount'
 $lines = @(
+  "(복합기 주소록의 이 컴퓨터 호스트 주소가 아래 숫자와 같아야 스캔이 들어옵니다)",
   "=== 신도리코 주소록 '박상근(PC)' 항목에 넣을 값 ===",
   "",
   "호스트(서버) 주소 : $ip",
