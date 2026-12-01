@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796082530"></script>
+<script src="hud-remote.js?v=1796126002"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -318,7 +318,7 @@ async function status(){ try{
   const M = s.money; if (M){ const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(2) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
     const L2 = M.live || []; $('m0').textContent = won(L2[0] && L2[0].today); $('m1').textContent = won(L2[1] && L2[1].today);
     const mo = +(M.month || '').slice(5) || ''; const B = M.biz || [], bz = k => (B.find(x => (x.name || '').includes(k)) || {}).sales;
-    $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; $('mm0').textContent = won(bz('본점')); $('mm1').textContent = won(bz('갈매')); $('mu').textContent = 'POS ' + (M.readAt || '');
+    $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; const vx = v => v == null ? v : Math.round(v * 1.1);   /* 12/1 대표: 위 '오늘' 칸처럼 포스 금액(부가세 포함)으로 맞춤 — 장부의 월 매출은 부가세 뺀 값 */ $('mm0').textContent = won(vx(bz('본점'))); $('mm1').textContent = won(vx(bz('갈매'))); $('mu').textContent = 'POS ' + (M.readAt || '');
     window.MONEY = M; }
   if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('su').textContent = 'SYNC ' + (s.updated.ship || '--:--'); }
   const html = (s.log || []).slice().reverse().map(x => `<li><span>${x.t}</span><b>${x.tag}</b>${x.msg.replace(/</g,'&lt;')}</li>`).join('');
