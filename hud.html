@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796136100"></script>
+<script src="hud-remote.js?v=1796136432"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -690,6 +690,15 @@ function local(c){
   if (/날씨/.test(c) && window.WX) return `남양주 진접은 ${window.WX}예요.`;
   if (/안녕|고마워|수고/.test(c) && c.length < 12) return '네, 대표님. 언제든 불러 주세요.';
   if (/들리|들려|테스트|시험/.test(c) && c.length < 16) return '네, 대표님. 잘 들립니다.';   // 12/1 노트북 마이크 시험은 본부로 안 보냄
+  // 🚫 12/1 대표 "예약 물어본 걸로 4명한테 카톡 가면 안 돼": 예약을 묻기만 하면 화면 자료로 여기서 대답 (빠른 자비스·카톡 안 거침)
+  if (/예약|룸|몇 ?팀|손님|자리/.test(c) && !/넣어|잡아|바꿔|변경|취소|추가|등록|옮겨|빼/.test(c)){
+    const rv = (window.STAT || {}).resv;
+    if (!rv) return '예약 자료를 아직 못 받았어요. 잠시 뒤 다시 물어봐 주세요.';
+    const tom = /내일/.test(c), list = tom ? rv.tomorrow : rv.today, ppl = tom ? rv.tomorrowPeople : rv.todayPeople, day = tom ? '내일' : '오늘';
+    if (!list.length) return `${day}은 예약이 없어요.`;
+    const items = list.slice(0, 6).map(x => `${x.time} ${x.people}명 ${x.rooms}`).join(', ');
+    return `${day} 예약은 ${list.length}팀 ${ppl}명이에요. ${items}${list.length > 6 ? ' 외 ' + (list.length - 6) + '팀' : ''}.` + (!tom ? ` 내일은 ${rv.tomorrow.length}팀 ${rv.tomorrowPeople}명이에요.` : '');
+  }
   return '';
 }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
