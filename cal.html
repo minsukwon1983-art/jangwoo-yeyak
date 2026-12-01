@@ -29,7 +29,7 @@ button{font-family:inherit}
 .wrap{max-width:720px;margin:0 auto}
 /* 머리 */
 .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
-.hd img{width:40px;height:40px;border-radius:10px}
+.hd img{width:44px;height:44px;border-radius:11px}
 .lgs{display:flex;gap:4px;flex:none}.lgs img{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .login .lgs{justify-content:center;gap:10px}.login .lgs img{margin:0}
 .hd .tt{flex:1;min-width:0}
@@ -288,7 +288,7 @@ function auth() {
 }
 function showLogin(err) {
   document.querySelector(".tb").hidden = true;
-  app.innerHTML = '<div class="login"><div class="lgs"><img src="logo-180.png" alt="장우가든"><img src="fnb-192.png" alt="장우 F&B"></div><h2>장우 그룹 운영판</h2>' +
+  app.innerHTML = '<div class="login"><div class="lgs"><img src="hd-garden.png" alt="장우가든"><img src="hd-fnb.png" alt="장우 F&B"></div><h2>장우 그룹 운영판</h2>' +
     '<input id="em" type="email" placeholder="이메일 (발주 앱 본사 계정)" autocomplete="username">' +
     '<input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">' +
     '<button id="lg">들어가기</button><div class="err">' + (err || "") + '</div></div>';
@@ -377,7 +377,7 @@ function draw() {
 
 /* ---------- 공통 ---------- */
 function head() {
-  return '<div class="hd"><div class="lgs"><img src="logo-180.png" alt="장우가든"><img src="fnb-192.png" alt="장우 F&B"></div><div class="tt"><b>장우 그룹 운영판</b><span>' + lbl(todayStr()) + (V && !K ? " · 직원용" : "") + '</span></div>' +
+  return '<div class="hd"><div class="lgs"><img src="hd-garden.png" alt="장우가든"><img src="hd-fnb.png" alt="장우 F&B"></div><div class="tt"><b>장우 그룹 운영판</b><span>' + lbl(todayStr()) + (V && !K ? " · 직원용" : "") + '</span></div>' +
     '<button class="ib" onclick="openSearch()" aria-label="검색">🔍</button><button class="ib" onclick="go(true)" aria-label="새로고침">↻</button></div>';
 }
 function row(r, opt) {
