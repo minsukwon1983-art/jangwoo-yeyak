@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796174651"></script>
+<script src="hud-remote.js?v=1796175857"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -651,6 +651,7 @@ if (SR){
   rec.onresult = e => { let fin = '', inter = '';
     for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; (r.isFinal ? (fin += r[0].transcript) : (inter += r[0].transcript)); }
     const heard = (fin || inter).trim();
+    if (/자비스|재비스|자비즈|자비|쟈비스|jarvis/i.test(heard) && !busy && Date.now() >= armed) armed = Date.now() + 10000;   // 12/2 말하는 중에 '자비스'를 들었으면, 최종 문장에서 그 말이 빠져도 대답 (메인에서 반응 안 하던 일)
     if (/자비스|재비스|자비즈|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
     if (fin) handle(fin.trim()); };
   rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && !MIC_ON()) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
