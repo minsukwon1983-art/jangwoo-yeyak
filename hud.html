@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796168802"></script>
+<script src="hud-remote.js?v=1796174651"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -272,6 +272,7 @@ weather(); setInterval(weather, 20*60*1000);
 let lastLog = '';
 async function status(){ try{
   const s = await (await fetch('/api/status', {cache:'no-store'})).json();
+  if (s.ver){ if (!window.HUD_VER) window.HUD_VER = s.ver; else if (s.ver !== window.HUD_VER && !busy && MODE === 'idle') location.reload(); }   // 12/2 화면 파일이 바뀌면 알아서 새로 불러옴
   gauge($('gcpu'), s.sys.cpu, 'CPU'); gauge($('gram'), s.sys.ram, 'RAM'); gauge($('gdisk'), s.sys.disk, 'DISK');
   const L = s.lights || [], bad = L.filter(x => !x.ok).length; window.LIGHTS = L; window.STAT = s;
   $('lights').innerHTML = L.map(x => `<div class="li ${x.ok?'':'no'}"><i></i><div>${x.name}<small>${x.note||''}</small></div></div>`).join('');
