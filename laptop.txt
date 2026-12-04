@@ -4,7 +4,7 @@
 #   1) 업무 폴더(GitHub 비공개 저장소) 찾기 — 없으면 받아 옴
 #   2) 최신으로 받기 + 30분마다·켤 때마다 저절로 받는 작업 스케줄러 '장우 저장소 받기'
 #   3) 바탕화면·시작 메뉴에 '자비스 화면' (메인과 같은 화면, 인터넷 주소판)
-#   3-1) 사무실(172.30.1.x)이면 신도리코 복합기 인쇄·스캔 (관리자 창 [예] 한 번)
+#   3-1) 신도리코 복합기: 어디서나 인쇄(구글 드라이브 경유)·스캔 폴더 (관리자 창 [예] 한 번)
 #   4) 결과를 docs/PC/노트북.md 에 적어 올림 → 메인 컴퓨터 자비스가 확인
 # 비밀번호·열쇠는 다루지 않는다.
 $ErrorActionPreference = 'Continue'
@@ -65,64 +65,79 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFold
 }
 $log += "자비스 화면: 바탕화면·시작 메뉴 바로가기 (" + $(if ($chrome) { '크롬 앱 창' } else { '기본 브라우저' }) + ")"
 
-# 3-1) 🖨 사무실 신도리코 복합기 인쇄·스캔 (2026-12-04 대표 "노트북도 스캔부터 다 하자")
-#      인쇄: 복합기(172.30.1.15)에 닿으면 설정 — 사무실 KT 와이파이든 2층 와이파이든 됨
+# 3-1) 🖨 사무실 신도리코 복합기 인쇄·스캔 (2026-12-04 대표 "노트북도 스캔부터 다 하자", "1번으로 만들자")
+#      어디서나 인쇄: 프린터 '사무실 복합기 (어디서나)' → PDF 가 구글 드라이브 '인쇄' 폴더로 → 메인 컴퓨터가 1분 안에 복합기로 뽑음
+#                    (와이파이 상관없음, 미사에서도 됨. 노트북 쪽은 작업 '장우 인쇄 보내기' = tools\인쇄-드라이브보내기.ps1)
+#      바로 인쇄: 복합기(172.30.1.15)에 닿을 때만 'sindoh D321 복합기' 도 설정
 #      스캔: 복합기에서 '권민수'로 스캔 → 메인 컴퓨터가 구글 드라이브 '스캔' 폴더로 복사 → 노트북 바탕화면 '스캔 파일'
-#      설치 파일은 대표 구글 드라이브 G:\내 드라이브\장우-설치. 관리자 창이 한 번 뜬다 → [예]
-$myIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '172.30.1.*' } | Select-Object -First 1).IPAddress
+#      관리자 창이 한 번 뜬다 → [예]
 $kit = 'G:\내 드라이브\장우-설치'
-$scanDir = 'G:\내 드라이브\스캔'
+$pub = 'C:\Users\Public\장우인쇄'
+New-Item -ItemType Directory -Force $pub | Out-Null
 if (Test-Path 'G:\내 드라이브') {
-  New-Item -ItemType Directory -Force $scanDir | Out-Null
-  $l2 = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) '스캔 파일.lnk')); $l2.TargetPath = $scanDir; $l2.Save()
+  New-Item -ItemType Directory -Force 'G:\내 드라이브\스캔', 'G:\내 드라이브\인쇄' | Out-Null
+  $l2 = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) '스캔 파일.lnk')); $l2.TargetPath = 'G:\내 드라이브\스캔'; $l2.Save()
   $log += "스캔: 바탕화면 '스캔 파일' = 구글 드라이브 스캔 폴더 (복합기에서 '권민수'로 스캔하면 1분 안에 들어옴)"
-}
+} else { $log += "구글 드라이브 G: 가 없어 스캔·어디서나 인쇄를 못 함 (구글 드라이브 로그인 확인)" }
 $mfp = $false
 try { $tc = New-Object Net.Sockets.TcpClient; $mfp = $tc.ConnectAsync('172.30.1.15', 9100).Wait(2000) -and $tc.Connected; $tc.Close() } catch {}
-if (-not $mfp) {
-  $log += "복합기 인쇄: 복합기에 안 닿아 건너뜀 (사무실에서 다시 돌리면 됨)"
-} elseif (-not (Test-Path $kit)) {
-  $log += "복합기: 구글 드라이브 G:\내 드라이브\장우-설치 를 못 찾음 (구글 드라이브 로그인 확인)"
-} else {
-  Write-Step '사무실 복합기 인쇄·스캔 설정 중 (관리자 창에서 [예])'
-  # 관리자 창에서는 구글 드라이브 G: 가 안 보일 수 있어 먼저 임시 폴더로 복사
-  $tk = Join-Path $env:TEMP 'jangwoo-kit'
-  New-Item -ItemType Directory -Force $tk | Out-Null; Copy-Item (Join-Path $kit '*') $tk -Recurse -Force
-  $adm = Join-Path $env:TEMP 'jangwoo-printer.ps1'
+if ($mfp -and (Test-Path $kit)) { New-Item -ItemType Directory -Force "$pub\kit" | Out-Null; Copy-Item (Join-Path $kit '신도리코드라이버') "$pub\kit" -Recurse -Force }
+$needAdm = -not (Get-Printer -Name '사무실 복합기 (어디서나)' -ErrorAction SilentlyContinue) -or ($mfp -and -not (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue))
+if ($needAdm) {
+  Write-Step '프린터 설정 중 (관리자 창에서 [예])'
+  $adm = Join-Path $pub 'printer-setup.ps1'
   @'
 $ErrorActionPreference = 'Continue'
-$kit = Join-Path $env:TEMP 'jangwoo-kit'; $out = Join-Path $env:TEMP 'jangwoo-printer.txt'; $r = @()
-# 네트워크를 개인으로 (공용이면 복합기가 스캔을 못 보냄)
-Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Public' | ForEach-Object { Set-NetConnectionProfile -InterfaceIndex $_.InterfaceIndex -NetworkCategory Private }
-# 인쇄: 드라이버 + 복합기 주소 + 프린터
-$drv = 'SINDOH D320/D330/CM Series PCL'
-if (-not (Get-PrinterDriver -Name $drv -ErrorAction SilentlyContinue)) {
-  $tmp = Join-Path $env:TEMP 'sindoh-drv'; Copy-Item (Join-Path $kit '신도리코드라이버') $tmp -Recurse -Force
-  pnputil /add-driver (Join-Path $tmp 'KOAWNJA_.inf') /install | Out-Null
-  Add-PrinterDriver -Name $drv -ErrorAction SilentlyContinue
+$pub = 'C:\Users\Public\장우인쇄'; $r = @()
+# 어디서나 인쇄: PDF 프린터를 정해진 파일로
+$file = Join-Path $pub '보내기.pdf'
+if (-not (Get-PrinterPort -Name $file -ErrorAction SilentlyContinue)) { Add-PrinterPort -Name $file }
+if (-not (Get-Printer -Name '사무실 복합기 (어디서나)' -ErrorAction SilentlyContinue)) { Add-Printer -Name '사무실 복합기 (어디서나)' -DriverName 'Microsoft Print To PDF' -PortName $file }
+$r += '어디서나 인쇄: ' + $(if (Get-Printer -Name '사무실 복합기 (어디서나)' -ErrorAction SilentlyContinue) { '프린터 있음' } else { '프린터 추가 실패' })
+# 바로 인쇄 (복합기에 닿을 때만 드라이버가 복사돼 있음)
+$drv = 'SINDOH D320/D330/CM Series PCL'; $inf = Join-Path $pub 'kit\신도리코드라이버\KOAWNJA_.inf'
+if (Test-Path $inf) {
+  if (-not (Get-PrinterDriver -Name $drv -ErrorAction SilentlyContinue)) { pnputil /add-driver $inf /install | Out-Null; Add-PrinterDriver -Name $drv -ErrorAction SilentlyContinue }
+  $port = 'IP_172.30.1.15'
+  if (-not (Get-PrinterPort -Name $port -ErrorAction SilentlyContinue)) { Add-PrinterPort -Name $port -PrinterHostAddress '172.30.1.15' }
+  if (-not (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue)) { Add-Printer -Name 'sindoh D321 복합기' -DriverName $drv -PortName $port -ErrorAction SilentlyContinue }
+  $r += '바로 인쇄: ' + $(if (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue) { 'sindoh D321 복합기 있음' } else { '프린터 추가 실패' })
 }
-$port = 'IP_172.30.1.15'
-if (-not (Get-PrinterPort -Name $port -ErrorAction SilentlyContinue)) { Add-PrinterPort -Name $port -PrinterHostAddress '172.30.1.15' }
-if (-not (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue)) { Add-Printer -Name 'sindoh D321 복합기' -DriverName $drv -PortName $port -ErrorAction SilentlyContinue }
-$r += '인쇄: ' + $(if (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue) { 'sindoh D321 복합기 있음' } else { '프린터 추가 실패' })
-# 스캔: 신도리코 커넥트 (복합기가 이 노트북 50443 으로 보냄 → 다운로드\sindohScan)
-$direct = $args -contains 'direct'
-if ($direct -and -not (Test-Path 'C:\Program Files\sindohConnect\sindohConnectAgent.exe')) {
-  $setup = Get-ChildItem $kit -Filter 'sindohConnect-*-setup.exe' | Select-Object -First 1
-  if ($setup) { Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait }
-}
-if (-not (Get-NetFirewallRule -DisplayName '장우 신도리코 스캔 50443' -ErrorAction SilentlyContinue)) {
-  New-NetFirewallRule -DisplayName '장우 신도리코 스캔 50443' -Direction Inbound -Protocol TCP -LocalPort 50443 -Action Allow -Profile Private, Domain | Out-Null
-}
-$agent = 'C:\Program Files\sindohConnect\sindohConnectAgent.exe'
-if ((Test-Path $agent) -and -not (Get-NetTCPConnection -LocalPort 50443 -State Listen -ErrorAction SilentlyContinue)) { Start-Process $agent; Start-Sleep -Seconds 8 }
-$r += '스캔 프로그램: ' + $(if (Test-Path $agent) { '설치됨' } else { '설치 실패' }) + ', 50443 ' + $(if (Get-NetTCPConnection -LocalPort 50443 -State Listen -ErrorAction SilentlyContinue) { '켜짐' } else { '꺼짐' })
-$r | Set-Content $out -Encoding UTF8
+$r | Set-Content (Join-Path $pub 'printer-setup.txt') -Encoding UTF8
 '@ | Set-Content $adm -Encoding UTF8
-  $res = Join-Path $env:TEMP 'jangwoo-printer.txt'; Remove-Item $res -ErrorAction SilentlyContinue
-  try { Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$adm`"" + $(if ($myIp) { ' direct' } else { '' }) } catch { $log += "복합기: 관리자 창을 [아니요]로 닫음 → 다시 돌려 주세요" }
-  if (Test-Path $res) { Get-Content $res -Encoding UTF8 | ForEach-Object { $log += "복합기 $_" } }
-  if ($myIp) { $log += "복합기 스캔 바로 받을 노트북 주소: $myIp (메인 자비스가 복합기 주소록에 넣음)" }
+  $res = Join-Path $pub 'printer-setup.txt'; Remove-Item $res -ErrorAction SilentlyContinue
+  try { Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$adm`"" } catch { $log += "프린터: 관리자 창을 [아니요]로 닫음 → 다시 돌려 주세요" }
+  if (Test-Path $res) { Get-Content $res -Encoding UTF8 | ForEach-Object { $log += "프린터 $_" } }
+} else { $log += "프린터: 이미 다 있음" + $(if (-not $mfp) { " (지금 와이파이에선 복합기에 바로 안 닿음 → '사무실 복합기 (어디서나)'로 인쇄)" } else { '' }) }
+# 어디서나 인쇄 보내기 도구: 켤 때마다 시작 + 지금 시작
+# (노트북 저장소가 main 이라 도구 파일이 없을 수 있어 여기서 직접 씀. 원본 tools\인쇄-드라이브보내기.ps1)
+$sendPs = Join-Path $pub '보내기도구.ps1'
+@'
+# 🖨 어디서나 인쇄 — 노트북 쪽 (2026-12-04 대표 "1번으로 만들자")
+# 노트북 프린터 '사무실 복합기 (어디서나)' = PDF 로 C:\Users\Public\장우인쇄\보내기.pdf 에 저장하는 프린터
+# 이 도구가 늘 켜져 그 파일이 생기면 바로 구글 드라이브 '인쇄' 폴더로 옮긴다 → 메인 컴퓨터가 1분 안에 복합기로 뽑음
+# 노트북 작업 스케줄러 '장우 인쇄 보내기' 가 켤 때 시작 (노트북-셋팅.ps1 이 만듦)
+$out = 'C:\Users\Public\장우인쇄\보내기.pdf'
+$to = 'G:\내 드라이브\인쇄'
+$mtx = New-Object Threading.Mutex($false, 'Global\JangwooPrintSend')
+if (-not $mtx.WaitOne(0)) { return }   # 이미 돌고 있음
+while ($true) {
+  Start-Sleep -Seconds 1
+  if (-not (Test-Path $out) -or -not (Test-Path 'G:\내 드라이브')) { continue }
+  $fi = Get-Item $out
+  if ($fi.Length -eq 0 -or ((Get-Date) - $fi.LastWriteTime).TotalSeconds -lt 2) { continue }
+  try { $fs = [IO.File]::Open($out, 'Open', 'Read', 'None'); $fs.Close() } catch { continue }   # 아직 쓰는 중
+  New-Item -ItemType Directory -Force $to | Out-Null
+  $name = "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$env:COMPUTERNAME.pdf"
+  try { Move-Item $out (Join-Path $to $name) -ErrorAction Stop } catch {}
+}
+'@ | Set-Content $sendPs -Encoding UTF8
+if (Test-Path $sendPs) {
+  $a = New-ScheduledTaskAction -Execute 'C:\Windows\System32\conhost.exe' -Argument "--headless C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$sendPs`""
+  $st = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+  Register-ScheduledTask -TaskName '장우 인쇄 보내기' -Action $a -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME) -Settings $st -Force | Out-Null
+  Start-ScheduledTask -TaskName '장우 인쇄 보내기'
+  $log += "어디서나 인쇄: 작업 '장우 인쇄 보내기' 켬 (인쇄할 때 '사무실 복합기 (어디서나)' 고르면 1분 안에 사무실 복합기에서 나옴)"
 }
 
 # 4) 결과 기록 → 메인 자비스가 봄
