@@ -65,12 +65,22 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFold
 }
 $log += "자비스 화면: 바탕화면·시작 메뉴 바로가기 (" + $(if ($chrome) { '크롬 앱 창' } else { '기본 브라우저' }) + ")"
 
-# 3-1) 🖨 사무실 신도리코 복합기 인쇄·스캔 (2026-12-04 대표 "노트북도 스캔부터 다 하자") — 사무실 인터넷(172.30.1.x)일 때만
-#      설치 파일은 대표 구글 드라이브 G:\내 드라이브\장우-설치 (메인 컴퓨터에서 올려 둠). 관리자 창이 한 번 뜬다 → [예]
+# 3-1) 🖨 사무실 신도리코 복합기 인쇄·스캔 (2026-12-04 대표 "노트북도 스캔부터 다 하자")
+#      인쇄: 복합기(172.30.1.15)에 닿으면 설정 — 사무실 KT 와이파이든 2층 와이파이든 됨
+#      스캔: 복합기에서 '권민수'로 스캔 → 메인 컴퓨터가 구글 드라이브 '스캔' 폴더로 복사 → 노트북 바탕화면 '스캔 파일'
+#      설치 파일은 대표 구글 드라이브 G:\내 드라이브\장우-설치. 관리자 창이 한 번 뜬다 → [예]
 $myIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like '172.30.1.*' } | Select-Object -First 1).IPAddress
 $kit = 'G:\내 드라이브\장우-설치'
-if (-not $myIp) {
-  $log += "복합기: 사무실 인터넷이 아니라 건너뜀 (사무실 와이파이에서 다시 돌리면 됨)"
+$scanDir = 'G:\내 드라이브\스캔'
+if (Test-Path 'G:\내 드라이브') {
+  New-Item -ItemType Directory -Force $scanDir | Out-Null
+  $l2 = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) '스캔 파일.lnk')); $l2.TargetPath = $scanDir; $l2.Save()
+  $log += "스캔: 바탕화면 '스캔 파일' = 구글 드라이브 스캔 폴더 (복합기에서 '권민수'로 스캔하면 1분 안에 들어옴)"
+}
+$mfp = $false
+try { $tc = New-Object Net.Sockets.TcpClient; $mfp = $tc.ConnectAsync('172.30.1.15', 9100).Wait(2000) -and $tc.Connected; $tc.Close() } catch {}
+if (-not $mfp) {
+  $log += "복합기 인쇄: 복합기에 안 닿아 건너뜀 (사무실에서 다시 돌리면 됨)"
 } elseif (-not (Test-Path $kit)) {
   $log += "복합기: 구글 드라이브 G:\내 드라이브\장우-설치 를 못 찾음 (구글 드라이브 로그인 확인)"
 } else {
@@ -96,7 +106,8 @@ if (-not (Get-PrinterPort -Name $port -ErrorAction SilentlyContinue)) { Add-Prin
 if (-not (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue)) { Add-Printer -Name 'sindoh D321 복합기' -DriverName $drv -PortName $port -ErrorAction SilentlyContinue }
 $r += '인쇄: ' + $(if (Get-Printer -Name 'sindoh D321 복합기' -ErrorAction SilentlyContinue) { 'sindoh D321 복합기 있음' } else { '프린터 추가 실패' })
 # 스캔: 신도리코 커넥트 (복합기가 이 노트북 50443 으로 보냄 → 다운로드\sindohScan)
-if (-not (Test-Path 'C:\Program Files\sindohConnect\sindohConnectAgent.exe')) {
+$direct = $args -contains 'direct'
+if ($direct -and -not (Test-Path 'C:\Program Files\sindohConnect\sindohConnectAgent.exe')) {
   $setup = Get-ChildItem $kit -Filter 'sindohConnect-*-setup.exe' | Select-Object -First 1
   if ($setup) { Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait }
 }
@@ -109,12 +120,9 @@ $r += '스캔 프로그램: ' + $(if (Test-Path $agent) { '설치됨' } else { '
 $r | Set-Content $out -Encoding UTF8
 '@ | Set-Content $adm -Encoding UTF8
   $res = Join-Path $env:TEMP 'jangwoo-printer.txt'; Remove-Item $res -ErrorAction SilentlyContinue
-  try { Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$adm`"" } catch { $log += "복합기: 관리자 창을 [아니요]로 닫음 → 다시 돌려 주세요" }
+  try { Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$adm`"" + $(if ($myIp) { ' direct' } else { '' }) } catch { $log += "복합기: 관리자 창을 [아니요]로 닫음 → 다시 돌려 주세요" }
   if (Test-Path $res) { Get-Content $res -Encoding UTF8 | ForEach-Object { $log += "복합기 $_" } }
-  $log += "복합기 스캔 받을 노트북 주소: $myIp (메인 자비스가 복합기 주소록에 넣음)"
-  $sd = Join-Path $env:USERPROFILE 'Downloads\sindohScan'
-  New-Item -ItemType Directory -Force $sd | Out-Null
-  $l2 = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) '스캔 파일.lnk')); $l2.TargetPath = $sd; $l2.Save()
+  if ($myIp) { $log += "복합기 스캔 바로 받을 노트북 주소: $myIp (메인 자비스가 복합기 주소록에 넣음)" }
 }
 
 # 4) 결과 기록 → 메인 자비스가 봄
