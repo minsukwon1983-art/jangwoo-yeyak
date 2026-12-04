@@ -220,7 +220,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
     </div>
     <div class="panel" style="flex:0 0 auto">
       <div class="ph">DELIVERY · 보낼 택배 <small id="su">—</small></div>
-      <div class="ship"><div><b id="sn">-</b><span>네이버</span></div><div><b id="si">-</b><span>자사몰</span></div></div>
+      <div class="ship"><div><b id="sn">-</b><span>네이버</span></div><div><b id="si">-</b><span>자사몰</span></div><div><b id="sk">-</b><span id="skl">카카오</span></div></div>
     </div>
   </section>
 
@@ -234,7 +234,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796348278"></script>
+<script src="hud-remote.js?v=1796351451"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -305,12 +305,12 @@ async function status(){ try{
     if (s.resv){ $('gr').textContent = s.resv.today.length + '팀'; $('grs').textContent = `${s.resv.todayPeople}명 · 내일 ${s.resv.tomorrow.length}팀`; }
     if (s.money){ const Lv = s.money.live || []; $('gm').textContent = won2(Lv.reduce((a, b) => a + (b.today || 0), 0)); $('gy').textContent = won2(Lv.reduce((a, b) => a + (b.yday || 0), 0));
       $('gmm').textContent = won2((s.money.biz || []).reduce((a, b) => a + (b.sales || 0), 0)); }
-    if (s.ship) $('gd').textContent = ((s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0)) + '건';
+    if (s.ship) $('gd').textContent = ((s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0) + (s.ship['카카오'] || 0)) + '건';
     const LL = s.lights || []; $('gsy').textContent = LL.filter(x => x.ok).length + '/' + LL.length; $('gsys').textContent = LL.every(x => x.ok) ? 'ALL GREEN' : LL.filter(x => !x.ok).map(x => x.name).join(', ') + ' 확인';
     const tk = []; ((s.mkt || {}).instagram || {}).reels?.forEach(r => tk.push(`릴스 「${r.t}」 ${r.plays.toLocaleString()}회 · 좋아요 ${r.likes}`));
     if (s.resv){ tk.push(`오늘 예약 ${s.resv.today.length}팀 ${s.resv.todayPeople}명`); s.resv.today.forEach(x => tk.push(`${x.time} ${x.people}명 ${x.rooms}`)); tk.push(`내일 예약 ${s.resv.tomorrow.length}팀 ${s.resv.tomorrowPeople}명`); }
     if (s.money){ (s.money.live || []).forEach(x => tk.push(`${x.name} 오늘 ${won2(x.today)} · 어제 ${won2(x.yday)}`)); }
-    if (s.ship) tk.push(`보낼 택배 네이버 ${s.ship['네이버'] ?? '-'}건 · 자사몰 ${s.ship['자사몰'] ?? '-'}건`);
+    if (s.ship) tk.push(`보낼 택배 네이버 ${s.ship['네이버'] ?? '-'}건 · 자사몰 ${s.ship['자사몰'] ?? '-'}건 · 카카오 ${s.ship['카카오'] ?? '확인 못 함'}${s.ship['카카오'] != null ? '건' : ''}`);
     (s.lights || []).forEach(x => tk.push(`${x.name} ${x.ok ? 'ONLINE' : '⚠ 확인'}`));
     if (window.WX) tk.push(`남양주 ${window.WX}`);
     const tkt = '◆ ' + tk.join('   ◆ ') + '   ◆ J.A.R.V.I.S. · 장우 F&B AI CENTER';
@@ -321,7 +321,7 @@ async function status(){ try{
     const mo = +(M.month || '').slice(5) || ''; const B = M.biz || [], bz = k => (B.find(x => (x.name || '').includes(k)) || {}).sales;
     $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; const vx = v => v == null ? v : Math.round(v * 1.1);   /* 12/1 대표: 위 '오늘' 칸처럼 포스 금액(부가세 포함)으로 맞춤 — 장부의 월 매출은 부가세 뺀 값 */ $('mm0').textContent = won(vx(bz('본점'))); $('mm1').textContent = won(vx(bz('갈매'))); $('mu').textContent = 'POS ' + (M.readAt || '');
     window.MONEY = M; }
-  if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('su').textContent = 'SYNC ' + (s.updated.ship || '--:--'); }
+  if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('sk').textContent = s.ship['카카오'] ?? '?'; $('skl').textContent = '카카오' + (s.ship['카카오시각'] ? ' ' + s.ship['카카오시각'].slice(-5) : ''); $('su').textContent = 'SYNC ' + (s.updated.ship || '--:--'); }
   const html = (s.log || []).slice().reverse().map(x => `<li><span>${x.t}</span><b>${x.tag}</b>${x.msg.replace(/</g,'&lt;')}</li>`).join('');
   if (html !== lastLog){ $('log').innerHTML = html; if ($('log').firstChild) $('log').firstChild.className = 'new'; lastLog = html; }
  }catch(e){ $('ltsum').textContent = 'SERVER OFFLINE'; $('ltsum').style.color = '#ff4d6a'; } }
@@ -352,7 +352,7 @@ function drawCore(now){
   if (typeof VIEW !== 'undefined' && VIEW === 'core'){
     const st = window.STAT || {}, rv = st.resv, sh = st.ship, mo = st.money, won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(2) + '억' : Math.round(v/1e4).toLocaleString() + '만';
     const nodes = [['예약', rv ? `오늘 ${rv.today.length}팀 ${rv.todayPeople}명` : '-', true],
-      ['택배', sh ? `네이버 ${sh['네이버'] ?? '?'} · 자사몰 ${sh['자사몰'] ?? '?'}` : '-', true],
+      ['택배', sh ? `네이버 ${sh['네이버'] ?? '?'} · 자사몰 ${sh['자사몰'] ?? '?'} · 카카오 ${sh['카카오'] ?? '?'}` : '-', true],
       ['매출', mo ? `이번 달 ${won((mo.biz || []).reduce((a, b) => a + (b.sales || 0), 0))}` : '-', true]]
       .concat((window.LIGHTS || []).map(l => [l.name, l.note || '', l.ok]));
     cx.save(); cx.font = `600 ${R*.05}px "Noto Sans KR"`; cx.textBaseline = 'middle';
