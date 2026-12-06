@@ -39,8 +39,8 @@
     for (const m of months){ const j = await (await real(API + '?p=cal&m=' + m + '&k=' + encodeURIComponent(KEY))).json(); rows = rows.concat(j.rows || []); }
     const live = rows.filter(x => x.status !== '취소' && x.status !== '노쇼');
     // ⚠ 이유 메모: 손님 이름 가리고 긴 숫자(전화번호) 지움 — 메인 서버(자비스HUD.py clean_memo)와 같은 규칙
-    const memo = x => { let s = String(x.request || '').replace(/\\/g, ''); const n = String(x.name || '').trim();
-      for (const v of [n, n.split('').join(' ')]) if (v.length > 1 && !v.includes('확인')) s = s.split(v).join(mask(v));
+    const memo = x => { let s = String(x.request || '').replace(/\\/g, ''); const n = String(x.name || '').replace(/\s/g, '');
+      if (n.length > 1 && !n.includes('확인')) s = s.replace(new RegExp(n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s?'), 'g'), mask(n));
       return s.replace(/\d[\d\- ]{6,}\d/g, '…').replace(/⚠\s*/g, '').replace(/^[ /]+|[ /]+$/g, '').slice(0, 90); };
     const pick = d => live.filter(x => x.date === d).sort((a, b) => String(a.time).localeCompare(String(b.time)))
       .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check), check: x.check || '', memo: memo(x)}));
