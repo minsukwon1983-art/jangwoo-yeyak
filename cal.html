@@ -833,7 +833,7 @@ document.addEventListener("click", function (ev) {
    결제 없이 선물 → 받는 분 휴대폰에 주소 넣기 문자 → 평일 2시 택배 비서가 함께 출고 → 송장 문자.
    서버: POST {type:"gift"} (선물.gs gift_app_api_, 열쇠·본사 로그인 확인). 받는 분 이름·전화는 공개 코드에 없다. */
 var GF = null, gfSel = null, gfN = 1, gfWho = ls("jw_w") || "", gfKind = ls("jw_gk") === "샘플" ? "샘플" : "선물";   // 12/1 선물·샘플 칸 나눔
-var GF_TITLE = { "박상미": "CEO", "권민수": "COO", "박혜진": "CTO", "박상근": "CFO" }, GF_ORDER = ["박상미", "권민수", "박혜진", "박상근"];   // 12/1 대표 지정 직함
+var GF_TITLE = { "박상미": "CEO", "권민수": "COO", "박혜진": "CPO", "박상근": "COO" }, GF_ORDER = ["박상미", "권민수", "박혜진", "박상근"];   // 12/1 대표 지정 직함
 function gfFromDefault() { return gfKind === "샘플" || !gfWho ? "장우F&B" : "장우F&B " + (GF_TITLE[gfWho] ? GF_TITLE[gfWho] + " " : "") + gfWho; }
 function gfW() { return gfKind === "샘플" ? { em: "📦", w: "샘플", hero: "셀러·거래처에 샘플을 바로 보내요", note: "받는 분께 \"장우F&B에서 샘플을 보내 드립니다\" 문자가 가요." } : { em: "🎁", w: "선물", hero: "결제 없이 바로 보내요", note: "받는 분께 \"○○님이 선물을 보내셨습니다\" 문자가 가요." }; }
 function gfPost(body) {
