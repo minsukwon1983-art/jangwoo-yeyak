@@ -100,6 +100,7 @@ header{grid-column:1/4;display:flex;align-items:center;justify-content:space-bet
 @keyframes wbl{50%{opacity:.2}}
 .wpanel{position:fixed;inset:6vh 22vw;z-index:60;background:rgba(3,14,24,.97);border:1px solid rgba(63,224,255,.35);box-shadow:0 0 40px rgba(63,224,255,.15);padding:2vh 1.4vw;display:flex;flex-direction:column}
 .wpanel[hidden]{display:none}
+.wpanel .ph{padding-right:2.5vw}
 .wpanel .wx{position:absolute;right:1vw;top:1.2vh;cursor:pointer;color:#8fc3d9;font-size:2vh}
 .wflt{display:flex;gap:.4vw;margin:1vh 0}
 .wflt span{font-size:1.3vh;padding:.3vh .7vw;border:1px solid rgba(63,224,255,.3);border-radius:1.2vh;color:#8fc3d9;cursor:pointer}
@@ -265,7 +266,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796567860"></script>
+<script src="hud-remote.js?v=1796568465"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
