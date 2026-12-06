@@ -265,7 +265,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796567810"></script>
+<script src="hud-remote.js?v=1796567860"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -304,7 +304,8 @@ weather(); setInterval(weather, 20*60*1000);
 const WK = ['룸 부족', '중복 의심', '룸 미정', '글씨·이름 확인'];
 const wEsc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function warnKind(x){ if (x.kind != null) return x.kind; const c = String(x.check || ''), m = String(x.memo || ''), rm = String(x.rooms || '').trim();
-  if (/겹침|초과/.test(c) || m.includes('모자라')) return 0;
+  const cap = (rm.match(/\d(?=번룸)/g) || []).reduce((a, d) => a + ({1:8,2:6,3:16,4:16,5:10,6:10,7:10,8:8}[d] || 0), 0);   // 넣은 룸 정원 합이 인원보다 적으면 룸 부족
+  if (/겹침|초과/.test(c) || m.includes('모자라') || (!rm.includes('1층') && cap > 0 && cap < (x.people || 0))) return 0;
   if (m.includes('중복')) return 1;
   if (!rm || rm === '룸 미정' || m.includes('룸 미정')) return 2;
   return 3; }

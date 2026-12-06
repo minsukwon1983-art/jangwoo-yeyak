@@ -44,7 +44,8 @@
       return s.replace(/\d[\d\- ]{6,}\d/g, '…').replace(/⚠\s*/g, '').replace(/^[ /]+|[ /]+$/g, '').slice(0, 90); };
     // 종류는 자르기 전 전체 메모로 가름 (화면 index.html warnKind · 서버 warn_kind 와 같은 규칙)
     const kind = x => { const c = String(x.check || ''), m = String(x.request || ''), rm = String(x.rooms || '').trim();
-      if (/겹침|초과/.test(c) || m.includes('모자라')) return 0; if (m.includes('중복')) return 1;
+      const cap = (rm.match(/\d(?=번룸)/g) || []).reduce((a, d) => a + ({1:8,2:6,3:16,4:16,5:10,6:10,7:10,8:8}[d] || 0), 0);
+      if (/겹침|초과/.test(c) || m.includes('모자라') || (!rm.includes('1층') && cap > 0 && cap < (x.people || 0))) return 0; if (m.includes('중복')) return 1;
       if (!rm || rm === '룸 미정' || m.includes('룸 미정')) return 2; return 3; };
     const pick = d => live.filter(x => x.date === d).sort((a, b) => String(a.time).localeCompare(String(b.time)))
       .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check), check: x.check || '', memo: memo(x), kind: kind(x)}));
