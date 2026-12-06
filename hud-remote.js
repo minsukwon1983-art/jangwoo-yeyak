@@ -33,15 +33,24 @@
 
   async function resv(){
     const now = new Date(), tm = new Date(now.getTime() + 864e5), today = ymd(now), tmr = ymd(tm);
-    const months = [...new Set([today.slice(0, 7), tmr.slice(0, 7)])];
+    const nm = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const months = [...new Set([today.slice(0, 7), tmr.slice(0, 7), ymd(nm).slice(0, 7)])];
     let rows = [];
     for (const m of months){ const j = await (await real(API + '?p=cal&m=' + m + '&k=' + encodeURIComponent(KEY))).json(); rows = rows.concat(j.rows || []); }
     const live = rows.filter(x => x.status !== '취소' && x.status !== '노쇼');
+    // ⚠ 이유 메모: 손님 이름 가리고 긴 숫자(전화번호) 지움 — 메인 서버(자비스HUD.py clean_memo)와 같은 규칙
+    const memo = x => { let s = String(x.request || '').replace(/\\/g, ''); const n = String(x.name || '').trim();
+      for (const v of [n, n.split('').join(' ')]) if (v.length > 1 && !v.includes('확인')) s = s.split(v).join(mask(v));
+      return s.replace(/\d[\d\- ]{6,}\d/g, '…').replace(/⚠\s*/g, '').replace(/^[ /]+|[ /]+$/g, '').slice(0, 90); };
     const pick = d => live.filter(x => x.date === d).sort((a, b) => String(a.time).localeCompare(String(b.time)))
-      .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check)}));
+      .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check), check: x.check || '', memo: memo(x)}));
     const t = pick(today), n = pick(tmr);
+    const p2 = v => String(v).padStart(2, '0'), nowkey = today + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
+    const warn = live.filter(x => ((x.date || '') + ' ' + (x.time || '23:59')) >= nowkey && !ok(x.check))
+      .map(x => ({date: x.date || '', time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '', check: x.check || '', memo: memo(x)}))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     return {today: t, tomorrow: n, todayPeople: t.reduce((a, x) => a + x.people, 0), tomorrowPeople: n.reduce((a, x) => a + x.people, 0),
-            warnCount: live.filter(x => (x.date || '') >= today && !ok(x.check)).length};
+            warn, warnCount: warn.length};
   }
   async function money(){
     const j = await (await real(API + '?p=offline&k=' + encodeURIComponent(KEY))).json();

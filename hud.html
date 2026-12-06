@@ -83,6 +83,35 @@ header{grid-column:1/4;display:flex;align-items:center;justify-content:space-bet
 .rv li .rm{font-size:1.3vh;color:#79b9d4;text-align:right}
 .rv li.w .rm{color:var(--warn)}
 .rv .empty{color:#5e9bb6;padding:1vh 0}
+/* 12/6 예약 '확인 필요' 종류·급한 것·목록 (기획 확인필요-기획.md, 자비스는 룸 추천 안 함) */
+.big .wb{cursor:pointer;position:relative;border-color:rgba(255,182,72,.35)}
+.big .wb em{display:block;font-style:normal;font-size:1.15vh;color:#ffd9a0;margin-top:.2vh}
+.big .wb::after{content:'눌러서 보기 ›';position:absolute;right:.4vw;top:.5vh;font-size:1vh;color:#c99550}
+.wchips{display:flex;gap:.35vw;flex-wrap:wrap;margin:-.4vh 0 .9vh}
+.wchips span{font-size:1.2vh;padding:.25vh .55vw;border-radius:1.2vh;border:1px solid;cursor:pointer}
+.wchips b{font-family:'Share Tech Mono';font-size:1.35vh;margin-left:.3vw}
+.wk0{color:#ff4d6a;border-color:rgba(255,77,106,.45)!important;background:rgba(255,77,106,.08)}
+.wk1{color:#c38bff;border-color:rgba(195,139,255,.45)!important;background:rgba(195,139,255,.08)}
+.wk2{color:#ffb648;border-color:rgba(255,182,72,.45)!important;background:rgba(255,182,72,.08)}
+.wk3{color:#ffe066;border-color:rgba(255,224,102,.4)!important;background:rgba(255,224,102,.07)}
+.wurg{font-size:1.3vh;padding:.6vh .6vw;border-left:3px solid var(--warn);background:rgba(255,182,72,.07);margin-bottom:.9vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wurg i{display:inline-block;width:.8vh;height:.8vh;border-radius:50%;background:var(--warn);margin-right:.5vw;box-shadow:0 0 8px var(--warn);vertical-align:middle}
+.wurg i.bl{animation:wbl 1.2s infinite}
+@keyframes wbl{50%{opacity:.2}}
+.wpanel{position:fixed;inset:6vh 22vw;z-index:60;background:rgba(3,14,24,.97);border:1px solid rgba(63,224,255,.35);box-shadow:0 0 40px rgba(63,224,255,.15);padding:2vh 1.4vw;display:flex;flex-direction:column}
+.wpanel[hidden]{display:none}
+.wpanel .wx{position:absolute;right:1vw;top:1.2vh;cursor:pointer;color:#8fc3d9;font-size:2vh}
+.wflt{display:flex;gap:.4vw;margin:1vh 0}
+.wflt span{font-size:1.3vh;padding:.3vh .7vw;border:1px solid rgba(63,224,255,.3);border-radius:1.2vh;color:#8fc3d9;cursor:pointer}
+.wflt span.on{background:rgba(63,224,255,.15);color:#eaffff}
+.wlist{overflow:auto;flex:1}
+.wit{padding:.9vh .2vw;border-bottom:1px dashed rgba(63,224,255,.14)}
+.wit .l1{display:flex;gap:.7vw;align-items:center;font-size:1.65vh}
+.wit .d{font-family:'Share Tech Mono';color:var(--c);min-width:9.5vw}
+.wit .tg{margin-left:auto;font-size:1.15vh;padding:.15vh .6vw;border-radius:1vh;border:1px solid}
+.wit .mm{font-size:1.25vh;color:#8aaabb;margin:.4vh 0 0 10.2vw;line-height:1.45}
+.wfoot{margin-top:1vh;font-size:1.25vh;color:#6fb6d4;display:flex;justify-content:space-between;align-items:center}
+.wfoot a{color:var(--c);border:1px solid rgba(63,224,255,.35);padding:.3vh .8vw;text-decoration:none}
 .ship{display:flex;gap:1vw}
 .ship div{flex:1;text-align:center;border:1px solid rgba(63,224,255,.18);padding:1vh 0;background:rgba(4,20,32,.6)}
 .ship b{display:block;font-family:'Orbitron';font-size:4vh;color:#e8fbff;text-shadow:0 0 10px var(--c)}
@@ -214,8 +243,10 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 
   <section class="right">
     <div class="panel">
-      <div class="ph">RESERVATIONS · TODAY <small id="ru">—</small></div>
-      <div class="big"><div><b id="rt">-</b><span>오늘 팀 · <i id="rtp" style="font-style:normal">-</i>명</span></div><div><b id="rn">-</b><span>내일 팀 · <i id="rnp" style="font-style:normal">-</i>명</span></div><div><b id="rw" style="color:var(--warn)">-</b><span>확인 필요</span></div></div>
+      <div class="ph"><span id="rh">RESERVATIONS · TODAY</span> <small id="ru">—</small></div>
+      <div class="big"><div><b id="rt">-</b><span>오늘 팀 · <i id="rtp" style="font-style:normal">-</i>명</span></div><div><b id="rn">-</b><span>내일 팀 · <i id="rnp" style="font-style:normal">-</i>명</span></div><div class="wb" onclick="warnOpen(-1)"><b id="rw" style="color:var(--warn)">-</b><span>확인 필요</span><em id="rww"></em></div></div>
+      <div class="wchips" id="wchips"></div>
+      <div class="wurg" id="wurg" style="display:none"></div>
       <ul class="rv" id="rv"></ul>
     </div>
     <div class="panel" style="flex:0 0 auto">
@@ -234,7 +265,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796514863"></script>
+<script src="hud-remote.js?v=1796567711"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -268,6 +299,42 @@ async function weather(){ try{
  }catch(e){ $('ws').textContent = '날씨 연결 안 됨'; } }
 weather(); setInterval(weather, 20*60*1000);
 
+/* ---------- 예약 '확인 필요' 종류 (12/6, 기획 확인필요-기획.md · 서버 자비스HUD.py warn_kind 와 같은 규칙) ----------
+   자비스는 룸을 추천하지 않는다: 이유(사실)만 보여 준다 */
+const WK = ['룸 부족', '중복 의심', '룸 미정', '글씨·이름 확인'];
+const wEsc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function warnKind(x){ const c = String(x.check || ''), m = String(x.memo || ''), rm = String(x.rooms || '').trim();
+  if (/겹침|초과/.test(c) || m.includes('모자라')) return 0;
+  if (m.includes('중복')) return 1;
+  if (!rm || rm === '룸 미정' || m.includes('룸 미정')) return 2;
+  return 3; }
+const wDay = d => { const t = new Date(d + 'T00:00:00'); return `${t.getMonth()+1}/${t.getDate()}(${'일월화수목금토'[t.getDay()]})`; };
+let WARN = [], WF = -1;
+function warnRender(r){
+  WARN = r.warn || []; const cnt = [0, 0, 0, 0]; WARN.forEach(x => cnt[warnKind(x)]++);
+  const now = new Date(), end = new Date(now); end.setDate(now.getDate() + (7 - now.getDay()) % 7);   // 이번 주 = 오늘~일요일
+  const ymd = t => t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+  const wk = WARN.filter(x => x.date <= ymd(end)).length;
+  $('rww').textContent = WARN.length ? `이번 주 ${wk}건` : '';
+  $('wchips').innerHTML = [0, 1, 2, 3].filter(i => cnt[i]).map(i => `<span class="wk${i}" onclick="warnOpen(${i})">${WK[i]}<b>${cnt[i]}</b></span>`).join('');
+  const f = WARN[0], u = $('wurg');
+  if (f){ const tm = new Date(now); tm.setDate(now.getDate() + 1);
+    u.style.display = ''; u.innerHTML = `<i class="${f.date <= ymd(tm) ? 'bl' : ''}"></i>가장 빠른 것 · ${wDay(f.date)} ${f.time} ${wEsc(f.name)} ${f.people}명 · ${WK[warnKind(f)]}`; }
+  else u.style.display = 'none';
+  if (!$('wpanel').hidden) warnList();
+}
+function warnOpen(k){ WF = k; $('wpanel').hidden = false; warnList(); }
+function warnList(){
+  const cnt = [0, 0, 0, 0]; WARN.forEach(x => cnt[warnKind(x)]++);
+  $('wflt').innerHTML = `<span class="${WF<0?'on':''}" onclick="warnOpen(-1)">전체 ${WARN.length}</span>` +
+    [0, 1, 2, 3].filter(i => cnt[i]).map(i => `<span class="${WF===i?'on':''}" onclick="warnOpen(${i})">${WK[i]} ${cnt[i]}</span>`).join('');
+  const L = WARN.filter(x => WF < 0 || warnKind(x) === WF);
+  $('wtitle').textContent = `확인 필요 · ${WARN.length}건`;
+  $('wlist').innerHTML = L.length ? L.map(x => { const k = warnKind(x);
+    return `<div class="wit"><div class="l1"><span class="d">${wDay(x.date)} ${x.time}</span>${wEsc(x.name)} ${x.people}명${x.rooms ? ' · <span style="color:#79b9d4;font-size:1.3vh">' + wEsc(x.rooms) + '</span>' : ''}<span class="tg wk${k}">${WK[k]}</span></div>${x.memo ? `<div class="mm">${wEsc(x.memo)}</div>` : ''}</div>`; }).join('')
+    : '<div class="wit" style="color:#5e9bb6">확인할 예약이 없어요</div>';
+}
+
 /* ---------- 회사 상태 ---------- */
 let lastLog = '';
 async function status(){ try{
@@ -282,9 +349,14 @@ async function status(){ try{
   if (r){
     $('rt').textContent = r.today.length; $('rtp').textContent = r.todayPeople;
     $('rn').textContent = r.tomorrow.length; $('rnp').textContent = r.tomorrowPeople; $('rw').textContent = r.warnCount;
-    const rows = r.today.length ? r.today : r.tomorrow;
-    $('rv').innerHTML = (r.today.length ? '' : `<li class="empty" style="display:block">오늘 예약 없음 · 내일 예약</li>`) +
-      (rows.length ? rows.slice(0, 9).map(x => `<li class="${x.warn?'w':''}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn?' ⚠':''}</span></li>`).join('') : `<li class="empty" style="display:block">예약 없음</li>`);
+    warnRender(r);
+    // 밤 9시가 지나면 내일 예약을 먼저 (12/6 대표: 밤에 끝난 오늘 손님이 맨 위에 남던 것)
+    const night = new Date().getHours() >= 21;
+    const useT = night || !r.today.length, rows = useT ? r.tomorrow : r.today;
+    $('rh').textContent = 'RESERVATIONS · ' + (useT ? 'TOMORROW' : 'TODAY');
+    $('rv').innerHTML = (!night && !r.today.length ? `<li class="empty" style="display:block">오늘 예약 없음 · 내일 예약</li>` : '') +
+      (rows.length ? rows.slice(0, 9).map(x => { const k = x.warn ? warnKind(x) : -1;
+        return `<li class="${x.warn?'w':''}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn?' · '+WK[k]+' ⚠':''}</span></li>`; }).join('') : `<li class="empty" style="display:block">예약 없음</li>`);
     $('ru').textContent = 'SYNC ' + (s.updated.resv || '--:--');
     window.RESV = r;
   }
@@ -873,5 +945,12 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
   requestAnimationFrame(frame);
 })();
 </script>
+<div class="wpanel" id="wpanel" hidden>
+  <span class="wx" onclick="$('wpanel').hidden = true">✕</span>
+  <div class="ph"><span id="wtitle">확인 필요</span> <small>지금 이후 예약만 · 날짜 순</small></div>
+  <div class="wflt" id="wflt"></div>
+  <div class="wlist" id="wlist"></div>
+  <div class="wfoot"><span>가족이 노션에서 룸·이름을 고치면 매시간 자리 점검이 ✅ 로 바꿔 숫자가 줄어요</span><a href="https://www.notion.so/459dd79cdcd640fb82541b55bad31cca" target="_blank">노션에서 열기</a></div>
+</div>
 </body>
 </html>
