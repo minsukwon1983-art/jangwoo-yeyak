@@ -629,12 +629,20 @@ function mgSums() {
 }
 function mgCost(p) {
   var t = mgSums(), packs = Math.floor(p.meatKg / (p.ratio / 100) / (p.packG / 1000) * (1 - p.loss / 100));
-  var meat = p.meatKg * p.meatPrice, labor = p.people * p.hours * p.wage, batch = meat + t.sauce + labor + p.overhead;
-  return { packs: packs, cost: packs > 0 ? batch / packs + t.wrap : 0, box: t.box, meat: packs > 0 ? meat / packs : 0, sauce: packs > 0 ? t.sauce / packs : 0 };
+  // 양념 재료 표는 엑셀(생산원가.xlsx) 레시피 = 고기 72kg 한 번 분량. 고기를 더 쓰면 양념도 그만큼 늘린다 (12/6 대표 "엑셀로 다시 확인")
+  var sauce = t.sauce * p.meatKg / (MG.sauceKg || 72);
+  var meat = p.meatKg * p.meatPrice, labor = p.people * p.hours * p.wage, batch = meat + sauce + labor + p.overhead;
+  return { packs: packs, cost: packs > 0 ? batch / packs + t.wrap : 0, box: t.box, meat: packs > 0 ? meat / packs : 0, sauce: packs > 0 ? sauce / packs : 0 };
 }
-function mgProfit(price, chk, packs, pc, supply) {
-  var c = MG.c[chk], rev = chk === "group" ? supply * packs : price;
-  var vat = mgUi.vat ? rev / 11 : 0, fee = rev * c.fee / 100, goods = pc.cost * packs;
+// 공구(12/6 대표 "셀러들이 44,900원에 팔건데"): 셀러가 파는 값에서 셀러 몫(%)을 뺀 나머지가 우리가 받는 돈. 부가세는 우리가 받는 돈에서만.
+function mgGP(prod, packs) {
+  MG.gprice = MG.gprice || {}; var g = MG.gprice[prod] = MG.gprice[prod] || {};
+  if (g[packs] == null) g[packs] = Math.round(22450 * packs);
+  return g[packs];
+}
+function mgProfit(price, chk, packs, pc) {
+  var c = MG.c[chk], rev = price, fee = rev * c.fee / 100, goods = pc.cost * packs;
+  var vat = mgUi.vat ? (chk === "group" ? rev - fee : rev) / 11 : 0;
   var pr = rev - vat - fee - goods - c.ship - pc.box;
   return { rev: rev, vat: vat, fee: fee, goods: goods, ship: c.ship, box: pc.box, profit: pr, ratio: rev ? pr / rev : 0 };
 }
@@ -663,13 +671,13 @@ function mgDraw() {
   h += '<div class="sec mg"><h3><b>한 팩 원가</b></h3><div class="mgbig" id="mgCost"></div><div class="mgsm" id="mgCostNote"></div></div>';
   h += '<div class="sec mg"><h3><b>주문 한 건에 남는 돈</b></h3><div class="mgt in">' + Object.keys(MG_C).map(function (k) { return '<button data-mgc="' + k + '" class="' + (ch === k ? "on" : "") + '">' + MG_C[k] + '</button>'; }).join("") + '</div>';
   h += mgIn("mg-packs", mgUi.packs, "팩", "주문 한 건 팩 수");
-  h += ch === "group" ? mgIn("mg-supply", p.supply, "원", "셀러에게 넘기는 값 (한 팩)") : mgIn("mg-price", (MG.price[mgUi.prod] || {})[mgUi.packs] || 0, "원", "손님이 내는 값 (" + mgUi.packs + "팩)");
-  h += mgIn("mg-fee", MG.c[ch].fee, "%", "판매 수수료") + mgIn("mg-ship", MG.c[ch].ship, "원", "택배비 (한 건)") + mgIn("mg-monthly", mgUi.monthly, "건", "한 달 주문 수");
+  h += ch === "group" ? mgIn("mg-gprice", mgGP(mgUi.prod, mgUi.packs), "원", "셀러가 파는 값 (" + mgUi.packs + "팩)") : mgIn("mg-price", (MG.price[mgUi.prod] || {})[mgUi.packs] || 0, "원", "손님이 내는 값 (" + mgUi.packs + "팩)");
+  h += mgIn("mg-fee", MG.c[ch].fee, "%", ch === "group" ? "셀러 몫" : "판매 수수료") + mgIn("mg-ship", MG.c[ch].ship, "원", "택배비 (한 건)");
   h += '<label class="mgck"><input type="checkbox" id="mg-vat"' + (mgUi.vat ? " checked" : "") + '> 부가세 10% 빼고 보기</label>';
   h += '<div class="mgbig" id="mgProfit"></div><div class="mgsm" id="mgProfitNote"></div></div>';
   h += '<div class="sec mg"><h3><b>값·판매처별 비교</b><span>' + mgUi.packs + '팩</span></h3><div class="mgx"><table id="mgCmp"></table></div></div>';
   h += '<div class="sec mg"><h3><b>' + MG_P[mgUi.prod] + ' 만들 때</b></h3>' + MG_FIELDS.map(function (f) { return mgIn("mgf-" + f[0], p[f[0]], f[2], f[0] === "meatPrice" ? p.meatName + " 1kg 시세" : f[1]); }).join("") + '</div>';
-  h += '<div class="sec mg"><h3><b>양념 재료 시세</b><span id="mgSauceSum"></span></h3><div class="mgsm">사는 값 ÷ 사는 양 × 한 번 쓰는 양. 세 상품 같은 양념</div><div class="mgx"><table class="mgm"><tr><th>재료</th><th>사는 값</th><th>사는 양</th><th>쓰는 양</th><th>비용</th></tr>';
+  h += '<div class="sec mg"><h3><b>양념 재료 시세</b><span id="mgSauceSum"></span></h3><div class="mgsm">사는 값 ÷ 사는 양 × 한 번 쓰는 양. 세 상품 같은 양념. 이 표는 고기 ' + (MG.sauceKg || 72) + 'kg 분량이라, 고기를 더 쓰면 양념값도 그만큼 늘려 계산해요</div><div class="mgx"><table class="mgm"><tr><th>재료</th><th>사는 값</th><th>사는 양</th><th>쓰는 양</th><th>비용</th></tr>';
   MG.m.sauce.forEach(function (r, i) {
     h += '<tr><td>' + esc(r[0]) + '</td><td><input id="mgs-' + i + '-1" inputmode="decimal" value="' + r[1] + '"></td><td><input id="mgs-' + i + '-2" inputmode="decimal" value="' + r[2] + '"><small>' + esc(r[3]) + '</small></td><td><input id="mgs-' + i + '-4" inputmode="decimal" value="' + r[4] + '"></td><td id="mgsc-' + i + '"></td></tr>';
   });
@@ -690,20 +698,20 @@ function mgCalc() {
   var set = function (id, v) { var e = document.getElementById(id); if (e) e.innerHTML = v; };
   set("mgCost", mgWon(pc.cost));
   set("mgCostNote", "고기 " + mgWon(pc.meat) + " · 양념 " + mgWon(pc.sauce) + " · 팩 포장 " + mgWon(t.wrap) + "<br>고기 " + p.meatKg + "kg으로 " + p.packG + "g 팩 " + pc.packs + "개 (손실 " + p.loss + "% 뺌)");
-  var r = mgProfit(price, mgUi.ch, mgUi.packs, pc, p.supply);
+  var r = mgProfit(mgUi.ch === "group" ? mgGP(mgUi.prod, mgUi.packs) : price, mgUi.ch, mgUi.packs, pc);
   var pe = document.getElementById("mgProfit"); if (pe) { pe.textContent = mgWon(r.profit); pe.className = "mgbig " + (r.profit >= 0 ? "pos" : "neg"); }
-  set("mgProfitNote", "남는 비율 " + Math.round(r.ratio * 100) + "% · 한 팩 " + mgWon(r.profit / mgUi.packs) + " · 한 달 " + mgWon(r.profit * mgUi.monthly) +
-    "<br>받는 돈 " + mgWon(r.rev) + " − 부가세 " + mgWon(r.vat) + " − 수수료 " + mgWon(r.fee) + " − 물건 " + mgWon(r.goods) + " − 택배 " + mgWon(r.ship) + " − 택배 포장 " + mgWon(r.box));
+  set("mgProfitNote", "남는 비율 " + Math.round(r.ratio * 100) + "% · 한 팩 " + mgWon(r.profit / mgUi.packs) +
+    "<br>" + (mgUi.ch === "group" ? "셀러 판매 " + mgWon(r.rev) + " − 셀러 몫 " + mgWon(r.fee) + " − 부가세 " + mgWon(r.vat) : "받는 돈 " + mgWon(r.rev) + " − 부가세 " + mgWon(r.vat) + " − 수수료 " + mgWon(r.fee)) + " − 물건 " + mgWon(r.goods) + " − 택배 " + mgWon(r.ship) + " − 택배 포장 " + mgWon(r.box));
   var cands = (((MG.cands || {})[mgUi.prod] || {})[mgUi.packs] || []).slice();
   if (cands.indexOf(price) < 0) cands.push(price);
   cands.sort(function (a, b) { return a - b; });
   var tb = "<tr><th>값</th><th>자사몰</th><th>네이버</th><th>쿠팡</th><th>카카오</th></tr>";
   cands.forEach(function (v) {
     tb += '<tr class="' + (v === price ? "now" : "") + '"><td>' + mgWon(v) + "</td>" + ["mall", "naver", "coupang", "kakao"].map(function (k) {
-      var x = mgProfit(v, k, mgUi.packs, pc, p.supply); return '<td class="' + (x.profit >= 0 ? "pos" : "neg") + '">' + mgWon(x.profit) + "</td>"; }).join("") + "</tr>";
+      var x = mgProfit(v, k, mgUi.packs, pc); return '<td class="' + (x.profit >= 0 ? "pos" : "neg") + '">' + mgWon(x.profit) + "</td>"; }).join("") + "</tr>";
   });
-  var g = mgProfit(0, "group", mgUi.packs, pc, p.supply);
-  tb += '<tr><td>공구 ' + mgWon(p.supply) + '/팩</td><td colspan="4" class="' + (g.profit >= 0 ? "pos" : "neg") + '">' + mgWon(g.profit) + "</td></tr>";
+  var gp = mgGP(mgUi.prod, mgUi.packs), g = mgProfit(gp, "group", mgUi.packs, pc);
+  tb += '<tr><td>공구 ' + mgWon(gp) + ' (셀러 ' + MG.c.group.fee + '%)</td><td colspan="4" class="' + (g.profit >= 0 ? "pos" : "neg") + '">' + mgWon(g.profit) + "</td></tr>";
   set("mgCmp", tb);
   MG.m.sauce.forEach(function (row, i) { set("mgsc-" + i, mgWon(mgSauce(row))); });
   ["wrap", "box"].forEach(function (k) { MG.m[k].forEach(function (row, i) { set("mg" + k + "c-" + i, mgWon(row[1] * row[2])); }); });
@@ -739,10 +747,9 @@ document.addEventListener("input", function (e) {
   else if ((m = id.match(/^mg(wrap|box)-(\d+)-(\d)$/))) MG.m[m[1]][+m[2]][+m[3]] = v;
   else if (id.indexOf("mgf-") === 0) p[id.slice(4)] = v;
   else if (id === "mg-price") { MG.price[mgUi.prod] = MG.price[mgUi.prod] || {}; MG.price[mgUi.prod][mgUi.packs] = v; }
-  else if (id === "mg-supply") p.supply = v;
+  else if (id === "mg-gprice") { mgGP(mgUi.prod, mgUi.packs); MG.gprice[mgUi.prod][mgUi.packs] = v; }
   else if (id === "mg-fee") MG.c[mgUi.ch].fee = v;
   else if (id === "mg-ship") MG.c[mgUi.ch].ship = v;
-  else if (id === "mg-monthly") { mgUi.monthly = v; shared = false; }
   else if (id === "mg-packs") { mgUi.packs = v > 0 ? v : 1; try { localStorage.setItem("jc_mg_ui", JSON.stringify(mgUi)); } catch (x) {} mgDraw(); var pk = document.getElementById("mg-packs"); if (pk) pk.focus(); return; }
   else return;
   try { localStorage.setItem("jc_mg_ui", JSON.stringify(mgUi)); } catch (x) {}
