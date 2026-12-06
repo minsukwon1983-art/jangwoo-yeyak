@@ -42,12 +42,16 @@
     const memo = x => { let s = String(x.request || '').replace(/\\/g, ''); const n = String(x.name || '').replace(/\s/g, '');
       if (n.length > 1 && !n.includes('확인')) s = s.replace(new RegExp(n.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s?'), 'g'), mask(n));
       return s.replace(/\d[\d\- ]{6,}\d/g, '…').replace(/⚠\s*/g, '').replace(/^[ /]+|[ /]+$/g, '').slice(0, 90); };
+    // 종류는 자르기 전 전체 메모로 가름 (화면 index.html warnKind · 서버 warn_kind 와 같은 규칙)
+    const kind = x => { const c = String(x.check || ''), m = String(x.request || ''), rm = String(x.rooms || '').trim();
+      if (/겹침|초과/.test(c) || m.includes('모자라')) return 0; if (m.includes('중복')) return 1;
+      if (!rm || rm === '룸 미정' || m.includes('룸 미정')) return 2; return 3; };
     const pick = d => live.filter(x => x.date === d).sort((a, b) => String(a.time).localeCompare(String(b.time)))
-      .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check), check: x.check || '', memo: memo(x)}));
+      .map(x => ({time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '룸 미정', meal: x.meal || '', warn: !ok(x.check), check: x.check || '', memo: memo(x), kind: kind(x)}));
     const t = pick(today), n = pick(tmr);
     const p2 = v => String(v).padStart(2, '0'), nowkey = today + ' ' + p2(now.getHours()) + ':' + p2(now.getMinutes());
     const warn = live.filter(x => ((x.date || '') + ' ' + (x.time || '23:59')) >= nowkey && !ok(x.check))
-      .map(x => ({date: x.date || '', time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '', check: x.check || '', memo: memo(x)}))
+      .map(x => ({date: x.date || '', time: x.time || '', name: mask(x.name), people: x.people || 0, rooms: x.rooms || '', check: x.check || '', memo: memo(x), kind: kind(x)}))
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     return {today: t, tomorrow: n, todayPeople: t.reduce((a, x) => a + x.people, 0), tomorrowPeople: n.reduce((a, x) => a + x.people, 0),
             warn, warnCount: warn.length};

@@ -265,7 +265,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796567746"></script>
+<script src="hud-remote.js?v=1796567810"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -303,7 +303,7 @@ weather(); setInterval(weather, 20*60*1000);
    자비스는 룸을 추천하지 않는다: 이유(사실)만 보여 준다 */
 const WK = ['룸 부족', '중복 의심', '룸 미정', '글씨·이름 확인'];
 const wEsc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function warnKind(x){ const c = String(x.check || ''), m = String(x.memo || ''), rm = String(x.rooms || '').trim();
+function warnKind(x){ if (x.kind != null) return x.kind; const c = String(x.check || ''), m = String(x.memo || ''), rm = String(x.rooms || '').trim();
   if (/겹침|초과/.test(c) || m.includes('모자라')) return 0;
   if (m.includes('중복')) return 1;
   if (!rm || rm === '룸 미정' || m.includes('룸 미정')) return 2;
@@ -312,10 +312,10 @@ const wDay = d => { const t = new Date(d + 'T00:00:00'); return `${t.getMonth()+
 let WARN = [], WF = -1;
 function warnRender(r){
   WARN = r.warn || []; const cnt = [0, 0, 0, 0]; WARN.forEach(x => cnt[warnKind(x)]++);
-  const now = new Date(), end = new Date(now); end.setDate(now.getDate() + (7 - now.getDay()) % 7);   // 이번 주 = 오늘~일요일
+  const now = new Date(), end = new Date(now); end.setDate(now.getDate() + 7);   // 앞으로 7일 (일요일 밤에도 다음 주가 보이게)
   const ymd = t => t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
   const wk = WARN.filter(x => x.date <= ymd(end)).length;
-  $('rww').textContent = WARN.length ? `이번 주 ${wk}건` : '';
+  $('rww').textContent = WARN.length ? `7일 안 ${wk}건` : '';
   $('wchips').innerHTML = [0, 1, 2, 3].filter(i => cnt[i]).map(i => `<span class="wk${i}" onclick="warnOpen(${i})">${WK[i]}<b>${cnt[i]}</b></span>`).join('');
   const f = WARN[0], u = $('wurg');
   if (f){ const tm = new Date(now); tm.setDate(now.getDate() + 1);
