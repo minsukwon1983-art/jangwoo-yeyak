@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796640546"></script>
+<script src="hud-remote.js?v=1796642611"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -995,6 +995,9 @@ const startHUD = async () => { if (!$('start')) return;
   micLevel().then(startRec); await bootSeq();
 };
 $('start').addEventListener('click', startHUD);
+// 12/7 대표 "뭐냐 이건" — 오래 켜 두면 크롬이 그림판(캔버스)을 잃어 흰 상자로 깨짐 → 20초마다 살펴 깨졌으면 화면을 새로 불러오고, 시작 덮개 없이 바로 이어 감
+setInterval(() => { for (const c of document.querySelectorAll('canvas')) { const x = c.getContext('2d'); if (x && x.isContextLost && x.isContextLost()) { sessionStorage.setItem('hud_auto', '1'); location.reload(); return; } } }, 20000);
+if (sessionStorage.getItem('hud_auto')) { sessionStorage.removeItem('hud_auto'); setTimeout(startHUD, 300); }
 // 컴퓨터 켤 때 자동으로 뜰 때(?auto=1): 누르지 않아도 시작
 if (/auto=1/.test(location.search)) setTimeout(startHUD, 2500);
 setMode('idle');
