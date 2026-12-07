@@ -149,10 +149,16 @@ var FIX = [
   [/스마트\s*스토어/g, "스마트스토어"], [/자사\s*몰/g, "자사몰"], [/카카오\s*톡/g, "카카오톡"], [/선물\s*하기/g, "선물하기"],
   [/박\s*혜\s*진/g, "박혜진"], [/박\s*상\s*근/g, "박상근"], [/박\s*상\s*미/g, "박상미"], [/권\s*민\s*수/g, "권민수"],
   [/택\s*배/g, "택배"], [/발\s*주/g, "발주"], [/출\s*고/g, "출고"], [/(밥 테이블|밥테이블)/g, "밥테이블"],
-  [/(공일공|010)\s*(\d{3,4})\s*(\d{4})/g, "010-$2-$3"]
+  [/(공일공|010)\s*(\d{3,4})\s*(\d{4})/g, "010-$2-$3"],
+  // 12/7 실제 장부에서 잘못 들린 예약 말 (이층돔·칠 방은·12월 십 목요일·12월 30 12시)
+  [/(이층|2층|일층|1층)\s*(돔|름|롬|눔|룸)/g, "$1룸"],
+  [/(^|\s)(일|이|삼|사|오|육|칠|팔)\s*(번\s*방|방은?|번\s*름|번\s*롬)(?=\s|$)/g, function (_, s, n) { return s + ("일이삼사오육칠팔".indexOf(n) + 1) + "번룸"; }],
+  [/(\d{1,2}월\s*)(십|이십|삼십|\d{1,2})(\s+)(?=[월화수목금토일]요일|\d{1,2}\s*시|오늘|낮|저녁|점심)/g, function (_, m, d, sp) { var v = { "십": 10, "이십": 20, "삼십": 30 }[d] || d; return m + v + "일" + sp; }]
 ];
+// 아이폰이 같은 말을 두 번 붙여 보내는 일 (12/7 "12월 십 목요일 … 12월 십 목요일 …") → 한 번만
+function undouble(s) { var w = s.split(" "), n = w.length; if (n >= 4 && n % 2 === 0 && w.slice(0, n / 2).join(" ") === w.slice(n / 2).join(" ")) return w.slice(0, n / 2).join(" "); return s; }
 var WORDS = ["송장", "택배", "예약", "장우", "한돈", "LA갈비", "소불고기", "발주", "출고", "룸", "취소", "현황", "CJ", "네이버", "자사몰", "카카오"];
-function fix(s) { s = String(s || ""); FIX.forEach(function (r) { s = s.replace(r[0], r[1]); }); return s.replace(/\s{2,}/g, " ").trim(); }
+function fix(s) { s = String(s || ""); FIX.forEach(function (r) { s = s.replace(r[0], r[1]); }); return undouble(s.replace(/\s{2,}/g, " ").trim()); }
 function score(s) { var n = 0; WORDS.forEach(function (w) { if (s.indexOf(w) >= 0) n++; }); return n; }
 
 if (!K) {
@@ -261,12 +267,36 @@ if (!K) {
     hint.textContent = "아래 칸을 누르고 키보드의 🎤 로 말씀하세요"; sub.textContent = "이 휴대폰은 큰 마이크 버튼을 지원하지 않아요";
     mic.onclick = function () { showText(true); t.focus(); };
   } else {
+    // 🛠 2026-12-07 대표 "한 번 눌러서 말하면 앱을 나갔다가 다시 해야 해": 아이폰은 듣기가 끝났다는 신호(onend)를
+    // 안 보내고 멈추는 일이 있어, 앱은 아직 듣는 중이라 여기고 버튼이 안 먹혔다. → 신호가 안 와도 스스로 정리(finish)하고,
+    // 새로 누르면 앞의 듣기를 완전히 끊고(abort) 새로 시작한다. 아이폰은 continuous 를 끈다(켜면 잘 멈춤).
+    var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var dog = null, quiet = null, ended = true;
+    function kill(r) { if (!r) return; r.onstart = r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) {} }
+    function finish() {   // 듣기 끝 정리 (onend 가 와도, 안 와도 한 번만)
+      if (ended) return; ended = true;
+      clearTimeout(dog); clearTimeout(quiet); kill(rec); rec = null;
+      listening = false; mic.classList.remove("on");
+      t.value = fix(finalText || t.value);
+      if (t.value) { hint.textContent = "이렇게 들었어요"; countdown(); }
+      else if (!/허락|안 들렸|다시/.test(hint.textContent)) hint.textContent = "눌러서 말씀하세요";
+    }
+    document.addEventListener("visibilitychange", function () { if (document.hidden && !ended) finish(); });
     mic.onclick = function () {
-      if (listening) { rec.stop(); return; }
-      stopCountdown(); wake(); finalText = ""; t.value = "";
-      rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
-      var quiet = null;
-      rec.onstart = function () { listening = true; mic.classList.add("on"); hint.textContent = "듣고 있어요…"; sub.textContent = "말을 마치면 잠깐 기다리거나 버튼을 다시 누르세요"; };
+      if (listening && rec) {   // 다시 누름 = 그만 듣기. 1.2초 안에 끝 신호가 없으면 스스로 정리
+        try { rec.stop(); } catch (e) {}
+        clearTimeout(dog); dog = setTimeout(finish, 1200); return;
+      }
+      if (!ended) finish();
+      kill(rec); rec = null;
+      stopCountdown(); wake(); finalText = ""; t.value = ""; ended = false;
+      rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = !IOS; rec.maxAlternatives = 3;
+      hint.textContent = "마이크 켜는 중…";
+      dog = setTimeout(function () { if (!listening) failStart(); }, 4000);
+      rec.onstart = function () {
+        listening = true; mic.classList.add("on"); hint.textContent = "듣고 있어요…"; sub.textContent = "말을 마치면 잠깐 기다리거나 버튼을 다시 누르세요";
+        clearTimeout(dog); dog = setTimeout(function () { if (listening) { try { rec.stop(); } catch (e) {} setTimeout(finish, 1200); } }, 45000);   // 아무리 길어도 45초
+      };
       rec.onresult = function (e) {
         // 11/18 진단: 아이폰은 이미 확정된 말을 다시 보내 줘서 이어 붙이면 말이 두 번 들어감 → 매번 처음부터 다시 만든다
         var interim = ""; finalText = "";
@@ -280,19 +310,27 @@ if (!K) {
         }
         t.value = fix(finalText + interim); showText(true);
         if (quiet) clearTimeout(quiet);
-        quiet = setTimeout(function () { if (listening) rec.stop(); }, 3500);   // 3.5초 조용하면 끝 (11/18 대표 "너무 짧다")
+        quiet = setTimeout(function () { if (listening && rec) { try { rec.stop(); } catch (e) {} clearTimeout(dog); dog = setTimeout(finish, 1200); } }, 3500);   // 3.5초 조용하면 끝 (11/18 대표 "너무 짧다")
       };
       rec.onerror = function (e) {
         if (e.error === "not-allowed" || e.error === "service-not-allowed") { hint.textContent = "마이크 사용을 허락해 주세요"; sub.textContent = "설정 → Safari(또는 Chrome) → 마이크 → 허용"; }
         else if (e.error === "no-speech") { hint.textContent = "잘 안 들렸어요. 다시 눌러 말씀하세요"; }
+        else if (!listening) failStart();   // 켜지지도 못하고 끝남 (아이폰 홈 화면 앱이 두 번째부터 마이크를 못 잡는 경우)
+        setTimeout(finish, 300);
       };
-      rec.onend = function () {
-        listening = false; mic.classList.remove("on");
-        t.value = fix(finalText || t.value);
-        if (t.value) { hint.textContent = "이렇게 들었어요"; countdown(); } else if (!/허락|안 들렸/.test(hint.textContent)) hint.textContent = "눌러서 말씀하세요";
-      };
-      try { rec.start(); } catch (e) { hint.textContent = "다시 한 번 눌러 주세요"; }
+      rec.onend = function () { finish(); };
+      try { rec.start(); } catch (e) { failStart(); }
     };
+    // 마이크가 안 켜지면: 화면을 새로 고쳐 마이크를 다시 잡는다 (앱을 나갔다 들어오는 것과 같은 효과). 대답·적던 글은 그대로 남긴다.
+    function failStart() {
+      finish();
+      try { sessionStorage.setItem("jw_refresh", JSON.stringify({ t: t.value, m: m.innerText, at: Date.now() })); } catch (e) {}
+      hint.textContent = "마이크를 다시 켜는 중…"; setTimeout(function () { location.reload(); }, 300);
+    }
+    try {   // 새로 고친 뒤: 남겨 둔 글·대답 다시 보여 주기
+      var rf = JSON.parse(sessionStorage.getItem("jw_refresh") || "null"); sessionStorage.removeItem("jw_refresh");
+      if (rf && Date.now() - rf.at < 60000) { t.value = rf.t || ""; if (rf.m) show(rf.m); hint.textContent = "준비됐어요. 눌러서 말씀하세요"; }
+    } catch (e) {}
   }
 
   // 🧠 본부 자비스 대답 가져오기 (기다리는 일이 있으면 15초마다, 아니면 1분마다)
