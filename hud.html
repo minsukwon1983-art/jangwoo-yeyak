@@ -416,7 +416,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796639938"></script>
+<script src="hud-remote.js?v=1796640135"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1382,7 +1382,7 @@ function coreRings(t, now){
   c.restore();
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#3fe0ff'; c.shadowBlur = 30*d; c.fillStyle = '#ffffff'; c.font = `800 ${R*.17}px Orbitron`; c.fillText('J.A.R.V.I.S.', CX, CY); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }
 // 연결된 곳 전부: 둘레 타원 위 마디 + 코어까지 빛줄 (정상 하늘빛 · 비정상 빨강 깜빡 · 확인 안 됨 회색)
-function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.295, ry = H*.37, rot = t*.012;
+function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.262, ry = H*.372, rot = t*.012;
   L.forEach((x, i) => { const a = -Math.PI/2 + (i + .5)/n*Math.PI*2 + rot, ca = Math.cos(a), sa = Math.sin(a), nx = CX + ca*rx, ny = CY + sa*ry;
     const st = x.ok === true ? 0 : x.ok === false ? 1 : 2, col = [CYN, RED, GRY][st], S = [SPC, SPR, SPG][st];
     const ang = Math.atan2(ny - CY, nx - CX), lx = CX + Math.cos(ang)*R*1.5, ly = CY + Math.sin(ang)*R*1.5;
@@ -1398,7 +1398,7 @@ function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.295, ry 
     c.strokeStyle = `rgba(${col},1)`; c.lineWidth = 2*d; c.stroke(); glow(S, nx, ny, nr*(st === 1 ? 3.4 : 2.4));
     if (st !== 2){ const q = (t*(st ? 1.6 : .8) + i*.21) % 1; c.strokeStyle = `rgba(${col},${(1 - q)*(st ? 1 : .7)})`; c.lineWidth = (st ? 3 : 1.5)*d; c.beginPath(); c.arc(nx, ny, nr*(1.3 + q*(st ? 3 : 1.8)), 0, 7); c.stroke(); }
     const side = Math.abs(ca) > .45, fs = H*.0148, fs2 = H*.0118;
-    const word = st === 0 ? '정상' : st === 1 ? '비정상' : '확인 안 됨', det = st === 1 ? ' · ' + String(x.detail || '').slice(0, 12) : '';
+    const word = st === 0 ? '정상' : st === 1 ? '비정상' : (x.detail === '확인 중' ? '확인 중' : '확인 안 됨'), det = st === 1 ? ' · ' + String(x.detail || '').slice(0, 12) : '';
     c.textBaseline = 'middle';
     let tx, ty1, ty2;
     if (side){ c.textAlign = ca > 0 ? 'left' : 'right'; tx = nx + (ca > 0 ? 1 : -1)*nr*2.2; ty1 = ny - fs*.6; ty2 = ny + fs*.75; }
@@ -1426,7 +1426,7 @@ function connBox(r, now){ const cnt = [[ST.good.length, '정상', '44,255,176'],
   cnt.forEach(([v, lb, col], k) => { const x = r[0] + k*cw3 + cw3/2; c.textAlign = 'center'; c.font = `700 ${H*.04}px Orbitron`; c.fillStyle = `rgba(${col},1)`; c.shadowColor = `rgba(${col},1)`; c.shadowBlur = 12*d;
     c.fillText(v, x, r[1] + H*.04); c.shadowBlur = 0; c.font = `600 ${H*.0125}px "Noto Sans KR"`; c.fillStyle = 'rgba(200,230,245,.85)'; c.fillText(lb, x, r[1] + H*.062); });
   let yy = r[1] + H*.1; c.textAlign = 'left'; c.textBaseline = 'middle';
-  if (!ST.bad.length){ c.font = `700 ${H*.017}px "Noto Sans KR"`; c.fillStyle = '#2cffb0'; c.fillText('✔ 확인되는 곳은 모두 정상', r[0], yy); yy += H*.035; }
+  if (!ST.bad.length){ const wait = !ST.good.length; c.font = `700 ${H*.017}px "Noto Sans KR"`; c.fillStyle = wait ? 'rgba(170,185,200,.9)' : '#2cffb0'; c.fillText(wait ? '연결 상태를 확인하는 중…' : '✔ 확인되는 곳은 모두 정상', r[0], yy); yy += H*.035; }
   ST.bad.forEach(x => { if (yy > r[1] + r[3]) return; c.font = `700 ${H*.016}px "Noto Sans KR"`; c.fillStyle = Math.floor(now/450) % 2 ? '#ff4d6a' : '#ffb3c0'; c.fillText('⚠ ' + x.name, r[0], yy);
     c.font = `${H*.0125}px "Noto Sans KR"`; c.fillStyle = '#ffc9d2'; c.fillText(String(x.detail || '').slice(0, 20), r[0] + H*.02, yy + H*.021); yy += H*.048; });
   if (yy < r[1] + r[3] - H*.03){ c.font = `600 ${H*.0128}px "Noto Sans KR"`; c.fillStyle = 'rgba(150,165,180,.9)'; c.fillText('확인 안 됨', r[0], yy); yy += H*.024;
