@@ -131,7 +131,7 @@ body.v-core #ring,body.v-globe #ring{display:none}
 .ship b{display:block;font-family:'Orbitron';font-size:4vh;color:#e8fbff;text-shadow:0 0 10px var(--c)}
 .ship span{font-size:1.4vh;color:#79b9d4}
 /* bottom */
-.bottom{grid-column:1/4;display:grid;grid-template-columns:1.4fr 1fr;gap:1.2vw;min-height:0}
+.bottom{grid-column:1/4;display:grid;grid-template-columns:1fr;gap:1.2vw;min-height:0}
 #log{list-style:none;font-family:'Share Tech Mono';font-size:1.45vh;line-height:1.75;color:#9fd8ef;overflow:hidden}
 #log li span{color:var(--c);margin-right:.7em}
 #log li b{font-weight:400;color:var(--ok);margin-right:.7em}
@@ -321,7 +321,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <body>
 <canvas id="bg"></canvas>
 <div id="gstat">
-  <div class="gtitle"><b>홍보 지휘실</b></div>
+  <!-- 12/7 대표 "홍보지휘실이라는 글 빼고" -->
   <div class="gs" style="left:4vw;top:17vh"><small>INSTAGRAM · @jangwoogarden</small><b id="gig">-</b><span>팔로워 · 게시물 <i id="gigp" style="font-style:normal">-</i></span></div>
   <div class="gs" style="left:4vw;top:38vh;width:30vw"><small>최근 7일 · 계정 조회</small><b id="g7">-</b><canvas id="gspark" style="width:26vw;height:7vh;display:block;margin-top:.6vh"></canvas><span id="g7s">-</span></div>
   <div class="gs" style="left:4vw;top:66vh;width:32vw"><small>많이 본 릴스</small><ol id="greels"></ol></div>
@@ -336,7 +336,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
     <div class="brand"><b>J.A.R.V.I.S.</b><span>작동 중</span><em>장우 F&amp;B · 장우가든 · 장우갈비</em></div>
     <div class="hstat">
       <div><small>가동 시간</small><b class="mono" id="upt">00:00:00</b></div>
-      <div><small>다음 새로 받기</small><b class="mono"><span id="nsync">15</span>초</b><i class="sbar"><i id="nsbar"></i></i></div>
+      <div style="display:none"><small>다음 새로 받기</small><b class="mono"><span id="nsync">15</span>초</b><i class="sbar"><i id="nsbar"></i></i></div>
       <div><small>다음 손님</small><b class="mono" id="nxt">—</b></div>
     </div>
     <div class="hwx"><span class="ic" id="wic">·</span><div><b id="wt">--°</b><small id="ws">남양주 진접</small></div></div>
@@ -386,8 +386,8 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
   </section>
 
   <section class="bottom">
-    <div class="panel"><div class="ph">작업 기록 <small>실시간</small></div><ul id="log"></ul></div>
-    <div class="panel"><div class="ph"><span id="sltitle">세계 연결 · 음성</span><span class="dots" id="sldots"><i class="on"></i><i></i><i></i></span><small id="mic">마이크 —</small></div>
+    <div class="panel" style="display:none"><div class="ph">작업 기록 <small>실시간</small></div><ul id="log"></ul></div><!-- 12/7 대표 "메인에 작업 기록 지우고" -->
+    <div class="panel"><div class="ph"><span id="sltitle">세계 연결 · 음성</span><span class="dots" id="sldots"><i class="on"></i><i></i></span><small id="mic">마이크 —</small></div>
       <div class="slides" id="slides">
         <div class="slide on" data-t="세계 연결 · 음성"><div id="vio"><canvas id="globe"></canvas><canvas id="pulse"></canvas></div></div>
         <div class="slide" data-t="홍보 현황">
@@ -397,9 +397,9 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
             <div><span>유튜브 조회</span><b id="cyt">-</b></div>
             <div><span>어제 온라인 주문</span><b id="con">-</b></div>
           </div>
-          <div class="cline" id="creel">-</div>
+          <div class="cline" id="creel" style="display:none">-</div>
         </div>
-        <div class="slide" data-t="오늘 한눈에">
+        <div class="slide-off" style="display:none" data-t="오늘 한눈에"><!-- 12/7 대표 "메인에 또 보이는데 2개가 보이면 그렇잖아" → 뺌 -->
           <div class="ctiles">
             <div><span>오늘 예약</span><b id="cr">-</b></div>
             <div><span>보낼 택배</span><b id="cdl">-</b></div>
@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796642765"></script>
+<script src="hud-remote.js?v=1796655478"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -541,11 +541,10 @@ async function status(){ try{
     if (s.ship) $('gd').textContent = ((s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0) + (s.ship['카카오'] || 0)) + '건';
     const LL = s.lights || []; $('gsy').textContent = LL.filter(x => x.ok).length + '/' + LL.length; $('gsys').textContent = LL.every(x => x.ok) ? '모두 정상' : LL.filter(x => !x.ok).map(x => x.name).join(', ') + ' 확인';
     const tk = []; ((s.mkt || {}).instagram || {}).reels?.forEach(r => tk.push(`릴스 「${r.t}」 ${r.plays.toLocaleString()}회 · 좋아요 ${r.likes}`));
-    if (s.resv){ tk.push(`오늘 예약 ${s.resv.today.length}팀 ${s.resv.todayPeople}명`); s.resv.today.forEach(x => tk.push(`${x.time} ${x.people}명 ${x.rooms}`)); tk.push(`내일 예약 ${s.resv.tomorrow.length}팀 ${s.resv.tomorrowPeople}명`); }
-    if (s.money){ (s.money.live || []).forEach(x => tk.push(`${x.name} 오늘 ${won2(x.today)} · 어제 ${won2(x.yday)}`)); }
-    if (s.ship) tk.push(`보낼 택배 네이버 ${s.ship['네이버'] ?? '-'}건 · 자사몰 ${s.ship['자사몰'] ?? '-'}건 · 카카오 ${s.ship['카카오'] ?? '확인 못 함'}${s.ship['카카오'] != null ? '건' : ''}`);
-    (s.lights || []).forEach(x => tk.push(`${x.name} ${x.ok ? '정상' : '⚠ 확인'}`));
-    if (window.WX) tk.push(`남양주 ${window.WX}`);
+    if (false && s.resv){ tk.push(`오늘 예약 ${s.resv.today.length}팀 ${s.resv.todayPeople}명`); s.resv.today.forEach(x => tk.push(`${x.time} ${x.people}명 ${x.rooms}`)); tk.push(`내일 예약 ${s.resv.tomorrow.length}팀 ${s.resv.tomorrowPeople}명`); }
+    if (false && s.money){ (s.money.live || []).forEach(x => tk.push(`${x.name} 오늘 ${won2(x.today)} · 어제 ${won2(x.yday)}`)); }
+    if (false && s.ship) tk.push(`보낼 택배 네이버 ${s.ship['네이버'] ?? '-'}건 · 자사몰 ${s.ship['자사몰'] ?? '-'}건 · 카카오 ${s.ship['카카오'] ?? '확인 못 함'}${s.ship['카카오'] != null ? '건' : ''}`);
+    // 12/7 예약·매출·택배·불빛·날씨는 위 칸에 이미 있어 흐르는 글에서 뺌
     const tkt = '◆ ' + tk.join('   ◆ ');
     try{ const k = s.mkt || {}, ig = k.instagram || {}, yt = k.youtube || {}, dl = k.daily || [], last = dl[dl.length - 1] || {};
       $('cig').textContent = ig.followers != null ? ig.followers.toLocaleString() : '-'; $('c7').textContent = (last.v7 ?? 0).toLocaleString();
@@ -790,7 +789,7 @@ async function micLevel(){ if (window.JV_REMOTE){ const m = $('mic'); m.style.cu
   (function loop(){ analyser.getByteTimeDomainData(buf); let s = 0; for (const b of buf){ const v = (b - 128)/128; s += v*v; }
     const rms = Math.sqrt(s/buf.length); if (MODE === 'listen' || MODE === 'idle') level = Math.max(level*.85, Math.min(1, rms*6));
     clap(rms); requestAnimationFrame(loop); })();
-  const dev = st.getAudioTracks()[0]; $('mic').textContent = '마이크 ' + (dev ? dev.label.slice(0, 22) : '켜짐');
+  const dev = st.getAudioTracks()[0]; $('mic').textContent = '마이크 켜짐';
  }catch(e){ $('mic').textContent = '마이크 없음 — 마이크를 꽂아 주세요'; } }
 
 /* 본부(사무실) 자비스가 끝낸 일 → 화면 카드 + 목소리 (휴대폰 앱과 같은 대답함) */
@@ -1181,13 +1180,13 @@ const R=[["🛒 판매 비서|대박",["스마트스토어","자사몰 아임웹
 ["📣 홍보 비서|반짝",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그 비서","카카오맵·구글"]],
 ["💬 응대 비서|미소",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
 ["📧 견적 비서|편지",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
-["💰 숫자 비서|꼼꼼",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
+["💰 재무 비서|꼼꼼",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
 ["⚙️ 관리 비서|든든",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
 function draw(){const q=box.getBoundingClientRect(); el.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;display:${q.width?'':'none'}`; const w=q.width,h=q.height,cw=innerWidth*.116,dx=w/2-cw/2-4;
  el.innerHTML=`<div class="tot">연결된 프로그램<b>${N}</b>개 · ${R.length+1}개 분야</div>`+R.map((r,i)=>{const L=i>=4,k=L?7-i:i,x=w/2+(L?-dx:dx),y=h*(.2+k*.2);
-  return `<div class="ch" style="left:${x}px;top:${y}px"><div class="hd"><i></i><span class="nk">${r[0].split('|')[1]}</span><small>${r[0].split('|')[0]}</small><b>${r[1].length}</b></div><div class="ls">${r[1].join(' · ')}</div></div>`}).join('');}
+  return `<div class="ch" style="left:${x}px;top:${y}px"><div class="hd"><i></i><span class="nk">${r[0].split('|')[0]}</span><b>${r[1].length}</b></div><div class="ls">${r[1].join(' · ')}</div></div>`}).join('');}
 draw(); addEventListener('resize',draw); setTimeout(draw,1500); setTimeout(draw,6000);
 })();
 </script>
@@ -1446,14 +1445,7 @@ function coreSide(t, now, dt){ const cw = W*.15, gap = H*.014, lx = W*.012, rx =
   }
   r = panel(lx, top, cw, H*.16, '시스템 · 가동 ' + upTxt()); gauge3(r, [['처리', ST.sys.cpu], ['메모리', ST.sys.ram], ['저장', ST.sys.disk]]); top += H*.16 + gap;
   if (V === 'core'){
-    r = panel(lx, top, cw, H*.2, '작업 기록');
-    const L = ST.log.slice().reverse(), fs = H*.0135, lh = fs*1.75; logOff += dt*H*.00003; if (logOff > lh){ logOff -= lh; logHi++; }
-    if (L.length){ c.save(); c.beginPath(); c.rect(r[0], r[1], r[2], r[3]); c.clip(); c.textAlign = 'left';
-      for (let k = 0; k < Math.ceil(r[3]/lh) + 2; k++){ const it = L[(k + logHi) % L.length], yy = r[1] + k*lh - logOff + lh, f = (yy - r[1])/r[3];
-        c.globalAlpha = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, f))*Math.PI)*1.8));
-        c.font = `${fs}px "Share Tech Mono"`; c.fillStyle = `rgba(${CYN},1)`; c.fillText(it.t || '', r[0], yy); c.fillStyle = 'rgba(44,255,176,1)'; c.fillText(it.tag || '', r[0] + fs*3.2, yy);
-        c.font = `${fs}px "Noto Sans KR"`; c.fillStyle = '#d6f4ff'; c.fillText(String(it.msg || '').slice(0, 20), r[0] + fs*6.4, yy); } c.globalAlpha = 1; c.restore(); }
-    top += H*.2 + gap;
+    // 12/7 대표 "작업 기록 칸은 굳이?" → 뺌
     r = panel(lx, top, cw, H*.925 - top, '인스타 조회 · 최근 ' + (dl.length || 10) + '일', AMB); growth([r[0], r[1] + H*.012, r[2], r[3] - H*.032], dl.length > 1 ? dl.map(x => x.views) : [0, 0], AMB, now, 0, dates);
   } else {
     r = panel(lx, top, cw, H*.925 - top, '연결 상태' + (ST.connsAt ? ' · ' + ST.connsAt : '')); connBox(r, now);
