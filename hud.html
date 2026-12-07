@@ -266,7 +266,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796601180"></script>
+<script src="hud-remote.js?v=1796603111"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -646,7 +646,7 @@ const FX = (() => {
         sweep(1.15, 600, 8400, .7, .03, 'triangle', 1, 3000, 12000);
         noise(1.88, .5, .32, 3500, 60); tone(52, 1.88, 1.4, 'sine', .55, 28); tone(104, 1.88, .6, 'triangle', .2, 50);   // 쿠웅!
         [55, 82.4, 110, 164.8].forEach(f => sweep(1.9, f, f*.98, 1.8, .07, 'sawtooth', 3, 1200, 250)); }   // 브아앙 (영화 예고편 금관)
-      setTimeout(() => { try{ const v = new Audio('jarvis_welcome.mp3'); v.volume = 1; v.play(); }catch(e){} }, 2350);   // 🗣 "Welcome back, sir. All systems are now online."   // 🗣 "Jarvis. Online." (영국식 남자 AI 목소리, 실제 배우 목소리 아님)   // 누를 때마다 (2.5초 안에 또 누르면 겹치지 않게)
+      setTimeout(() => { try{ if (!VOICE_OFF){ const v = new Audio('jarvis_welcome.mp3'); v.volume = 1; v.play(); } }catch(e){} }, 2350);   // 🗣 "Welcome back, sir. All systems are now online."   // 🗣 "Jarvis. Online." (영국식 남자 AI 목소리, 실제 배우 목소리 아님)   // 누를 때마다 (2.5초 안에 또 누르면 겹치지 않게)
       // 🎵 묵직한 영화 같은 트랩 비트 (직접 만든 곡, 4마디 약 7초) — 목소리 밑으로 깔림
       const at = x => ac.currentTime + x;
       const b808 = (t, f, len) => { const o = ac.createOscillator(), g = ac.createGain(), sh = ac.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++){ const x = i/128 - 1; c[i] = Math.tanh(x*2.2); } sh.curve = c;
@@ -693,7 +693,8 @@ const FX = (() => {
 
 /* ---------- 목소리 (edge-tts → 같은 탭에서 재생해 메아리 지움) ---------- */
 const audio = new Audio();
-function speak(text){ return new Promise(res => {
+const VOICE_OFF = true;   // 🔇 대표 2026-12-07 "음성은 나오게 하지마 일단" — 다시 켤 땐 false
+function speak(text){ if (VOICE_OFF) return Promise.resolve(); return new Promise(res => {
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); setMode('idle'); setTimeout(startRec, 400); res(); };
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
