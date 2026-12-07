@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796656185"></script>
+<script src="hud-remote.js?v=1796656448"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -779,7 +779,7 @@ async function wake(){ if (FX.sting()) fetch('/api/show').catch(() => {}); armed
 
 /* ---------- 마이크 크기 (메아리 지우기 켬) ---------- */
 let analyser = null;
-async function micLevel(){ if (window.JV_REMOTE){ const m = $('mic'); m.style.cursor = 'pointer'; m.title = '눌러서 마이크 켜기/잠그기';
+async function micLevel(){ if (typeof TEXT_ONLY !== 'undefined' && TEXT_ONLY){ const m = $('mic'); m.textContent = '⌨ 글로 말하기 · 화면 누르거나 아무 글자나 치세요'; m.style.cursor = 'pointer'; m.onclick = () => typeBox(); return; } if (window.JV_REMOTE){ const m = $('mic'); m.style.cursor = 'pointer'; m.title = '눌러서 마이크 켜기/잠그기';
   m.onclick = () => { localStorage.setItem('hud_mic', MIC_ON() ? '0' : '1'); location.reload(); };
   if (!MIC_ON()){ m.textContent = '🔒 마이크 잠금 · 누르면 켜짐'; return; } }
  try{
@@ -894,8 +894,9 @@ const FX = (() => {
 
 /* ---------- 목소리 (edge-tts → 같은 탭에서 재생해 메아리 지움) ---------- */
 const audio = new Audio();
-const VOICE_OFF = false;   // 🔊 12/8 대표 "너가 말을 안 해" → 다시 켬 (12/7 "음성은 나오게 하지마 일단"으로 꺼 뒀던 것)
-function speak(text){ if (VOICE_OFF){ armed = Date.now() + 15000; setMode('listen'); setTimeout(startRec, 400); return Promise.resolve(); } return new Promise(res => {   // 목소리를 꺼도 대답 뒤 다시 듣기
+const VOICE_OFF = true;   // 🔇 12/8 0시 대표 "자비스 그냥 얘기를 하지마, 마이크 필요 없다, 글로 할께"
+const TEXT_ONLY = true;   // 🔊 12/8 대표 "너가 말을 안 해" → 다시 켬 (12/7 "음성은 나오게 하지마 일단"으로 꺼 뒀던 것)
+function speak(text){ if (VOICE_OFF){ if (!TEXT_ONLY){ armed = Date.now() + 15000; setMode('listen'); setTimeout(startRec, 400); } return Promise.resolve(); } return new Promise(res => {   // 목소리를 꺼도 대답 뒤 다시 듣기
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); armed = Date.now() + 15000; setMode('listen'); cap('', '<span style="color:#7fd8f5">이어서 말씀하세요</span>'); setTimeout(startRec, 400); res(); };   // 12/8 대표 "대화가 매끄럽지 못해": 대답 뒤 15초는 '자비스' 없이 이어 말하기
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
@@ -920,7 +921,7 @@ function stopRec(){ want = false; try{ rec && rec.stop(); }catch(e){} }
 // 🎤 11/28 노트북(원격판)은 늘 듣지 않는다: 동그라미를 누르거나 스페이스를 눌렀을 때만 몇 초 듣고 끈다 (학교에서 옆 사람 말이 섞여 들어감)
 // 🎤 11/28 노트북(원격판): 마이크 잠금이 기본. 오른쪽 아래 MIC 글자를 누르면 켜고/잠금. 켜도 늘 듣지 않고 동그라미·스페이스 누를 때만 몇 초
 const MIC_ON = () => !window.JV_REMOTE || localStorage.getItem('hud_mic') !== '0';   // 12/1 대표 노트북 마이크 설치 → 원격판도 기본 켜짐, MIC 글자 누르면 잠금
-function startRec(){ if (!SR || busy) return; if (window.JV_REMOTE && !MIC_ON()) return; want = true; try{ rec.start(); }catch(e){} }   // 12/1 원격판도 켜져 있으면 늘 듣고 '자비스'로 부름
+function startRec(){ if (TEXT_ONLY || !SR || busy) return; if (window.JV_REMOTE && !MIC_ON()) return; want = true; try{ rec.start(); }catch(e){} }   // 12/1 원격판도 켜져 있으면 늘 듣고 '자비스'로 부름
 function cap(you, msg){ $('cap').innerHTML = (you ? `<span class="you">“${you}”</span>` : '') + (msg || ''); }
 if (SR){
   rec = new SR(); rec.lang = 'ko-KR'; rec.continuous = true; rec.interimResults = true;
@@ -980,7 +981,7 @@ function local(c){
   }
   return '';
 }
-document.addEventListener('keydown', e => { if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
+document.addEventListener('keydown', e => { if (TEXT_ONLY && !busy && !$('tb') && e.key.length === 1 && !e.ctrlKey && !e.altKey){ typeBox(); return; } if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
 cv.addEventListener('click', () => { if (typeof VIEW === 'undefined' || !VIEW){ const fresh = FX.sting(); if (fresh) fetch('/api/show').catch(() => {}); } if (busy) return; if ($('tb')){ $('tb').focus(); return; } typeBox(); if (analyser){ armed = Date.now() + 8000; startRec(); } });   // 자비스 동그라미 누르면: 음악 + 글 칸 (마이크 있으면 말로도)
 // 마이크가 없을 때: 코어를 누르거나 Enter → 글로 묻기 (등장 음악 + 대답 목소리)
 function typeBox(){ if ($('tb')) return; $('ans').classList.remove('on'); setMode('listen'); cap('', '');
