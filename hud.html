@@ -77,6 +77,8 @@ header{grid-column:1/4;display:flex;align-items:center;justify-content:space-bet
 #ring .ch .hd{display:flex;align-items:center;gap:.4vw;font-size:1.55vh;color:#e8fbff;font-weight:700}
 #ring .ch .hd i{font-style:normal;width:.7vh;height:.7vh;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok);animation:blink 2.4s infinite}
 #ring .ch .hd b{margin-left:auto;font-family:'Orbitron';font-size:1.6vh;color:var(--c);text-shadow:0 0 8px var(--c)}
+#ring .ch .hd .nk{font-size:2.1vh;color:#ffd27a;text-shadow:0 0 10px rgba(255,190,80,.9),0 0 22px rgba(255,160,40,.5);letter-spacing:.08em}
+#ring .ch .hd small{font-size:1.25vh;color:#bfefff;font-weight:600;opacity:.9}
 #ring .ch .ls{margin-top:.5vh;font-size:1.12vh;line-height:1.55;color:#9fd3e8;word-break:keep-all}
 #ring .tot{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);font-family:'Orbitron';letter-spacing:.3em;font-size:1.3vh;color:#7fe9ff;text-shadow:0 0 8px var(--c);white-space:nowrap}
 #ring .tot b{font-size:2.2vh;color:#e8fbff;margin:0 .3em}
@@ -416,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796640135"></script>
+<script src="hud-remote.js?v=1796640470"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1170,19 +1172,19 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
 <script>
 // 🔗 연결 지도 — docs/운영정리/장우-AI-연결지도.html 과 같은 목록 (고치면 둘 다)
 (function(){
-const R=[["🛒 판매",["스마트스토어","자사몰 아임웹","카카오 선물하기","쿠팡 가격","공구 명단"]],
-["📦 배송",["CJ대한통운","송장 프린터","택배 비서","후기 문자"]],
-["📅 매장·예약",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","오케이포스","발주 앱"]],
-["📣 홍보",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그 비서","카카오맵·구글"]],
-["💬 손님 응대",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
-["📧 메일·견적",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
-["💰 숫자·경리",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
-["⚙️ 시스템 관리",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
+const R=[["🛒 판매 비서|대박",["스마트스토어","자사몰 아임웹","카카오 선물하기","쿠팡 가격","공구 명단"]],
+["📦 배송 비서|번개",["CJ대한통운","송장 프린터","택배 비서","후기 문자"]],
+["📅 예약 비서|자리",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","오케이포스","발주 앱"]],
+["📣 홍보 비서|반짝",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그 비서","카카오맵·구글"]],
+["💬 응대 비서|미소",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
+["📧 견적 비서|편지",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
+["💰 숫자 비서|꼼꼼",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
+["⚙️ 관리 비서|든든",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
 function draw(){const q=box.getBoundingClientRect(); el.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;display:${q.width?'':'none'}`; const w=q.width,h=q.height,cw=innerWidth*.116,dx=w/2-cw/2-4;
  el.innerHTML=`<div class="tot">연결된 프로그램<b>${N}</b>개 · ${R.length+1}개 분야</div>`+R.map((r,i)=>{const L=i>=4,k=L?7-i:i,x=w/2+(L?-dx:dx),y=h*(.2+k*.2);
-  return `<div class="ch" style="left:${x}px;top:${y}px"><div class="hd"><i></i>${r[0]}<b>${r[1].length}</b></div><div class="ls">${r[1].join(' · ')}</div></div>`}).join('');}
+  return `<div class="ch" style="left:${x}px;top:${y}px"><div class="hd"><i></i><span class="nk">${r[0].split('|')[1]}</span><small>${r[0].split('|')[0]}</small><b>${r[1].length}</b></div><div class="ls">${r[1].join(' · ')}</div></div>`}).join('');}
 draw(); addEventListener('resize',draw); setTimeout(draw,1500); setTimeout(draw,6000);
 })();
 </script>
