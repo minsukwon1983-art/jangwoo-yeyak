@@ -79,7 +79,7 @@ header{grid-column:1/4;display:flex;align-items:center;justify-content:space-bet
 #ring .ch .hd b{margin-left:auto;font-family:'Orbitron';font-size:1.6vh;color:var(--c);text-shadow:0 0 8px var(--c)}
 #ring .ch .hd .nk{font-size:2.1vh;color:#ffd27a;text-shadow:0 0 10px rgba(255,190,80,.9),0 0 22px rgba(255,160,40,.5);letter-spacing:.08em}
 #ring .ch .hd small{font-size:1.25vh;color:#bfefff;font-weight:600;opacity:.9}
-#ring .ch .ls{margin-top:.5vh;font-size:1.12vh;line-height:1.55;color:#9fd3e8;word-break:keep-all}
+#ring .ch .ls{display:none} /* 12/7 대표 "너무 복잡해 보이고" → 카드엔 비서 이름·숫자만 */
 #ring .tot{position:absolute;left:50%;top:1.2vh;transform:translateX(-50%);font-family:'Orbitron';letter-spacing:.3em;font-size:1.3vh;color:#7fe9ff;text-shadow:0 0 8px var(--c);white-space:nowrap}
 #ring .tot b{font-size:2.2vh;color:#e8fbff;margin:0 .3em}
 body.v-core #ring,body.v-globe #ring{display:none}
@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796655478"></script>
+<script src="hud-remote.js?v=1796655916"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -601,7 +601,7 @@ function drawCore(now){ if (VIEW) return;   // 대기 화면은 아래 새 그�
     for (let k = 0; k <= 3; k++){ const a = -Math.PI/2 + k/3*Math.PI*2; cx[k ? 'lineTo' : 'moveTo'](Math.cos(a)*R*.6, Math.sin(a)*R*.6); } cx.stroke();
     cx.restore();
     // 둘레 글씨: 지금 회사 숫자가 원을 따라 천천히 돎
-    if (!VIEW || VIEW === 'core'){ if (!drawCore.lab || now - drawCore.labT > 2000){ drawCore.labT = now; const st = window.STAT || {}, L = [];
+    if (false){ if (!drawCore.lab || now - drawCore.labT > 2000){ drawCore.labT = now; const st = window.STAT || {}, L = [];
         if (st.resv) L.push(`오늘 예약 ${st.resv.today.length}팀 ${st.resv.todayPeople}명`, `내일 ${st.resv.tomorrow.length}팀`);
         if (st.ship) L.push(`보낼 택배 ${(st.ship['네이버'] || 0) + (st.ship['자사몰'] || 0) + (st.ship['카카오'] || 0)}건`);
         if (st.lights) L.push(`자동화 ${st.lights.filter(l => l.ok).length}/${st.lights.length} 정상`);
@@ -897,7 +897,7 @@ const audio = new Audio();
 const VOICE_OFF = true;   // 🔇 대표 2026-12-07 "음성은 나오게 하지마 일단" — 다시 켤 땐 false
 function speak(text){ if (VOICE_OFF) return Promise.resolve(); return new Promise(res => {
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
-  const done = () => { clearInterval(iv); FX.duck(false); setMode('idle'); setTimeout(startRec, 400); res(); };
+  const done = () => { clearInterval(iv); FX.duck(false); armed = Date.now() + 15000; setMode('listen'); cap('', '<span style="color:#7fd8f5">이어서 말씀하세요</span>'); setTimeout(startRec, 400); res(); };   // 12/8 대표 "대화가 매끄럽지 못해": 대답 뒤 15초는 '자비스' 없이 이어 말하기
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
   let fin = false; const end = () => { if (!fin){ fin = true; done(); } };
   const say = async () => { // 예비·원격판: 브라우저 목소리 (12/1 노트북 엣지: 사무실과 같은 인준 목소리)
@@ -928,19 +928,20 @@ if (SR){
     for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i]; (r.isFinal ? (fin += r[0].transcript) : (inter += r[0].transcript)); }
     const heard = (fin || inter).trim();
     if (/자비스|재비스|자비즈|자비|쟈비스|jarvis/i.test(heard) && !busy && Date.now() >= armed) armed = Date.now() + 10000;   // 12/2 말하는 중에 '자비스'를 들었으면, 최종 문장에서 그 말이 빠져도 대답 (메인에서 반응 안 하던 일)
-    if (/자비스|재비스|자비즈|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
+    if (/자비스|재비스|자비즈|쟈비스|자빗|자비씨|잡이스|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
     if (fin) handle(fin.trim()); };
   rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && !MIC_ON()) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
   rec.onerror = e => { if (e.error === 'not-allowed') $('mic').textContent = '마이크 허용 필요'; };
 }
+setInterval(() => { if (MODE === 'listen' && !busy && armed && Date.now() > armed){ armed = 0; setMode('idle'); cap('', ''); } }, 1000);   // 이어 말하기 15초가 지나면 대기로
 async function handle(text){
-  const m = text.match(/(?:자비스|재비스|자비즈|jarvis)[\s,.!?]*(.*)$/i);
+  const m = text.match(/(?:자비스|재비스|자비즈|쟈비스|자빗|자비씨|잡이스|jarvis)[\s,.!?]*(.*)$/i);
   let cmd = '';
   if (m){ cmd = m[1].trim(); if (!cmd){ armed = Date.now() + 8000; setMode('listen'); cap('', '말씀하세요.'); return; } }
   else if (Date.now() < armed){ cmd = text; }
   else return;
   armed = 0;
-  if (cmd.replace(/[\s.,!?~]/g, '').length < 5 && !local(cmd)){ cap(cmd, '잘 못 들었어요. 동그라미를 누르고 다시 말씀해 주세요.'); return; }   // 짧은 말·잡음은 본부로 안 보냄
+  if (cmd.replace(/[\s.,!?~]/g, '').length < 2 && !local(cmd)){ cap(cmd, '잘 못 들었어요. 동그라미를 누르고 다시 말씀해 주세요.'); return; }   // 짧은 말·잡음은 본부로 안 보냄
   await run(cmd);
 }
 /* 📺 화면끼리 대화 같이 보기: 이 화면에서 묻고 답한 것을 서버에 알리고, 다른 화면(사무실 TV 등)은 2초마다 받아 보여 준다 (11/29) */
