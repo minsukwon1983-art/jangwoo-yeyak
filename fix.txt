@@ -1,0 +1,68 @@
+# 신도리코 복합기 인쇄+스캔 한 번에 고치기 (2026-12-07, 장우 자비스)
+# 쓰는 법: 윈도우키+R → 아래 한 줄 붙여넣기 → Enter → "예"
+#   powershell -ep bypass -c "irm https://minsukwon1983-art.github.io/jangwoo-yeyak/fix.txt | iex"
+# 하는 일: ① 걸린 인쇄 지우고 인쇄 서비스 다시 켜기 ② 신도리코 프린터 주소를 172.30.1.15 로
+#          ③ 네트워크 '개인'으로 ④ 스캔 받는 프로그램(sindohConnect) 켜기 + 방화벽 열기 + 로그인할 때 자동 시작
+# 비밀번호는 읽거나 보내지 않는다. 다른 곳으로 아무것도 보내지 않는다.
+$ErrorActionPreference = 'Continue'
+$me = [Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not ([Security.Principal.WindowsPrincipal]$me).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  Start-Process powershell -Verb RunAs -ArgumentList '-NoExit -ep bypass -c "irm https://minsukwon1983-art.github.io/jangwoo-yeyak/fix.txt | iex"'
+  return
+}
+$Host.UI.RawUI.WindowTitle = '복합기 인쇄·스캔 고치기'
+function Say($t, $c = 'White') { Write-Host $t -ForegroundColor $c }
+Say "`n=== 복합기 인쇄·스캔 고치기 ===`n" Cyan
+$ip = '172.30.1.15'
+
+# 0) 복합기에 닿는지
+$t = New-Object Net.Sockets.TcpClient
+try { $t.Connect($ip, 9100); Say "0) 복합기($ip)에 연결됨" Green } catch { Say "0) 복합기에 안 닿음 → 와이파이가 KT_GiGA_5G_JANGWOO(또는 KT_GiGA_JANGWOO)인지, 랜선이 꽂혔는지 확인" Red }
+$t.Close()
+
+# ① 인쇄 서비스 다시 켜기 + 걸린 인쇄 지우기
+Stop-Service Spooler -Force -ErrorAction SilentlyContinue
+Remove-Item "$env:SystemRoot\System32\spool\PRINTERS\*" -Force -ErrorAction SilentlyContinue
+Start-Service Spooler
+Say "① 걸려 있던 인쇄 지우고 인쇄 서비스 다시 켬" Green
+
+# ② 프린터 주소 고치기
+$port = "IP_$ip"
+if (-not (Get-PrinterPort -Name $port -ErrorAction SilentlyContinue)) { Add-PrinterPort -Name $port -PrinterHostAddress $ip }
+$n = 0
+Get-Printer | Where-Object { $_.Type -eq 'Local' -and ($_.DriverName -match 'SINDOH|Sindoh|D32' -or $_.Name -match 'sindoh|신도') } | ForEach-Object {
+  if ($_.PortName -ne $port) { Set-Printer -Name $_.Name -PortName $port }
+  Say "② 프린터 '$($_.Name)' → $ip" Green; $n++
+}
+if ($n -eq 0) { Say "② 이 컴퓨터에 신도리코 프린터가 없음 → 자비스에게 알려 주세요" Red }
+
+# ③ 네트워크 개인으로 (공용이면 복합기 스캔이 못 들어옴)
+Get-NetConnectionProfile | Where-Object NetworkCategory -eq 'Public' | ForEach-Object {
+  Set-NetConnectionProfile -InterfaceIndex $_.InterfaceIndex -NetworkCategory Private
+}
+Say "③ 네트워크 '개인'으로 맞춤" Green
+
+# ④ 스캔 받는 프로그램 켜기
+$agent = @("$env:ProgramFiles\sindohConnect\sindohConnectAgent.exe", "${env:ProgramFiles(x86)}\sindohConnect\sindohConnectAgent.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($agent) {
+  $r = 'sindohConnect 스캔 받기'
+  Remove-NetFirewallRule -DisplayName $r -ErrorAction SilentlyContinue
+  Remove-NetFirewallRule -DisplayName "$r 50443" -ErrorAction SilentlyContinue
+  New-NetFirewallRule -DisplayName $r -Direction Inbound -Action Allow -Program $agent -Profile Any | Out-Null
+  New-NetFirewallRule -DisplayName "$r 50443" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 50443 -Profile Any | Out-Null
+  $u = (Get-CimInstance Win32_ComputerSystem).UserName
+  Register-ScheduledTask -TaskName '장우 신도리코 스캔 켜기' -Action (New-ScheduledTaskAction -Execute $agent) -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $u) -User $u -Force | Out-Null
+  if (-not (Get-Process sindohConnectAgent -ErrorAction SilentlyContinue)) {
+    Start-ScheduledTask -TaskName '장우 신도리코 스캔 켜기'
+    Start-Sleep 8
+  }
+  $up = [bool](Get-NetTCPConnection -LocalPort 50443 -State Listen -ErrorAction SilentlyContinue)
+  if ($up) { Say "④ 스캔 받는 프로그램 켜짐 (로그인할 때마다 자동으로 켜지게 함)" Green }
+  else { Say "④ 스캔 프로그램이 아직 안 켜짐 → 시작 메뉴에서 sindohConnect 를 한 번 눌러 주세요" Red }
+} else {
+  Say "④ 이 컴퓨터에 신도리코 스캔 프로그램(sindohConnect)이 없음 → 자비스에게 알려 주세요" Red
+}
+
+$my = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like '172.30.1.*' } | Select-Object -First 1).IPAddress
+Say "`n이 컴퓨터 주소: $my   (박혜진 이사 172.30.1.44 / 박상근 이사 172.30.1.32 이어야 스캔이 들어옵니다)" Yellow
+Say "=== 끝 === 빨간 글씨가 없으면 인쇄·스캔 다시 해 보세요. 빨간 글씨가 있으면 이 화면을 찍어 자비스에게." Cyan
