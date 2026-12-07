@@ -205,101 +205,207 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 @keyframes tick{from{left:100%}to{left:-200%}}
 @keyframes blink{50%{opacity:.25}}
 @keyframes fadein{from{opacity:0;transform:translateX(-8px)}to{opacity:1}}
+/* ★ 2026-12-07 새 단장 (대표 "자비스 화면 좀 더 멋있게") — 살아 움직이는 지휘 본부: 회전 링·숫자 올라가기·돌아가는 패널·데이터 흐름 */
+#app{grid-template-rows:8.6vh 1fr 20vh 3vh}
+.ph{font-family:'Orbitron','Noto Sans KR',sans-serif;font-weight:700;letter-spacing:.14em;font-size:1.45vh}
+.ph small{font-family:'Share Tech Mono','Noto Sans KR',monospace}
+.brand span{font-family:'Noto Sans KR';letter-spacing:.15em}
+.clock .d{font-family:'Share Tech Mono','Noto Sans KR'}
+#state{font-family:'Noto Sans KR';font-weight:600;letter-spacing:.5em}
+.panel{transition:box-shadow .6s,border-color .6s}
+.panel:hover{border-color:rgba(63,224,255,.55);box-shadow:inset 0 0 30px rgba(63,224,255,.12),0 0 24px rgba(63,224,255,.12)}
+/* 패널 위를 천천히 훑는 홀로그램 빛 */
+.pscan{position:absolute;left:0;right:0;top:-30%;height:30%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(63,224,255,.06) 70%,rgba(140,240,255,.18) 99%,transparent);animation:pscan 7s linear infinite;mix-blend-mode:screen}
+@keyframes pscan{from{transform:translateY(0)}to{transform:translateY(440%)}}
+/* 머리줄: 가동 시간 · 다음 새로 받기 · 다음 손님 */
+.hstat{display:flex;gap:1.2vw;margin-left:auto;margin-right:1.6vw}
+header .hwx{margin-left:0}
+.hstat>div{position:relative;padding:.3vh .9vw;border-left:2px solid rgba(63,224,255,.5);background:linear-gradient(90deg,rgba(63,224,255,.08),transparent)}
+.hstat small{display:block;font-size:1.15vh;color:#6fb8d6;letter-spacing:.1em}
+.hstat b{font-size:2.2vh;color:#e8fbff;font-weight:400;text-shadow:0 0 10px var(--c)}
+.hstat .sbar{display:block;height:2px;margin-top:.3vh;background:rgba(63,224,255,.15);position:relative}
+.hstat .sbar i{position:absolute;left:0;top:0;bottom:0;background:var(--c);box-shadow:0 0 6px var(--c);transition:width 1s linear}
+#nxt{font-size:1.9vh}
+/* 계기판: 바늘이 부드럽게 움직이고 안쪽 점선 고리가 돎 */
+.g svg .arc{transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1),stroke .6s}
+.g svg .spin{transform-box:fill-box;transform-origin:center;animation:gspin 9s linear infinite}
+.g svg .spin2{transform-box:fill-box;transform-origin:center;animation:gspin 14s linear infinite reverse}
+@keyframes gspin{to{transform:rotate(360deg)}}
+/* 자동화 불빛: 차례로 훑는 빛 */
+.li{position:relative;overflow:hidden;animation:lion .6s both;animation-delay:calc(var(--i,0)*.06s)}
+.li::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(63,224,255,.16),transparent);transform:translateX(-110%);animation:liscan 9s infinite;animation-delay:calc(var(--i,0)*.45s)}
+@keyframes liscan{0%{transform:translateX(-110%)}12%,100%{transform:translateX(110%)}}
+@keyframes lion{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.rv li{animation:lion .5s both;animation-delay:calc(var(--i,0)*.07s)}
+/* 다음 손님 카운트다운 */
+.nextc{font-size:1.35vh;padding:.6vh .6vw;margin-bottom:.9vh;border-left:3px solid var(--ok);background:linear-gradient(90deg,rgba(44,255,176,.09),transparent);color:#cffff0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextc b{font-family:'Share Tech Mono';color:var(--ok);font-weight:400;font-size:1.6vh;margin-left:.4vw;text-shadow:0 0 8px var(--ok)}
+/* 숫자가 바뀔 때 반짝 */
+.bump{animation:bump .9s}
+@keyframes bump{0%{color:#fff;text-shadow:0 0 22px #fff,0 0 40px var(--c)}100%{}}
+/* 오른쪽 아래: 저절로 넘어가는 패널 (세계 연결 → 홍보 현황 → 오늘 한눈에) */
+.dots{display:flex;gap:.35vw;margin-left:auto;margin-right:1vw}
+.dots i{width:1.6vh;height:.35vh;background:rgba(63,224,255,.25);cursor:pointer;transition:all .4s}
+.dots i.on{width:3.2vh;background:var(--c);box-shadow:0 0 8px var(--c)}
+#sltitle{transition:opacity .4s}
+.slides{position:relative;height:calc(100% - 3vh)}
+.slide{position:absolute;inset:0;opacity:0;transform:translateX(3vw) scale(.98);filter:blur(4px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s;pointer-events:none}
+.slide.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.slide.out{opacity:0;transform:translateX(-3vw) scale(.98);filter:blur(4px)}
+.slide #vio{height:100%}
+.ctiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.7vw}
+.ctiles div{border:1px solid rgba(63,224,255,.2);background:linear-gradient(160deg,rgba(10,50,74,.55),rgba(4,20,32,.6));padding:1vh .6vw;position:relative;overflow:hidden}
+.ctiles div::before{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:sweep 3.2s linear infinite}
+.ctiles span{display:block;font-size:1.25vh;color:#79b9d4}
+.ctiles b{display:block;font-family:'Orbitron','Noto Sans KR';font-weight:600;font-size:3vh;color:#e8fbff;text-shadow:0 0 12px var(--c);margin-top:.3vh}
+.slide:nth-child(2) .ctiles b{color:#ffe3a8;text-shadow:0 0 12px rgba(255,182,72,.8)}
+.cline{margin-top:1.2vh;font-size:1.55vh;color:#cdefff;padding:.8vh .7vw;border-left:3px solid var(--warn);background:linear-gradient(90deg,rgba(255,182,72,.08),transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 맨 아래 흐르는 소식 줄 */
+#tickbar{grid-column:1/4;position:relative;display:flex;align-items:center;border-top:1px solid rgba(63,224,255,.22);border-bottom:1px solid rgba(63,224,255,.22);background:linear-gradient(90deg,rgba(2,16,28,.85),rgba(4,24,40,.6),rgba(2,16,28,.85));overflow:hidden}
+#tickbar em{font-style:normal;flex:none;height:100%;display:flex;align-items:center;padding:0 1vw;background:var(--c);color:#02121c;font-weight:800;font-size:1.4vh;letter-spacing:.2em;clip-path:polygon(0 0,100% 0,85% 100%,0 100%);padding-right:1.6vw}
+#tickbar em::before{content:"●";margin-right:.4em;color:#ff4d6a;animation:blink 1s infinite}
+#tickbar .tw{position:relative;flex:1;height:100%;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+#mtk{position:absolute;top:50%;left:0;white-space:nowrap;font-size:1.55vh;color:#bfeeff;font-family:'Noto Sans KR';will-change:transform}
+body.v-globe #tickbar{display:none}
+body.v-core #tickbar{grid-row:4}
+/* 연결 지도: 차례로 불이 들어오는 분야 */
+#ring .ch{transition:border-color .5s,box-shadow .5s,transform .5s}
+#ring .ch.on{border-color:rgba(255,210,122,.9);box-shadow:inset 0 0 20px rgba(255,182,72,.25),0 0 26px rgba(255,182,72,.35);transform:translate(-50%,-50%) scale(1.04)}
+#ring .ch.on .hd b{color:#ffd27a;text-shadow:0 0 10px #ffb648}
+/* 홍보 지휘실 화면에서는 세계 연결만 */
+body.v-globe .slide{opacity:1!important;transform:none!important;filter:none!important}
+body.v-globe .slide:not(:first-child),body.v-globe .dots{display:none}
+.gtitle b{letter-spacing:.5em;font-family:'Noto Sans KR';font-weight:800;font-size:3.6vh}
+.gs small{font-family:'Share Tech Mono','Noto Sans KR'}
 </style>
 </head>
 <body>
 <canvas id="bg"></canvas>
 <div id="gstat">
-  <div class="gtitle"><b>MARKETING COMMAND</b><span>장우 홍보 지휘실 · 인스타 · 유튜브 · 블로그 · 온라인몰</span></div>
+  <div class="gtitle"><b>홍보 지휘실</b><span>장우 MARKETING COMMAND · 인스타 · 유튜브 · 블로그 · 온라인몰</span></div>
   <div class="gs" style="left:4vw;top:17vh"><small>INSTAGRAM · @jangwoogarden</small><b id="gig">-</b><span>팔로워 · 게시물 <i id="gigp" style="font-style:normal">-</i></span></div>
-  <div class="gs" style="left:4vw;top:38vh;width:30vw"><small>7 DAYS · 계정 조회</small><b id="g7">-</b><canvas id="gspark" style="width:26vw;height:7vh;display:block;margin-top:.6vh"></canvas><span id="g7s">-</span></div>
-  <div class="gs" style="left:4vw;top:66vh;width:32vw"><small>TOP REELS · 많이 본 릴스</small><ol id="greels"></ol></div>
+  <div class="gs" style="left:4vw;top:38vh;width:30vw"><small>최근 7일 · 계정 조회</small><b id="g7">-</b><canvas id="gspark" style="width:26vw;height:7vh;display:block;margin-top:.6vh"></canvas><span id="g7s">-</span></div>
+  <div class="gs" style="left:4vw;top:66vh;width:32vw"><small>많이 본 릴스</small><ol id="greels"></ol></div>
   <div class="gs r" style="right:4vw;top:17vh"><small>YOUTUBE · @jangwoo1986</small><b id="gyt">-</b><span id="gyts">구독 · 영상</span></div>
-  <div class="gs r" style="right:4vw;top:36vh"><small>NAVER BLOG</small><b id="gbl" style="font-size:3.6vh">-</b><span id="gbls">-</span></div>
-  <div class="gs r" style="right:4vw;top:52vh"><small>ONLINE ORDERS · 어제</small><b id="gon">-</b><span id="gons">자사몰 · 네이버</span></div>
-  <div class="gs r" style="right:4vw;top:70vh;width:30vw"><small>STRATEGY · 이번 달 전략</small><ul id="gplan"></ul></div>
-  <div id="gtick"><div id="gtk">J.A.R.V.I.S. ONLINE</div></div>
+  <div class="gs r" style="right:4vw;top:36vh"><small>네이버 블로그</small><b id="gbl" style="font-size:3.6vh">-</b><span id="gbls">-</span></div>
+  <div class="gs r" style="right:4vw;top:52vh"><small>온라인 주문 · 어제</small><b id="gon">-</b><span id="gons">자사몰 · 네이버</span></div>
+  <div class="gs r" style="right:4vw;top:70vh;width:30vw"><small>이번 달 전략</small><ul id="gplan"></ul></div>
+  <div id="gtick"><div id="gtk">J.A.R.V.I.S. 작동 중</div></div>
 </div>
 <div id="app">
   <header>
-    <div class="brand"><b>J.A.R.V.I.S.</b><span>ONLINE</span><em>장우 F&amp;B · 장우가든 · 장우갈비</em></div>
+    <div class="brand"><b>J.A.R.V.I.S.</b><span>작동 중</span><em>장우 F&amp;B · 장우가든 · 장우갈비</em></div>
+    <div class="hstat">
+      <div><small>가동 시간</small><b class="mono" id="upt">00:00:00</b></div>
+      <div><small>다음 새로 받기</small><b class="mono"><span id="nsync">15</span>초</b><i class="sbar"><i id="nsbar"></i></i></div>
+      <div><small>다음 손님</small><b class="mono" id="nxt">—</b></div>
+    </div>
     <div class="hwx"><span class="ic" id="wic">·</span><div><b id="wt">--°</b><small id="ws">남양주 진접</small></div></div>
     <div class="clock"><div class="t mono" id="ct">--:--:--</div><div class="d" id="cd">----.--.--</div></div>
   </header>
 
   <section class="left">
     <div class="panel" style="flex:0 0 auto">
-      <div class="ph">SYSTEM VITALS <small id="hostu">MAIN-PC</small></div>
+      <div class="ph">컴퓨터 상태 <small id="hostu">메인 컴퓨터</small></div>
       <div class="gauges">
         <div class="g" id="gcpu"></div><div class="g" id="gram"></div><div class="g" id="gdisk"></div>
       </div>
     </div>
     <div class="panel" style="flex:0 0 auto">
-      <div class="ph">SALES · 매장 매출 <small id="mu">—</small></div>
+      <div class="ph">매장 매출 <small id="mu">—</small></div>
       <div class="sales">
         <div class="sl"><span>본점 오늘</span><b id="m0">-</b></div><div class="sl"><span>갈매 오늘</span><b id="m1">-</b></div>
         <div class="sl"><span id="mml0">본점 이번 달</span><b id="mm0">-</b></div><div class="sl"><span id="mml1">갈매 이번 달</span><b id="mm1">-</b></div>
       </div>
     </div>
     <div class="panel">
-      <div class="ph">AUTOMATION <small id="ltsum">—</small></div>
+      <div class="ph">자동화 불빛 <small id="ltsum">—</small></div>
       <div class="lt" id="lights"></div>
     </div>
   </section>
 
   <section class="center">
     <canvas id="core"></canvas>
-    <div id="state">STANDBY</div>
+    <div id="state">대기 중</div>
     <div id="cap"></div>
     <div id="ring"></div>
   </section>
 
   <section class="right">
     <div class="panel">
-      <div class="ph"><span id="rh">RESERVATIONS · TODAY</span> <small id="ru">—</small></div>
+      <div class="ph"><span id="rh">예약 · 오늘</span> <small id="ru">—</small></div>
       <div class="big"><div><b id="rt">-</b><span>오늘 팀 · <i id="rtp" style="font-style:normal">-</i>명</span></div><div><b id="rn">-</b><span>내일 팀 · <i id="rnp" style="font-style:normal">-</i>명</span></div><div class="wb" onclick="warnOpen(-1)"><b id="rw" style="color:var(--warn)">-</b><span>확인 필요</span><em id="rww"></em></div></div>
       <div class="wchips" id="wchips"></div>
       <div class="wurg" id="wurg" style="display:none"></div>
+      <div class="nextc" id="nextc" style="display:none"></div>
       <ul class="rv" id="rv"></ul>
     </div>
     <div class="panel" style="flex:0 0 auto">
-      <div class="ph">DELIVERY · 보낼 택배 <small id="su">—</small></div>
+      <div class="ph">보낼 택배 <small id="su">—</small></div>
       <div class="ship"><div><b id="sn">-</b><span>네이버</span></div><div><b id="si">-</b><span>자사몰</span></div><div><b id="sk">-</b><span id="skl">카카오</span></div></div>
     </div>
   </section>
 
   <section class="bottom">
-    <div class="panel"><div class="ph">SYSTEM LOG <small>실시간 작업 기록</small></div><ul id="log"></ul></div>
-    <div class="panel"><div class="ph">GLOBAL LINK · VOICE I/O <small id="mic">MIC —</small></div><div id="vio"><canvas id="globe"></canvas><canvas id="pulse"></canvas></div></div>
+    <div class="panel"><div class="ph">작업 기록 <small>실시간</small></div><ul id="log"></ul></div>
+    <div class="panel"><div class="ph"><span id="sltitle">세계 연결 · 음성</span><span class="dots" id="sldots"><i class="on"></i><i></i><i></i></span><small id="mic">마이크 —</small></div>
+      <div class="slides" id="slides">
+        <div class="slide on" data-t="세계 연결 · 음성"><div id="vio"><canvas id="globe"></canvas><canvas id="pulse"></canvas></div></div>
+        <div class="slide" data-t="홍보 현황">
+          <div class="ctiles">
+            <div><span>인스타 팔로워</span><b id="cig">-</b></div>
+            <div><span>최근 7일 조회</span><b id="c7">-</b></div>
+            <div><span>유튜브 조회</span><b id="cyt">-</b></div>
+            <div><span>어제 온라인 주문</span><b id="con">-</b></div>
+          </div>
+          <div class="cline" id="creel">-</div>
+        </div>
+        <div class="slide" data-t="오늘 한눈에">
+          <div class="ctiles">
+            <div><span>오늘 예약</span><b id="cr">-</b></div>
+            <div><span>보낼 택배</span><b id="cdl">-</b></div>
+            <div><span>매장 오늘 매출</span><b id="cm">-</b></div>
+            <div><span>자동화 정상</span><b id="cs">-</b></div>
+          </div>
+          <div class="cline" id="cwx">-</div>
+        </div>
+      </div>
+    </div>
   </section>
+  <div id="tickbar"><em>실시간</em><div class="tw"><div id="mtk">J.A.R.V.I.S. 작동 중 · 자료를 받는 중…</div></div></div>
 </div>
 <div class="hint">자비스 동그라미 · 묻기 &nbsp;|&nbsp; ESC · 닫기 &nbsp;|&nbsp; F11 · 전체 화면</div>
-<div id="ans"><div class="h">J.A.R.V.I.S. · RESPONSE</div><div class="q" id="aq"></div><div class="a" id="aa"></div></div>
-<div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
+<div id="ans"><div class="h">J.A.R.V.I.S. · 대답</div><div class="q" id="aq"></div><div class="a" id="aa"></div></div>
+<div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B 인공지능 지휘 본부</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796623736"></script>
+<script src="hud-remote.js?v=1796638775"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const DAYS = ['일','월','화','수','목','금','토'];
 let MODE = 'idle';           // idle | listen | think | speak
 let level = 0;               // 마이크/목소리 크기 0~1
-const setMode = m => { MODE = m; $('state').textContent = {idle:'STANDBY', listen:'LISTENING', think:'PROCESSING', speak:'SPEAKING'}[m]; };
+const setMode = m => { MODE = m; $('state').textContent = {idle:'대기 중', listen:'듣는 중', think:'생각 중', speak:'말하는 중'}[m]; };
 
 /* ---------- 시계 ---------- */
 function tick(){ const d = new Date();
   $('ct').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  $('cd').textContent = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${DAYS[d.getDay()]}`; }
+  $('cd').textContent = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${DAYS[d.getDay()]}요일`; }
 setInterval(tick, 1000); tick();
 
 /* ---------- 게이지 ---------- */
+const GLB = {CPU: '처리', RAM: '기억', DISK: '저장'};
 function gauge(el, val, label){
   const r = 42, C = 2*Math.PI*r, v = Math.max(0, Math.min(100, val||0)), col = v > 85 ? '#ff4d6a' : v > 65 ? '#ffb648' : '#3fe0ff';
-  el.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#0e3a52" stroke-width="5"/>
-   <circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" style="filter:drop-shadow(0 0 4px ${col})"/>
-   <circle cx="50" cy="50" r="34" fill="none" stroke="#0e3a52" stroke-width="1" stroke-dasharray="2 4"/></svg>
-   <div class="v">${Math.round(v)}%<small>${label}</small></div>`; }
+  if (!el.querySelector('.arc')) el.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#0e3a52" stroke-width="5"/>
+   <circle class="arc" cx="50" cy="50" r="${r}" fill="none" stroke="#3fe0ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 ${C}"/>
+   <circle class="spin" cx="50" cy="50" r="34" fill="none" stroke="#1f7fa8" stroke-width="1.2" stroke-dasharray="2 4"/>
+   <circle class="spin2" cx="50" cy="50" r="48" fill="none" stroke="rgba(63,224,255,.35)" stroke-width=".8" stroke-dasharray="14 10 2 10"/></svg>
+   <div class="v"><span class="gv">0%</span><small>${GLB[label] || label}</small></div>`;
+  const a = el.querySelector('.arc'); a.setAttribute('stroke', col); a.style.filter = `drop-shadow(0 0 4px ${col})`;
+  requestAnimationFrame(() => a.setAttribute('stroke-dasharray', `${C*v/100} ${C}`));
+  el.querySelector('.gv').textContent = Math.round(v) + '%'; }
 
 /* ---------- 날씨 (Open-Meteo, 무료·열쇠 없음) ---------- */
 const WMO = c => c==0?['☀️','맑음']:c<=2?['🌤️','구름 조금']:c==3?['☁️','흐림']:c<=48?['🌫️','안개']:c<=57?['🌦️','이슬비']:c<=67?['🌧️','비']:c<=77?['🌨️','눈']:c<=82?['🌧️','소나기']:c<=86?['🌨️','눈 소나기']:['⛈️','뇌우'];
@@ -356,8 +462,9 @@ async function status(){ try{
   if (s.ver){ if (!window.HUD_VER) window.HUD_VER = s.ver; else if (s.ver !== window.HUD_VER && !busy && MODE === 'idle') location.reload(); }   // 12/2 화면 파일이 바뀌면 알아서 새로 불러옴
   gauge($('gcpu'), s.sys.cpu, 'CPU'); gauge($('gram'), s.sys.ram, 'RAM'); gauge($('gdisk'), s.sys.disk, 'DISK');
   const L = s.lights || [], bad = L.filter(x => !x.ok).length; window.LIGHTS = L; window.STAT = s;
-  $('lights').innerHTML = L.map(x => `<div class="li ${x.ok?'':'no'}"><i></i><div>${x.name}<small>${x.note||''}</small></div></div>`).join('');
-  $('ltsum').textContent = bad ? `⚠ ${bad} 확인` : 'ALL GREEN';
+  const lh = L.map((x, i) => `<div class="li ${x.ok?'':'no'}" style="--i:${i}"><i></i><div>${x.name}<small>${x.note||''}</small></div></div>`).join('');
+  if ($('lights').innerHTML !== lh) $('lights').innerHTML = lh;
+  $('ltsum').textContent = bad ? `⚠ ${bad}개 확인` : '모두 정상';
   $('ltsum').style.color = bad ? '#ff4d6a' : '#2cffb0';
   const r = s.resv;
   if (r){
@@ -367,11 +474,12 @@ async function status(){ try{
     // 밤 9시가 지나면 내일 예약을 먼저 (12/6 대표: 밤에 끝난 오늘 손님이 맨 위에 남던 것)
     const night = new Date().getHours() >= 21;
     const useT = night || !r.today.length, rows = useT ? r.tomorrow : r.today;
-    $('rh').textContent = 'RESERVATIONS · ' + (useT ? 'TOMORROW' : 'TODAY');
-    $('rv').innerHTML = (!night && !r.today.length ? `<li class="empty" style="display:block">오늘 예약 없음 · 내일 예약</li>` : '') +
-      (rows.length ? rows.slice(0, 9).map(x => { const k = x.warn ? warnKind(x) : -1;
-        return `<li class="${x.warn?'w':''}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn?' · '+WK[k]+' ⚠':''}</span></li>`; }).join('') : `<li class="empty" style="display:block">예약 없음</li>`);
-    $('ru').textContent = 'SYNC ' + (s.updated.resv || '--:--');
+    $('rh').textContent = '예약 · ' + (useT ? '내일' : '오늘');
+    const rvh = (!night && !r.today.length ? `<li class="empty" style="display:block">오늘 예약 없음 · 내일 예약</li>` : '') +
+      (rows.length ? rows.slice(0, 9).map((x, i) => { const k = x.warn ? warnKind(x) : -1;
+        return `<li class="${x.warn?'w':''}" style="--i:${i}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn?' · '+WK[k]+' ⚠':''}</span></li>`; }).join('') : `<li class="empty" style="display:block">예약 없음</li>`);
+    if ($('rv').innerHTML !== rvh) $('rv').innerHTML = rvh;
+    $('ru').textContent = '동기화 ' + (s.updated.resv || '--:--');
     window.RESV = r;
   }
   try{ const k = s.mkt || {}, ig = k.instagram || {}, yt = k.youtube || {}, dl = k.daily || [], last = dl[dl.length - 1] || {};
@@ -388,34 +496,44 @@ async function status(){ try{
       c2.shadowBlur = 0; c2.lineTo(W, H); c2.lineTo(0, H); c2.closePath(); const gg = c2.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, 'rgba(255,182,72,.25)'); gg.addColorStop(1, 'rgba(255,182,72,0)'); c2.fillStyle = gg; c2.fill(); }
   }catch(e){}
   try{ const won2 = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(2) + '억' : Math.round(v/1e4).toLocaleString() + '만';
-    if (s.resv){ $('gr').textContent = s.resv.today.length + '팀'; $('grs').textContent = `${s.resv.todayPeople}명 · 내일 ${s.resv.tomorrow.length}팀`; }
+    const $ = id => document.getElementById(id) || {}; if (s.resv){ $('gr').textContent = s.resv.today.length + '팀'; $('grs').textContent = `${s.resv.todayPeople}명 · 내일 ${s.resv.tomorrow.length}팀`; }
     if (s.money){ const Lv = s.money.live || []; $('gm').textContent = won2(Lv.reduce((a, b) => a + (b.today || 0), 0)); $('gy').textContent = won2(Lv.reduce((a, b) => a + (b.yday || 0), 0));
       $('gmm').textContent = won2((s.money.biz || []).reduce((a, b) => a + (b.sales || 0), 0)); }
     if (s.ship) $('gd').textContent = ((s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0) + (s.ship['카카오'] || 0)) + '건';
-    const LL = s.lights || []; $('gsy').textContent = LL.filter(x => x.ok).length + '/' + LL.length; $('gsys').textContent = LL.every(x => x.ok) ? 'ALL GREEN' : LL.filter(x => !x.ok).map(x => x.name).join(', ') + ' 확인';
+    const LL = s.lights || []; $('gsy').textContent = LL.filter(x => x.ok).length + '/' + LL.length; $('gsys').textContent = LL.every(x => x.ok) ? '모두 정상' : LL.filter(x => !x.ok).map(x => x.name).join(', ') + ' 확인';
     const tk = []; ((s.mkt || {}).instagram || {}).reels?.forEach(r => tk.push(`릴스 「${r.t}」 ${r.plays.toLocaleString()}회 · 좋아요 ${r.likes}`));
     if (s.resv){ tk.push(`오늘 예약 ${s.resv.today.length}팀 ${s.resv.todayPeople}명`); s.resv.today.forEach(x => tk.push(`${x.time} ${x.people}명 ${x.rooms}`)); tk.push(`내일 예약 ${s.resv.tomorrow.length}팀 ${s.resv.tomorrowPeople}명`); }
     if (s.money){ (s.money.live || []).forEach(x => tk.push(`${x.name} 오늘 ${won2(x.today)} · 어제 ${won2(x.yday)}`)); }
     if (s.ship) tk.push(`보낼 택배 네이버 ${s.ship['네이버'] ?? '-'}건 · 자사몰 ${s.ship['자사몰'] ?? '-'}건 · 카카오 ${s.ship['카카오'] ?? '확인 못 함'}${s.ship['카카오'] != null ? '건' : ''}`);
-    (s.lights || []).forEach(x => tk.push(`${x.name} ${x.ok ? 'ONLINE' : '⚠ 확인'}`));
+    (s.lights || []).forEach(x => tk.push(`${x.name} ${x.ok ? '정상' : '⚠ 확인'}`));
     if (window.WX) tk.push(`남양주 ${window.WX}`);
-    const tkt = '◆ ' + tk.join('   ◆ ') + '   ◆ J.A.R.V.I.S. · 장우 F&B AI CENTER';
-    if ($('gtk').textContent !== tkt) $('gtk').textContent = tkt;
+    const tkt = '◆ ' + tk.join('   ◆ ') + '   ◆ J.A.R.V.I.S. · 장우 F&B 인공지능 본부';
+    try{ const k = s.mkt || {}, ig = k.instagram || {}, yt = k.youtube || {}, dl = k.daily || [], last = dl[dl.length - 1] || {};
+      $('cig').textContent = ig.followers != null ? ig.followers.toLocaleString() : '-'; $('c7').textContent = (last.v7 ?? 0).toLocaleString();
+      $('cyt').textContent = (yt.views ?? '-').toLocaleString() + '회'; $('con').textContent = ((last.own || 0) + (last.naver || 0)) + '건';
+      const top = (ig.reels || []).slice().sort((a, b) => b.plays - a.plays)[0]; $('creel').textContent = top ? `가장 많이 본 릴스 「${top.t}」 ${top.plays.toLocaleString()}회 · 좋아요 ${top.likes}` : '릴스 자료 없음';
+      if (s.resv) $('cr').textContent = s.resv.today.length + '팀 ' + s.resv.todayPeople + '명';
+      if (s.ship) $('cdl').textContent = ((s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0) + (s.ship['카카오'] || 0)) + '건';
+      if (s.money) $('cm').textContent = won2((s.money.live || []).reduce((a, b) => a + (b.today || 0), 0));
+      $('cs').textContent = LL.filter(x => x.ok).length + '/' + LL.length;
+      $('cwx').textContent = (window.WX ? '남양주 ' + window.WX + ' · ' : '') + (LL.every(x => x.ok) ? '자동화 모두 정상' : '확인할 것: ' + LL.filter(x => !x.ok).map(x => x.name).join(', '));
+    }catch(e){}
+    if ($('gtk').textContent !== tkt) $('gtk').textContent = tkt; if ($('mtk').textContent !== tkt) $('mtk').textContent = tkt;
   }catch(e){}
   const M = s.money; if (M){ const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(2) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
     const L2 = M.live || []; $('m0').textContent = won(L2[0] && L2[0].today); $('m1').textContent = won(L2[1] && L2[1].today);
     const mo = +(M.month || '').slice(5) || ''; const B = M.biz || [], bz = k => (B.find(x => (x.name || '').includes(k)) || {}).sales;
-    $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; const vx = v => v == null ? v : Math.round(v * 1.1);   /* 12/1 대표: 위 '오늘' 칸처럼 포스 금액(부가세 포함)으로 맞춤 — 장부의 월 매출은 부가세 뺀 값 */ $('mm0').textContent = won(vx(bz('본점'))); $('mm1').textContent = won(vx(bz('갈매'))); $('mu').textContent = 'POS ' + (M.readAt || '');
+    $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; const vx = v => v == null ? v : Math.round(v * 1.1);   /* 12/1 대표: 위 '오늘' 칸처럼 포스 금액(부가세 포함)으로 맞춤 — 장부의 월 매출은 부가세 뺀 값 */ $('mm0').textContent = won(vx(bz('본점'))); $('mm1').textContent = won(vx(bz('갈매'))); $('mu').textContent = '포스 ' + (M.readAt || '');
     window.MONEY = M; }
-  if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('sk').textContent = s.ship['카카오'] ?? '?'; $('skl').textContent = '카카오' + (s.ship['카카오시각'] ? ' ' + s.ship['카카오시각'].slice(-5) : ''); $('su').textContent = 'SYNC ' + (s.updated.ship || '--:--'); }
+  if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('sk').textContent = s.ship['카카오'] ?? '?'; $('skl').textContent = '카카오' + (s.ship['카카오시각'] ? ' ' + s.ship['카카오시각'].slice(-5) : ''); $('su').textContent = '동기화 ' + (s.updated.ship || '--:--'); }
   const html = (s.log || []).slice().reverse().map(x => `<li><span>${x.t}</span><b>${x.tag}</b>${x.msg.replace(/</g,'&lt;')}</li>`).join('');
   if (html !== lastLog){ $('log').innerHTML = html; if ($('log').firstChild) $('log').firstChild.className = 'new'; lastLog = html; }
- }catch(e){ $('ltsum').textContent = 'SERVER OFFLINE'; $('ltsum').style.color = '#ff4d6a'; } }
-status(); setInterval(status, 15000);
+ }catch(e){ $('ltsum').textContent = '서버 연결 끊김'; $('ltsum').style.color = '#ff4d6a'; } }
+let lastStatusAt = Date.now(); status(); setInterval(() => { lastStatusAt = Date.now(); status(); }, 15000);
 
 /* ---------- 코어 그림 ---------- */
 const cv = $('core'), cx = cv.getContext('2d');
-function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width*d; c.height = r.height*d; }
+function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.round(r.width*d), h = Math.round(r.height*d); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } }
 let t0 = performance.now(), spin = 0;
 const SPH = []; { const N = 900, ga = Math.PI*(3 - Math.sqrt(5)); for (let i = 0; i < N; i++){ const yy = 1 - i/(N - 1)*2, r = Math.sqrt(1 - yy*yy), th = ga*i; SPH.push([Math.cos(th)*r, yy, Math.sin(th)*r, Math.random()*6.28]); } }
 function drawCore(now){
@@ -431,7 +549,32 @@ function drawCore(now){
   ring(R*.96, 1.5, Math.PI*2, [2, 10], spin*.2, .5);
   ring(R*.9, 3, Math.PI*1.4, [], -spin*.5, .9);
   ring(R*.9, 3, Math.PI*.35, [], -spin*.5 + Math.PI*1.55, .9);
-  ring(R*.82, 10, Math.PI*2, [R*.02, R*.05], spin*.8, .35);
+  // ⚛ 아크 원자로 (12/7 새 단장): 10조각 판이 차례로 빛나며 돎 + 레이더 훑기 + 삼각 문양 + 둘레를 도는 회사 숫자
+  { cx.save(); cx.translate(x, y);
+    const sw = t*.9*speed; if (cx.createConicGradient){ const rg = cx.createConicGradient(sw, 0, 0); rg.addColorStop(0, `rgba(${col},0)`); rg.addColorStop(.82, `rgba(${col},0)`); rg.addColorStop(.995, `rgba(${col},.22)`); rg.addColorStop(1, `rgba(${col},0)`);
+      cx.fillStyle = rg; cx.beginPath(); cx.arc(0, 0, R*.72, 0, 7); cx.fill(); }
+    cx.strokeStyle = `rgba(${col},.55)`; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(sw)*R*.72, Math.sin(sw)*R*.72); cx.stroke();
+    const NS = 10, r1 = R*.765, r2 = R*.845;
+    for (let i = 0; i < NS; i++){ const a0 = spin*.35 + i/NS*Math.PI*2, a1 = a0 + Math.PI*2/NS*.76;
+      const b = .2 + .8*Math.pow(Math.max(0, Math.cos(t*2.2*speed - i/NS*Math.PI*2)), 3) + level*.4;
+      cx.beginPath(); cx.arc(0, 0, r2, a0, a1); cx.arc(0, 0, r1, a1 - .015, a0 + .015, true); cx.closePath();
+      cx.fillStyle = `rgba(${col},${Math.min(.85, .1 + b*.55)})`; cx.fill(); cx.strokeStyle = `rgba(${col},${.5 + b*.5})`; cx.lineWidth = 1.2; cx.stroke(); }
+    cx.rotate(-spin*.22); cx.strokeStyle = `rgba(${col},.22)`; cx.lineWidth = 2; cx.beginPath();
+    for (let k = 0; k <= 3; k++){ const a = -Math.PI/2 + k/3*Math.PI*2; cx[k ? 'lineTo' : 'moveTo'](Math.cos(a)*R*.6, Math.sin(a)*R*.6); } cx.stroke();
+    cx.restore();
+    // 둘레 글씨: 지금 회사 숫자가 원을 따라 천천히 돎
+    if (!VIEW || VIEW === 'core'){ if (!drawCore.lab || now - drawCore.labT > 2000){ drawCore.labT = now; const st = window.STAT || {}, L = [];
+        if (st.resv) L.push(`오늘 예약 ${st.resv.today.length}팀 ${st.resv.todayPeople}명`, `내일 ${st.resv.tomorrow.length}팀`);
+        if (st.ship) L.push(`보낼 택배 ${(st.ship['네이버'] || 0) + (st.ship['자사몰'] || 0) + (st.ship['카카오'] || 0)}건`);
+        if (st.lights) L.push(`자동화 ${st.lights.filter(l => l.ok).length}/${st.lights.length} 정상`);
+        if (window.WX) L.push(`남양주 ${window.WX}`);
+        const ig = ((st.mkt || {}).instagram || {}); if (ig.followers) L.push(`인스타 팔로워 ${ig.followers.toLocaleString()}`);
+        drawCore.lab = (L.length ? L : ['장우 F&B 인공지능 본부', '자료 받는 중']).join('   ◆   ') + '   ◆   '; }
+      const tr = R*.93, fs = R*.034; cx.save(); cx.translate(x, y); cx.font = `500 ${fs}px "Noto Sans KR"`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      let a = -t*.06; const txt = drawCore.lab; cx.fillStyle = `rgba(${col},.85)`;
+      for (const ch of txt){ const w = cx.measureText(ch).width, da = w/tr; if (a - (-t*.06) > Math.PI*2 - da) break;
+        cx.save(); cx.rotate(a + da/2); cx.translate(0, -tr); cx.fillText(ch, 0, 0); cx.restore(); a += da; }
+      cx.restore(); } }
   ring(R*.74, 2, Math.PI*.8, [], spin*1.3, .9); ring(R*.74, 2, Math.PI*.8, [], spin*1.3 + Math.PI, .9);
   ring(R*.66, 1, Math.PI*2, [1, 5], -spin, .6);
   // 🧠 가운데 대기 화면: 우리 시스템을 신경망 마디로 (빛이 오감, 문제 있으면 빨강)
@@ -494,7 +637,7 @@ function drawCore(now){
   cx.shadowColor = `rgb(${col})`; cx.shadowBlur = 22; cx.fillStyle = '#ffffff';
   cx.font = `800 ${R*.1}px Orbitron`; cx.fillText('J.A.R.V.I.S.', x, y);
   cx.shadowBlur = 0; cx.fillStyle = `rgba(${col},.95)`; cx.font = `${R*.04}px "Share Tech Mono"`;
-  cx.fillText(MODE === 'listen' ? 'LISTENING…' : MODE === 'think' ? 'PROCESSING…' : MODE === 'speak' ? 'SPEECH VOICE' : 'JANGWOO F&B CORE', x, y + R*.5);
+  cx.font = `500 ${R*.042}px "Noto Sans KR"`; cx.fillText(MODE === 'listen' ? '듣는 중…' : MODE === 'think' ? '생각 중…' : MODE === 'speak' ? '말하는 중' : '장우 F&B 중앙 두뇌', x, y + R*.5);
   if (MODE !== 'speak' && MODE !== 'listen') level *= .92;
   requestAnimationFrame(drawCore);
 }
@@ -513,6 +656,7 @@ requestAnimationFrame(drawPulse);
 
 /* ---------- 배경: 육각 격자 + 스캔 빛 + 떠다니는 알갱이 ---------- */
 const bg = $('bg'), bx = bg.getContext('2d'); let hexImg = null;
+const NET = Array.from({length: 46}, () => [Math.random(), Math.random(), (Math.random() - .5)*.00045, (Math.random() - .5)*.00045]);
 const dust = Array.from({length: 90}, () => [Math.random(), Math.random(), Math.random()*.0004 + .0001, Math.random()]);
 function drawBg(now){ const d = devicePixelRatio || 1, W = innerWidth*d, H = innerHeight*d; if (bg.width !== W || bg.height !== H){ bg.width = W; bg.height = H; hexImg = null; }
   if (!hexImg){ const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'), r = 26*d, hw = Math.sqrt(3)*r;
@@ -525,6 +669,13 @@ function drawBg(now){ const d = devicePixelRatio || 1, W = innerWidth*d, H = inn
   bx.fillStyle = sg; bx.fillRect(0, sy - 120*d, W, 120*d); bx.fillStyle = 'rgba(120,235,255,.25)'; bx.fillRect(0, sy, W, d);
   for (const p of dust){ p[1] -= p[2]; if (p[1] < 0){ p[1] = 1; p[0] = Math.random(); } const a = .15 + .35*Math.abs(Math.sin(now/900 + p[3]*9));
     bx.fillStyle = `rgba(63,224,255,${a})`; bx.fillRect(p[0]*W, p[1]*H, 2*d, 2*d); }
+  // 12/7 별자리 그물: 천천히 떠다니는 점들이 가까워지면 빛줄로 이어짐
+  const md = 150*d, md2 = md*md; bx.lineWidth = d;
+  for (const n of NET){ n[0] += n[2]; n[1] += n[3]; if (n[0] < 0 || n[0] > 1) n[2] *= -1; if (n[1] < 0 || n[1] > 1) n[3] *= -1; }
+  for (let i = 0; i < NET.length; i++){ const ax = NET[i][0]*W, ay = NET[i][1]*H;
+    for (let j = i + 1; j < NET.length; j++){ const ddx = ax - NET[j][0]*W, ddy = ay - NET[j][1]*H, q = ddx*ddx + ddy*ddy;
+      if (q < md2){ bx.strokeStyle = `rgba(63,224,255,${(1 - q/md2)*.14})`; bx.beginPath(); bx.moveTo(ax, ay); bx.lineTo(NET[j][0]*W, NET[j][1]*H); bx.stroke(); } }
+    bx.fillStyle = 'rgba(120,235,255,.35)'; bx.fillRect(ax - d, ay - d, 2*d, 2*d); }
   requestAnimationFrame(drawBg); }
 requestAnimationFrame(drawBg);
 
@@ -532,7 +683,7 @@ requestAnimationFrame(drawBg);
 const gv = $('globe'), gx = gv.getContext('2d');
 const CITIES = [[35.68, 139.69], [40.71, -74.0], [34.05, -118.24], [1.35, 103.82], [-33.87, 151.21], [51.5, -0.12], [22.3, 114.17], [35.18, 129.08], [33.5, 126.53]];
 const HOME = [37.72, 127.19];
-const CN = ['TOKYO', 'NEW YORK', 'LOS ANGELES', 'SINGAPORE', 'SYDNEY', 'LONDON', 'HONG KONG', '', ''];   // 부산·제주는 본사와 겹쳐서 이름 뺌
+const CN = ['도쿄', '뉴욕', '로스앤젤레스', '싱가포르', '시드니', '런던', '홍콩', '', ''];   // 부산·제주는 본사와 겹쳐서 이름 뺌
 function ll2v(lat, lon){ const a = lat*Math.PI/180, b = lon*Math.PI/180; return [Math.cos(a)*Math.sin(b), Math.sin(a), Math.cos(a)*Math.cos(b)]; }
 function drawGlobe(now){ fit(gv); const W = gv.width, H = gv.height, R = Math.min(W, H)*(typeof VIEW !== 'undefined' && VIEW === 'globe' ? .36 : .42), x0 = W/2, y0 = H/2, t = now/1000;
   const rot = -127.19*Math.PI/180 + Math.sin(t*.15)*.9, tilt = .45; gx.clearRect(0, 0, W, H);
@@ -564,17 +715,17 @@ function drawGlobe(now){ fit(gv); const W = gv.width, H = gv.height, R = Math.mi
     gx.restore(); }
   const hp = pr(h), k = (t*1.2) % 1; gx.strokeStyle = `rgba(255,182,72,${1 - k})`; gx.beginPath(); gx.arc(hp[0], hp[1], 4 + k*16, 0, 7); gx.stroke();
   gx.fillStyle = '#fff'; gx.shadowColor = '#ffb648'; gx.shadowBlur = 14; gx.beginPath(); gx.arc(hp[0], hp[1], 3.5, 0, 7); gx.fill(); gx.shadowBlur = 0;
-  gx.font = `${Math.min(18*(devicePixelRatio||1), Math.max(10, H*.07))}px "Share Tech Mono"`; gx.fillStyle = '#ffd27a'; gx.textAlign = 'left'; gx.fillText('JANGWOO HQ · 37.72N 127.19E', 6, H - 6);
+  gx.font = `${Math.min(18*(devicePixelRatio||1), Math.max(10, H*.07))}px "Share Tech Mono"`; gx.fillStyle = '#ffd27a'; gx.textAlign = 'left'; gx.fillText('장우 본사 · 북위 37.72 · 동경 127.19', 6, H - 6);
   requestAnimationFrame(drawGlobe); }
 requestAnimationFrame(drawGlobe);
 
 /* ---------- 부팅 장면 (켤 때) ---------- */
 async function bootSeq(){ const b = $('boot'), L = $('bootlog'), bar = $('bootbar'); b.style.display = 'flex'; document.body.classList.add('booting');
-  const lines = ['INITIALIZING J.A.R.V.I.S. CORE', 'LINKING NOTION · 예약 장부', 'LINKING NAVER · 자사몰 · 택배 비서', 'LINKING CJ LOIS · 홈택스 · 포스', 'VOICE MODULE · KO-KR NEURAL', 'SECURITY CHECK · LOCAL ONLY'];
+  const lines = ['J.A.R.V.I.S. 중앙 두뇌 깨우는 중', '노션 예약 장부 연결', '네이버 · 자사몰 · 택배 비서 연결', 'CJ대한통운 · 홈택스 · 포스 연결', '한국어 음성 장치 준비', '보안 점검 · 이 컴퓨터 안에서만'];
   const sleep = ms => new Promise(r => setTimeout(r, ms)); let out = '';
   for (let i = 0; i < lines.length; i++){ for (const ch of '> ' + lines[i]){ out += ch; L.innerHTML = out + '▌'; await sleep(14); }
     await sleep(120); out += '  <b>[ OK ]</b>\n'; L.innerHTML = out; bar.style.width = ((i + 1)/lines.length*100) + '%'; }
-  out += '\n<b>ALL SYSTEMS ONLINE.</b>'; L.innerHTML = out; await sleep(700);
+  out += '\n<b>모든 시스템 정상 작동.</b>'; L.innerHTML = out; await sleep(700);
   b.classList.add('off'); const ps = [...document.querySelectorAll('#app header, #app .panel')];
   ps.forEach(p => p.style.transitionDelay = (Math.random()*.6).toFixed(2) + 's'); document.body.classList.remove('booting');
   setTimeout(() => { b.style.display = 'none'; ps.forEach(p => p.style.transitionDelay = ''); }, 1400); }
@@ -592,7 +743,7 @@ async function wake(){ if (FX.sting()) fetch('/api/show').catch(() => {}); armed
 let analyser = null;
 async function micLevel(){ if (window.JV_REMOTE){ const m = $('mic'); m.style.cursor = 'pointer'; m.title = '눌러서 마이크 켜기/잠그기';
   m.onclick = () => { localStorage.setItem('hud_mic', MIC_ON() ? '0' : '1'); location.reload(); };
-  if (!MIC_ON()){ m.textContent = '🔒 MIC 잠금 · 누르면 켜짐'; return; } }
+  if (!MIC_ON()){ m.textContent = '🔒 마이크 잠금 · 누르면 켜짐'; return; } }
  try{
   const st = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
   const ac = new AudioContext(), src = ac.createMediaStreamSource(st); analyser = ac.createAnalyser(); analyser.fftSize = 512; src.connect(analyser);
@@ -600,8 +751,8 @@ async function micLevel(){ if (window.JV_REMOTE){ const m = $('mic'); m.style.cu
   (function loop(){ analyser.getByteTimeDomainData(buf); let s = 0; for (const b of buf){ const v = (b - 128)/128; s += v*v; }
     const rms = Math.sqrt(s/buf.length); if (MODE === 'listen' || MODE === 'idle') level = Math.max(level*.85, Math.min(1, rms*6));
     clap(rms); requestAnimationFrame(loop); })();
-  const dev = st.getAudioTracks()[0]; $('mic').textContent = 'MIC ' + (dev ? dev.label.slice(0, 22) : 'ON');
- }catch(e){ $('mic').textContent = 'MIC 없음 — 마이크를 꽂아 주세요'; } }
+  const dev = st.getAudioTracks()[0]; $('mic').textContent = '마이크 ' + (dev ? dev.label.slice(0, 22) : '켜짐');
+ }catch(e){ $('mic').textContent = '마이크 없음 — 마이크를 꽂아 주세요'; } }
 
 /* 본부(사무실) 자비스가 끝낸 일 → 화면 카드 + 목소리 (휴대폰 앱과 같은 대답함) */
 let resSince = Date.now(), pending = 0;
@@ -742,7 +893,7 @@ if (SR){
     if (/자비스|재비스|자비즈|jarvis/i.test(heard) || Date.now() < armed){ setMode('listen'); cap(heard, ''); }
     if (fin) handle(fin.trim()); };
   rec.onend = () => { if (MODE === 'listen') setMode('idle'); if (window.JV_REMOTE && !MIC_ON()) want = false; if (want) setTimeout(() => { try{ rec.start(); }catch(e){} }, 350); };
-  rec.onerror = e => { if (e.error === 'not-allowed') $('mic').textContent = 'MIC 허용 필요'; };
+  rec.onerror = e => { if (e.error === 'not-allowed') $('mic').textContent = '마이크 허용 필요'; };
 }
 async function handle(text){
   const m = text.match(/(?:자비스|재비스|자비즈|jarvis)[\s,.!?]*(.*)$/i);
@@ -822,7 +973,7 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
   const CY = '63,224,255', AM = '255,182,72', HX = '0123456789ABCDEF';
   const hex = n => Array.from({length: n}, () => HX[Math.random()*16 | 0]).join('');
   const LAY = {   // [x, y, 너비, 높이] 화면 비율
-    main:  {eq: [[.42, .025, .26, .065, 0]], st: [.0015, .983], wave: null, met: null},
+    main:  {eq: [[.345, .022, .135, .055, 0]], st: [.0015, .983], wave: null, met: null},
     core:  {eq: [[.06, .815, .26, .1, 1], [.68, .815, .26, .1, 1]], st: [.006, .978], wave: [.22, .035, .56, .08], met: [[.035, .16, .14, .6, 1], [.825, .16, .14, .6, -1]]},
     globe: {eq: [[.30, .835, .40, .085, 1]], st: [.004, .981], wave: null, met: null}
   }[VIEW || 'main'] || {eq: [], st: [], wave: null, met: null};
@@ -847,8 +998,8 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
       c.fillStyle = `rgba(${AM},.95)`; c.fillRect(bx, Y + Ht - o.p[i]*Ht - 3*d, bw*.62, 2*d); }
     c.strokeStyle = `rgba(${CY},.35)`; c.lineWidth = d; c.beginPath(); c.moveTo(X, Y + Ht + d); c.lineTo(X + Wd, Y + Ht + d); c.stroke();
     c.font = `${Math.round(1.1*H/100)}px "Share Tech Mono"`; c.fillStyle = `rgba(${CY},.75)`;
-    c.fillText(`SIGNAL ${(o.v.reduce((a, b) => a + b, 0)/n*100).toFixed(1)}%`, X, Y - 3*d);
-    c.textAlign = 'right'; c.fillText(`${(48 + Math.sin(t)*3).toFixed(2)} kHz · CH ${n}`, X + Wd, Y - 3*d); c.textAlign = 'left'; }
+    c.fillText(`신호 ${(o.v.reduce((a, b) => a + b, 0)/n*100).toFixed(1)}%`, X, Y - 3*d);
+    c.textAlign = 'right'; c.fillText(`${(48 + Math.sin(t)*3).toFixed(2)} kHz · 채널 ${n}`, X + Wd, Y - 3*d); c.textAlign = 'left'; }
 
   function stream(s, dt){ const fs = Math.round(1.05*H/100), lh = fs*1.45; s.off += dt*.028*d;
     if (s.off > lh){ s.off -= lh; s.lines.pop(); s.lines.unshift(hex(4)); if (Math.random() < .25) s.hi = 0; else if (s.hi >= 0) s.hi++; }
@@ -872,7 +1023,7 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
       g.addColorStop(0, `rgba(${CY},.25)`); g.addColorStop(1, o.v[i] > .85 ? `rgba(${AM},.95)` : `rgba(${CY},.9)`); c.fillStyle = g;
       if (dir > 0) c.fillRect(X + Wd*.28, yy + rh*.2, bw, rh*.55); else c.fillRect(X + Wd*.72 - bw, yy + rh*.2, bw, rh*.55);
       c.fillStyle = `rgba(${CY},.8)`; c.textAlign = dir > 0 ? 'left' : 'right';
-      c.fillText(`CH${String(i + 1).padStart(2, '0')} ${(o.v[i]*100).toFixed(0).padStart(3)}`, dir > 0 ? X : X + Wd, yy + rh*.65); }
+      c.fillText(`채널${String(i + 1).padStart(2, '0')} ${(o.v[i]*100).toFixed(0).padStart(3)}`, dir > 0 ? X : X + Wd, yy + rh*.65); }
     c.textAlign = 'left'; c.strokeStyle = `rgba(${CY},.3)`; c.lineWidth = d; c.strokeRect(X - 6*d, Y - 8*d, Wd + 12*d, Ht + 12*d); }
 
   function wave(t){ const [x, y, w, h] = LAY.wave, X = x*W, Y = y*H, Wd = w*W, Ht = h*H;
@@ -889,7 +1040,7 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => { c.beginPath(); c.moveTo(l.x + sx*s, l.y + sy*(s - L)); c.lineTo(l.x + sx*s, l.y + sy*s); c.lineTo(l.x + sx*(s - L), l.y + sy*s); c.stroke(); });
       if (k > .5){ c.beginPath(); c.arc(l.x, l.y, 3*d, 0, 7); c.fillStyle = `rgba(${AM},${a})`; c.fill();
         c.font = `${Math.round(1.2*H/100)}px "Share Tech Mono"`; c.fillStyle = `rgba(255,220,160,${a})`;
-        c.fillText(`LOCK 0x${l.id} · ${l.p}%`, l.x + s + 8*d, l.y - s + 10*d); } } }
+        c.fillText(`추적 0x${l.id} · ${l.p}%`, l.x + s + 8*d, l.y - s + 10*d); } } }
 
   function sweep(now){ if (now < nextSweep) return; const k = (now - nextSweep)/1400; if (k > 1){ nextSweep = now + 7000 + Math.random()*4000; return; }
     const x = k*W, g = c.createLinearGradient(x - 160*d, 0, x, 0); g.addColorStop(0, `rgba(${CY},0)`); g.addColorStop(1, `rgba(${CY},.16)`);
@@ -937,10 +1088,10 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
       c.save(); c.globalAlpha = op; c.translate(X + w/2, Y + h/2); c.scale(1, sc); c.translate(-w/2, -h/2);
       const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(10,60,90,.55)'); g.addColorStop(1, 'rgba(2,16,28,.35)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.strokeStyle = `rgba(${CY},.9)`; c.lineWidth = 1.5*d; c.strokeRect(0, 0, w, h); c.fillStyle = `rgba(${CY},.9)`; c.fillRect(0, 0, w*.35, 3*d);
-      const fs = H*.0135; c.font = `${fs}px "Share Tech Mono"`; c.fillStyle = `rgba(${AM},1)`; c.fillText(`◆ ANALYZING · 0x${o.id}`, 10*d, fs*1.6);
+      const fs = H*.0135; c.font = `${fs}px "Share Tech Mono"`; c.fillStyle = `rgba(${AM},1)`; c.fillText(`◆ 분석 중 · 0x${o.id}`, 10*d, fs*1.6);
       c.font = `600 ${fs*1.35}px "Noto Sans KR"`; c.fillStyle = '#e8fbff'; c.fillText(o.title, 10*d, fs*3.4);
       const pr = Math.min(1, k/2.6); c.fillStyle = `rgba(${CY},.2)`; c.fillRect(10*d, fs*4.3, w - 20*d, 6*d); c.fillStyle = `rgba(${CY},1)`; c.fillRect(10*d, fs*4.3, (w - 20*d)*pr, 6*d);
-      c.font = `${fs}px "Share Tech Mono"`; c.fillStyle = pr >= 1 ? `rgba(44,255,176,1)` : `rgba(${CY},.9)`; c.fillText(pr >= 1 ? '✔ COMPLETE · 정상' : `PROCESSING ${(pr*100).toFixed(0)}%`, 10*d, fs*5.9);
+      c.font = `${fs}px "Share Tech Mono"`; c.fillStyle = pr >= 1 ? `rgba(44,255,176,1)` : `rgba(${CY},.9)`; c.fillText(pr >= 1 ? '✔ 완료 · 정상' : `처리 중 ${(pr*100).toFixed(0)}%`, 10*d, fs*5.9);
       const bw = (w - 20*d)/o.bars.length, by = h - 8*d, bh = h - fs*7;
       o.bars.forEach((b, i) => { const v = Math.max(.08, Math.min(1, b*.6 + .4*Math.abs(Math.sin(now/300 + i*.8 + b*5)))*Math.min(1, k*1.5));
         c.fillStyle = v > .85 ? `rgba(${AM},.95)` : `rgba(${CY},${.4 + v*.5})`; c.fillRect(10*d + i*bw, by - v*bh, bw*.65, v*bh); });
@@ -949,11 +1100,25 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
   let nextFlash = 6000;
   function flash(now){ if (now > nextFlash){ nextFlash = now + 9000 + Math.random()*6000; document.body.classList.add('zap'); setTimeout(() => document.body.classList.remove('zap'), 260); } }
 
+  // 12/7 데이터 흐름: 둘레 9개 분야 칸 → 가운데 자비스로 빛 알갱이가 오가는 줄 (불 들어온 칸은 금빛)
+  let chs = [], chsT = 0;
+  function links(h, now){ if (now - chsT > 500){ chsT = now; chs = [...document.querySelectorAll('#ring .ch')].map(e => ({r: e.getBoundingClientRect(), on: e.classList.contains('on')})).filter(o => o.r.width); }
+    const t = now/1000;
+    chs.forEach((o, i) => { const L = (o.r.left + o.r.width/2)*d < h.x, sx = (L ? o.r.right : o.r.left)*d, sy = (o.r.top + o.r.height/2)*d;
+      const ang = Math.atan2(sy - h.y, sx - h.x), ex = h.x + Math.cos(ang)*h.R*.88, ey = h.y + Math.sin(ang)*h.R*.88;
+      const qx = (sx + ex)/2 + (L ? 1 : -1)*0, qy = (sy + ey)/2 + (sy < h.y ? -1 : 1)*Math.abs(sx - ex)*.12, col = o.on ? AM : CY;
+      const g = c.createLinearGradient(sx, sy, ex, ey); g.addColorStop(0, `rgba(${col},${o.on ? .7 : .28})`); g.addColorStop(1, `rgba(${col},${o.on ? .25 : .06})`);
+      c.strokeStyle = g; c.lineWidth = (o.on ? 1.8 : 1)*d; c.setLineDash(o.on ? [] : [4*d, 6*d]); c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(qx, qy, ex, ey); c.stroke(); c.setLineDash([]);
+      const P = f => [(1 - f)*(1 - f)*sx + 2*(1 - f)*f*qx + f*f*ex, (1 - f)*(1 - f)*sy + 2*(1 - f)*f*qy + f*f*ey];
+      for (let k = 0; k < (o.on ? 4 : 2); k++){ let f = (t*(o.on ? .55 : .3) + k/(o.on ? 4 : 2) + i*.13) % 1; if (i % 2) f = 1 - f;
+        const [px, py] = P(f), rr = (o.on ? 3.2 : 2.2)*d, gg = c.createRadialGradient(px, py, 0, px, py, rr*4);
+        gg.addColorStop(0, o.on ? 'rgba(255,230,170,1)' : 'rgba(190,250,255,.95)'); gg.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gg; c.beginPath(); c.arc(px, py, rr*4, 0, 7); c.fill(); } }); }
+
   let last = performance.now();
   function frame(now){ const dt = Math.min(64, now - last), t = now/1000; last = now; c.clearRect(0, 0, W, H);
     c.globalCompositeOperation = 'lighter';
     sweep(now); arcs(t); streams.forEach(s => stream(s, dt));
-    const h = getHub(now); if (h){ shock(h, now); radial(h, t); }
+    const h = getHub(now); if (h){ if (!VIEW) links(h, now); shock(h, now); radial(h, t); }
     eqs.forEach(o => eq(o, t)); eqSpark(); mets.forEach(o => meter(o, t)); if (LAY.wave) wave(t); sparkle();
     c.globalCompositeOperation = 'source-over'; popup(now); lock(now); flash(now);
     requestAnimationFrame(frame); }
@@ -981,9 +1146,56 @@ const R=[["🛒 판매",["스마트스토어","자사몰 아임웹","카카오 �
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
 function draw(){const q=box.getBoundingClientRect(); el.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;display:${q.width?'':'none'}`; const w=q.width,h=q.height,cw=innerWidth*.116,dx=w/2-cw/2-4;
- el.innerHTML=`<div class="tot">CONNECTED<b>${N}</b>PROGRAMS · ${R.length+1} DIVISIONS</div>`+R.map((r,i)=>{const L=i>=4,k=L?7-i:i,x=w/2+(L?-dx:dx),y=h*(.2+k*.2);
+ el.innerHTML=`<div class="tot">연결된 프로그램<b>${N}</b>개 · ${R.length+1}개 분야</div>`+R.map((r,i)=>{const L=i>=4,k=L?7-i:i,x=w/2+(L?-dx:dx),y=h*(.2+k*.2);
   return `<div class="ch" style="left:${x}px;top:${y}px"><div class="hd"><i></i>${r[0]}<b>${r[1].length}</b></div><div class="ls">${r[1].join(' · ')}</div></div>`}).join('');}
 draw(); addEventListener('resize',draw); setTimeout(draw,1500); setTimeout(draw,6000);
+})();
+</script>
+<script>
+/* ★ 2026-12-07 새 단장 — 살아 있는 화면: 숫자가 올라가며 바뀜 · 가동 시간·다음 손님 초읽기 · 저절로 넘어가는 패널 · 흐르는 소식 줄 · 분야 칸 차례로 불 */
+(function(){
+const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0'), T0 = Date.now();
+// ① 패널마다 홀로그램 훑는 빛 (서로 다른 박자)
+document.querySelectorAll('#app .panel').forEach((p, i) => { const s = document.createElement('span'); s.className = 'pscan'; s.style.animationDelay = (-i*1.7) + 's'; s.style.animationDuration = (6 + (i % 3)*1.5) + 's'; p.appendChild(s); });
+// ② 숫자가 바뀌면 옛 값에서 새 값까지 또르르 올라감 + 반짝 (글자 모양·단위는 그대로)
+const NUMRE = /-?\d[\d,]*(?:\.\d+)?/;
+const parse = s => { const m = String(s).match(NUMRE); if (!m) return null; return {v: parseFloat(m[0].replace(/,/g, '')), i: m.index, len: m[0].length, dec: (m[0].split('.')[1] || '').length, comma: m[0].includes(',') || Math.abs(parseFloat(m[0].replace(/,/g, ''))) >= 1000 && /,/.test(s)}; };
+function roll(el, oldTxt, newTxt){ const a = parse(oldTxt), b = parse(newTxt); if (!b) return; const from = a ? a.v : 0; if (from === b.v) return;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  const pre = newTxt.slice(0, b.i), post = newTxt.slice(b.i + b.len), t0 = performance.now(), dur = 1300;
+  const fmt = v => { let s = v.toFixed(b.dec); if (b.comma){ const [ip, dp] = s.split('.'); s = (+ip).toLocaleString() + (dp ? '.' + dp : ''); } return s; };
+  const tok = el._tok = {};
+  (function step(now){ if (el._tok !== tok) return; const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+    el._frame = k < 1 ? pre + fmt(from + (b.v - from)*e) + post : newTxt; el.textContent = el._frame;
+    if (k < 1) requestAnimationFrame(step); })(t0); }
+const IDS = ['rt','rn','rw','rtp','rnp','m0','m1','mm0','mm1','sn','si','sk','gig','g7','gyt','gon','wt','cig','c7','cyt','con','cdl','cm','cs','cr'];
+IDS.forEach(id => { const el = $(id); if (!el) return; el._last = el.textContent;
+  new MutationObserver(() => { const now = el.textContent; if (now === el._frame) return; const old = el._last; el._last = now; if (old !== now) roll(el, old, now); })
+    .observe(el, {childList: true, characterData: true, subtree: true}); });
+// ③ 1초마다: 가동 시간 · 다음 새로 받기 · 다음 손님까지 남은 시간
+function sec(){ const up = Math.floor((Date.now() - T0)/1000); $('upt').textContent = `${pad(Math.floor(up/3600))}:${pad(Math.floor(up/60) % 60)}:${pad(up % 60)}`;
+  const left = Math.max(0, 15 - Math.floor((Date.now() - (window.lastStatusAt || lastStatusAt))/1000)); $('nsync').textContent = left; $('nsbar').style.width = ((15 - left)/15*100) + '%';
+  const r = window.RESV, now = new Date(), hm = pad(now.getHours()) + ':' + pad(now.getMinutes()), nc = $('nextc');
+  const nx = r && (r.today || []).find(x => x.time && x.time > hm);
+  if (nx){ const [hh, mm] = nx.time.split(':').map(Number), tg = new Date(now); tg.setHours(hh, mm, 0, 0); const d = Math.max(0, Math.floor((tg - now)/1000));
+    const left2 = (d >= 3600 ? Math.floor(d/3600) + '시간 ' : '') + pad(Math.floor(d/60) % 60) + '분 ' + pad(d % 60) + '초';
+    $('nxt').textContent = left2; nc.style.display = ''; nc.innerHTML = `다음 손님 ${nx.time} · ${nx.people}명 · ${String(nx.rooms || '').replace(/[<>&]/g, '')} <b>${left2} 남음</b>`; }
+  else { $('nxt').textContent = r ? '오늘 끝' : '—'; nc.style.display = 'none'; } }
+sec(); setInterval(sec, 1000);
+// ④ 오른쪽 아래 패널: 9초마다 저절로 넘어감 (점을 누르면 그 화면으로)
+const SL = [...document.querySelectorAll('#slides .slide')], DT = [...document.querySelectorAll('#sldots i')]; let si = 0, slT = 0;
+function show(n){ if (n === si) return; const prev = SL[si]; prev.classList.remove('on'); prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 900);
+  si = n; SL[si].classList.add('on'); DT.forEach((d, k) => d.classList.toggle('on', k === si));
+  const tt = $('sltitle'); tt.style.opacity = 0; setTimeout(() => { tt.textContent = SL[si].dataset.t; tt.style.opacity = 1; }, 350); }
+DT.forEach((d, k) => d.addEventListener('click', () => { show(k); clearInterval(slT); slT = setInterval(nextSl, 9000); }));
+const nextSl = () => { if (!/view=/.test(location.search)) show((si + 1) % SL.length); };
+slT = setInterval(nextSl, 9000);
+// ⑤ 맨 아래 소식 줄: 일정한 빠르기로 흐름
+const mt = $('mtk'); let mx = 0, mlast = performance.now();
+(function run(now){ const dt = Math.min(100, now - mlast); mlast = now; const W = mt.parentElement.clientWidth, w = mt.scrollWidth;
+  mx -= dt*.075*(innerHeight/1000); if (mx < -w) mx = W; mt.style.transform = `translate(${mx}px,-50%)`; requestAnimationFrame(run); })(mlast);
+// ⑥ 둘레 분야 칸에 차례로 불 (자비스가 하나씩 살펴보는 느낌)
+let ci = 0; setInterval(() => { const cs = document.querySelectorAll('#ring .ch'); if (!cs.length) return; cs.forEach(c => c.classList.remove('on')); cs[ci++ % cs.length].classList.add('on'); }, 1800);
 })();
 </script>
 </body>
