@@ -278,7 +278,7 @@ body.zap::after{background:rgba(63,224,255,.12);opacity:1}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM · 장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796621901"></script>
+<script src="hud-remote.js?v=1796623301"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -977,7 +977,7 @@ const R=[["🛒 판매",["스마트스토어","자사몰 아임웹","카카오 �
 ["💬 손님 응대",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
 ["📧 메일·견적",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
 ["💰 숫자·경리",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
-["🔧 뒤에서",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
+["⚙️ 시스템 관리",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
 function draw(){const q=box.getBoundingClientRect(); el.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;display:${q.width?'':'none'}`; const w=q.width,h=q.height,cw=innerWidth*.116,dx=w/2-cw/2-4;
