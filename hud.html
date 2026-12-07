@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796655916"></script>
+<script src="hud-remote.js?v=1796656067"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -894,8 +894,8 @@ const FX = (() => {
 
 /* ---------- 목소리 (edge-tts → 같은 탭에서 재생해 메아리 지움) ---------- */
 const audio = new Audio();
-const VOICE_OFF = true;   // 🔇 대표 2026-12-07 "음성은 나오게 하지마 일단" — 다시 켤 땐 false
-function speak(text){ if (VOICE_OFF) return Promise.resolve(); return new Promise(res => {
+const VOICE_OFF = false;   // 🔊 12/8 대표 "너가 말을 안 해" → 다시 켬 (12/7 "음성은 나오게 하지마 일단"으로 꺼 뒀던 것)
+function speak(text){ if (VOICE_OFF){ armed = Date.now() + 15000; setMode('listen'); setTimeout(startRec, 400); return Promise.resolve(); } return new Promise(res => {   // 목소리를 꺼도 대답 뒤 다시 듣기
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); armed = Date.now() + 15000; setMode('listen'); cap('', '<span style="color:#7fd8f5">이어서 말씀하세요</span>'); setTimeout(startRec, 400); res(); };   // 12/8 대표 "대화가 매끄럽지 못해": 대답 뒤 15초는 '자비스' 없이 이어 말하기
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
@@ -958,8 +958,8 @@ async function run(cmd){
   // 12/1 대표 "간단한 대화·질문은 노트북에서 바로": 먼저 빠른 자비스(휴대폰 마이크와 같은 곳, 몇 초)에게. 못 하는 일은 빠른 자비스가 알아서 본부로 넘김. "본부 …"로 말하면 바로 본부.
   const quick = !/^본부/.test(cmd);
   const send = quick ? cmd : '본부 ' + cmd.replace(/^본부[\s,]*/, '');
-  if (!reply){ try{ reply = (await (await fetch('/api/ask', {method:'POST', body: JSON.stringify({text: send})})).json()).reply; }
-    catch(e){ reply = '지금 서버 연결이 안 돼요.'; }
+  if (!reply){ try{ reply = (await (await fetch('/api/ask', {method:'POST', body: JSON.stringify({text: send}), signal: AbortSignal.timeout(40000)})).json()).reply; }   // 12/8 '생각 중'에 멈춰 있지 않게 40초 넘으면 포기
+    catch(e){ reply = e && e.name === 'TimeoutError' ? '대답이 너무 늦어요. 다시 한 번 말씀해 주세요.' : '지금 서버 연결이 안 돼요.'; }
     if (/넘겼어요|본부에서 처리/.test(reply || '')){ pending++; reply = '본부 자비스에게 넘겼어요. 사무실 컴퓨터에서 처리하고, 끝나면 이 화면에서 말씀드릴게요.'; } }
   cap(cmd, ''); showAns(cmd, reply); mirror(cmd, reply); busy = false; await speak(reply.replace(/[✅⚠📦🎤💬📝]/g, ''));
 }
