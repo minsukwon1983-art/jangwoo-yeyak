@@ -422,7 +422,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796711377"></script>
+<script src="hud-remote.js?v=1796713759"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1256,11 +1256,11 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
 (function(){
 const R=[["🛒 판매 비서|대박",["스마트스토어","자사몰 아임웹","카카오 선물하기","쿠팡 가격","공구 명단"]],
 ["📦 배송 비서|번개",["CJ대한통운","송장 프린터","택배 비서","후기 문자"]],
-["📅 예약 비서|자리",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","오케이포스","발주 앱"]],
+["📅 예약 비서|자리",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","발주 앱"]],
 ["📣 홍보 비서|반짝",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그 비서","카카오맵·구글"]],
 ["💬 응대 비서|미소",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
 ["📧 견적 비서|편지",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
-["💰 재무 비서|꼼꼼",["숫자 장부","온라인 매출","매입 계산서","운영판","주간 보고서"]],
+["💰 재무 비서|꼼꼼",["숫자 장부","오케이포스","온라인 매출","매입 계산서","운영판","주간 보고서"]],
 ["⚙️ 관리 비서|든든",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
