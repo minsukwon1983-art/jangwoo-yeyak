@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796696406"></script>
+<script src="hud-remote.js?v=1796698074"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -802,7 +802,7 @@ async function pollResults(){ if (typeof VIEW !== 'undefined' && VIEW) return; t
  }catch(e){} }
 setInterval(() => pollResults(), 30000);
 let ansT = 0;
-function showAns(q, a){ $('aq').textContent = q; $('aa').textContent = a.replace(/[*#`]/g, ''); $('ans').classList.add('on'); clearTimeout(ansT); ansT = setTimeout(() => $('ans').classList.remove('on'), 30000); }
+function showAns(q, a){ $('aq').textContent = q; $('aa').textContent = a.replace(/[*#`]/g, ''); $('ans').classList.add('on'); clearTimeout(ansT); ansT = setTimeout(() => $('ans').classList.remove('on'), TEXT_ONLY ? 180000 : 30000); }
 /* ---------- 효과음·배경 음악 (컴퓨터가 직접 만드는 소리 — 저작권 없음, M 키로 음악 끄고 켜기) ---------- */
 const FX = (() => {
   let ac, master, pad, padGain, hum;
@@ -896,7 +896,7 @@ const FX = (() => {
 const audio = new Audio();
 const VOICE_OFF = true;   // 🔇 12/8 0시 대표 "자비스 그냥 얘기를 하지마, 마이크 필요 없다, 글로 할께"
 const TEXT_ONLY = true;   // 🔊 12/8 대표 "너가 말을 안 해" → 다시 켬 (12/7 "음성은 나오게 하지마 일단"으로 꺼 뒀던 것)
-function speak(text){ if (VOICE_OFF){ if (!TEXT_ONLY){ armed = Date.now() + 15000; setMode('listen'); setTimeout(startRec, 400); } return Promise.resolve(); } return new Promise(res => {   // 목소리를 꺼도 대답 뒤 다시 듣기
+function speak(text){ if (VOICE_OFF){ if (!TEXT_ONLY){ armed = Date.now() + 15000; setMode('listen'); setTimeout(startRec, 400); } else { setMode('idle'); if ($('tb')){ $('tb').disabled = false; $('tb').placeholder = TB_PH; $('tb').focus(); } } return Promise.resolve(); } return new Promise(res => {   // 목소리를 꺼도 대답 뒤 다시 듣기
   setMode('speak'); stopRec(); FX.think(false); FX.duck(true);
   const done = () => { clearInterval(iv); FX.duck(false); armed = Date.now() + 15000; setMode('listen'); cap('', '<span style="color:#7fd8f5">이어서 말씀하세요</span>'); setTimeout(startRec, 400); res(); };   // 12/8 대표 "대화가 매끄럽지 못해": 대답 뒤 15초는 '자비스' 없이 이어 말하기
   const iv = setInterval(() => { level = .35 + Math.random()*.55; }, 90);
@@ -981,19 +981,20 @@ function local(c){
   }
   return '';
 }
-document.addEventListener('keydown', e => { if (TEXT_ONLY && !busy && !$('tb') && e.key.length === 1 && !e.ctrlKey && !e.altKey){ typeBox(); return; } if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
+document.addEventListener('keydown', e => { if (TEXT_ONLY && (typeof VIEW === 'undefined' || !VIEW) && document.activeElement !== $('tb') && (e.key.length === 1 || e.key === 'Process') && !e.ctrlKey && !e.altKey){ typeBox(); return; } if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
 cv.addEventListener('click', () => { if (typeof VIEW === 'undefined' || !VIEW){ const fresh = FX.sting(); if (fresh) fetch('/api/show').catch(() => {}); } if (busy) return; if ($('tb')){ $('tb').focus(); return; } typeBox(); if (analyser){ armed = Date.now() + 8000; startRec(); } });   // 자비스 동그라미 누르면: 음악 + 글 칸 (마이크 있으면 말로도)
 // 마이크가 없을 때: 코어를 누르거나 Enter → 글로 묻기 (등장 음악 + 대답 목소리)
-function typeBox(){ if ($('tb')) return; $('ans').classList.remove('on'); setMode('listen'); cap('', '');
+const TB_PH = '자비스에게 할 말을 쓰고 Enter (예: 오늘 예약 몇 팀이야?)';
+function typeBox(){ if ($('tb')){ $('tb').focus(); return; } if (!TEXT_ONLY){ $('ans').classList.remove('on'); setMode('listen'); } cap('', '');
   const i = document.createElement('input'); i.id = 'tb'; i.placeholder = '자비스에게 할 말을 쓰고 Enter (예: 오늘 예약 몇 팀이야?)';
   i.style.cssText = 'position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);width:34vw;padding:1.4vh 1.2vw;font-size:2vh;background:rgba(2,16,28,.92);color:#e8fbff;border:1px solid #3fe0ff;box-shadow:0 0 24px rgba(63,224,255,.5);outline:none;font-family:inherit;z-index:5';
   document.body.appendChild(i); i.focus();
-  i.addEventListener('keydown', e => { if (e.key === 'Escape'){ i.remove(); setMode('idle'); } if (e.key === 'Enter' && i.value.trim()){ const v = i.value.trim(); i.remove(); run(v); } }); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tb')){ $('tb').remove(); cap('', ''); setMode('idle'); } });   // ESC 누르면 글 칸 닫힘
+  i.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Escape'){ if (TEXT_ONLY){ i.value = ''; return; } i.remove(); setMode('idle'); } if (e.key === 'Enter' && i.value.trim() && !busy){ const v = i.value.trim(); if (TEXT_ONLY){ i.value = ''; i.disabled = true; i.placeholder = '자비스가 생각 중이에요…'; } else i.remove(); run(v); } }); }   // 12/8 대표 "글로 하는 걸로": 글 칸은 늘 열려 있고 대답 뒤 바로 이어 씀
+document.addEventListener('keydown', e => { if (TEXT_ONLY) return; if (e.key === 'Escape' && $('tb')){ $('tb').remove(); cap('', ''); setMode('idle'); } });   // ESC 누르면 글 칸 닫힘
 const startHUD = async () => { if (!$('start')) return;
   $('start').remove();
   try{ document.documentElement.requestFullscreen(); }catch(e){}
-  micLevel().then(startRec); await bootSeq();
+  micLevel().then(startRec); await bootSeq(); if (TEXT_ONLY && !VIEW) typeBox();
 };
 $('start').addEventListener('click', startHUD);
 // 12/7 대표 "뭐냐 이건" — 오래 켜 두면 크롬이 그림판(캔버스)을 잃어 흰 상자로 깨짐 → 20초마다 살펴 깨졌으면 화면을 새로 불러오고, 시작 덮개 없이 바로 이어 감
