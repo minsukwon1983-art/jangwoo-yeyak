@@ -274,6 +274,10 @@ body.v-core #tickbar{grid-row:4}
 #ring .ch{transition:border-color .5s,box-shadow .5s,transform .5s}
 #ring .ch.on{border-color:rgba(255,210,122,.9);box-shadow:inset 0 0 20px rgba(255,182,72,.25),0 0 26px rgba(255,182,72,.35);transform:translate(-50%,-50%) scale(1.04)}
 #ring .ch.on .hd b{color:#ffd27a;text-shadow:0 0 10px #ffb648}
+#ring .ch.work{animation:workGlow 1.6s ease-in-out infinite}
+#ring .ch.work .hd i{background:#ffd27a;box-shadow:0 0 10px #ffb648}
+#ring .ch.work .hd small,#ring .ch.work .hd .nk::after{content:' · 일하는 중';font-size:1.15vh;color:#ffe3a6;letter-spacing:0}
+@keyframes workGlow{0%,100%{box-shadow:inset 0 0 20px rgba(255,182,72,.25),0 0 22px rgba(255,182,72,.35)}50%{box-shadow:inset 0 0 30px rgba(255,182,72,.4),0 0 44px rgba(255,182,72,.65)}}
 /* 홍보 지휘실 화면에서는 세계 연결만 */
 body.v-globe .slide{opacity:1!important;transform:none!important;filter:none!important}
 body.v-globe .slide:not(:first-child),body.v-globe .dots{display:none}
@@ -418,7 +422,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796698680"></script>
+<script src="hud-remote.js?v=1796711017"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -563,7 +567,8 @@ async function status(){ try{
     const mo = +(M.month || '').slice(5) || ''; const B = M.biz || [], bz = k => (B.find(x => (x.name || '').includes(k)) || {}).sales;
     $('mml0').textContent = `본점 ${mo}월 누적`; $('mml1').textContent = `갈매 ${mo}월 누적`; const vx = v => v == null ? v : Math.round(v * 1.1);   /* 12/1 대표: 위 '오늘' 칸처럼 포스 금액(부가세 포함)으로 맞춤 — 장부의 월 매출은 부가세 뺀 값 */ $('mm0').textContent = won(vx(bz('본점'))); $('mm1').textContent = won(vx(bz('갈매'))); $('mu').textContent = '포스 ' + (M.readAt || '');
     window.MONEY = M; }
-  if (s.ship){ $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('sk').textContent = s.ship['카카오'] ?? '?'; $('skl').textContent = '카카오' + (s.ship['카카오시각'] ? ' ' + s.ship['카카오시각'].slice(-5) : ''); $('su').textContent = '동기화 ' + (s.updated.ship || '--:--'); }
+  if (s.ship){ const tot = (s.ship['네이버'] || 0) + (s.ship['자사몰'] || 0) + (s.ship['카카오'] || 0); if (window.SHIPTOT != null && tot > window.SHIPTOT && window.orderBurst) orderBurst(`🛒 새 주문 +${tot - window.SHIPTOT}건`); window.SHIPTOT = tot;   // 12/8 보낼 택배가 늘면 = 새 주문 → 지구본 빛줄기
+    $('sn').textContent = s.ship['네이버'] ?? '?'; $('si').textContent = s.ship['자사몰'] ?? '?'; $('sk').textContent = s.ship['카카오'] ?? '?'; $('skl').textContent = '카카오' + (s.ship['카카오시각'] ? ' ' + s.ship['카카오시각'].slice(-5) : ''); $('su').textContent = '동기화 ' + (s.updated.ship || '--:--'); }
   const html = (s.log || []).slice().reverse().map(x => `<li><span>${x.t}</span><b>${x.tag}</b>${x.msg.replace(/</g,'&lt;')}</li>`).join('');
   if (html !== lastLog){ $('log').innerHTML = html; if ($('log').firstChild) $('log').firstChild.className = 'new'; lastLog = html; }
  }catch(e){ $('ltsum').textContent = '서버 연결 끊김'; $('ltsum').style.color = '#ff4d6a'; } }
@@ -651,7 +656,7 @@ function drawCore(now){ if (VIEW) return;   // 대기 화면은 아래 새 그�
     cx.save(); cx.rotate(rot); cx.strokeStyle = `rgba(255,170,60,${.25 + level*.3})`; cx.lineWidth = 1.2;
     cx.beginPath(); cx.ellipse(0, 0, R*rr, R*rr*tilt, 0, 0, 7); cx.stroke();
     for (let k = 0; k < 14; k++){ const a = t*(1.2 + j*.3) + k/14*Math.PI*2, px2 = Math.cos(a)*R*rr, py2 = Math.sin(a)*R*rr*tilt;
-      const front = Math.sin(a) > 0, sz = R*(front ? .011 : .006)*(1 + level);
+      const front = Math.sin(a) > 0, sz = R*(front ? .0075 : .0045)*(1 + level);
       const gg = cx.createRadialGradient(px2, py2, 0, px2, py2, sz*4); gg.addColorStop(0, `rgba(255,${front?210:150},90,${front?.95:.45})`); gg.addColorStop(1, 'rgba(255,120,30,0)');
       cx.fillStyle = gg; cx.beginPath(); cx.arc(px2, py2, sz*4, 0, 7); cx.fill(); }
     cx.restore(); });
@@ -660,26 +665,76 @@ function drawCore(now){ if (VIEW) return;   // 대기 화면은 아래 새 그�
   cx.save(); cx.translate(x, y); cx.rotate(-spin*.15); cx.strokeStyle = `rgba(${col},.9)`; cx.lineWidth = 2;
   for (let k = 0; k < 4; k++){ cx.rotate(Math.PI/2); cx.beginPath(); cx.moveTo(R*.99, 0); cx.lineTo(R*1.04, 0); cx.stroke(); }
   cx.restore();
-  // 가운데: 3D로 도는 빛 알갱이 구체 (목소리에 맞춰 숨 쉬듯 커짐)
-  const SR3 = R*.36*(1 + level*.12), yaw = t*.35*speed, pitch = .45 + Math.sin(t*.2)*.15, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const inner = cx.createRadialGradient(x, y, 0, x, y, SR3*1.1); inner.addColorStop(0, `rgba(${col},${.25 + level*.35})`); inner.addColorStop(.6, `rgba(${col},.05)`); inner.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.fillStyle = inner; cx.beginPath(); cx.arc(x, y, SR3*1.1, 0, 7); cx.fill();
-  cx.save(); cx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < SPH.length; i++){ const p = SPH[i], wob = 1 + Math.sin(t*3 + p[3])*.03*(1 + level*4);
-    const X = p[0]*wob, Y = p[1]*wob, Z = p[2]*wob; const x1 = X*cyw + Z*syw, z1 = -X*syw + Z*cyw; const y2 = Y*cp - z1*sp, z2 = Y*sp + z1*cp;
-    const per = 1/(1.9 - z2*.5), px3 = x + x1*SR3*per*1.4, py3 = y + y2*SR3*per*1.4, d = (z2 + 1)/2;
-    cx.fillStyle = d > .5 ? `rgba(${col},${.25 + d*.75})` : `rgba(${col},${.08 + d*.3})`;
-    const sz = (.6 + d*1.6)*R*.0045; cx.fillRect(px3 - sz, py3 - sz, sz*2, sz*2); }
-  cx.restore();
+  // 🌏 가운데 (12/8 대표 ⑤+① 고름): 살아 있는 빛 점 지구본. 목소리에 맞춰 출렁이고, 남양주 본사에서 전국으로 주문 빛줄기가 날아감
+  drawEarth(now, x, y, R, t, col, speed);
   cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  cx.shadowColor = `rgb(${col})`; cx.shadowBlur = 22; cx.fillStyle = '#ffffff';
-  cx.font = `800 ${R*.1}px Orbitron`; cx.fillText('J.A.R.V.I.S.', x, y);
+  cx.shadowColor = `rgb(${col})`; cx.shadowBlur = 16; cx.fillStyle = 'rgba(255,255,255,.92)';
+  cx.font = `800 ${R*.06}px Orbitron`; cx.fillText('J.A.R.V.I.S.', x, y + R*.47);   // 12/8 가운데는 지구본, 이름은 아래로
   cx.shadowBlur = 0; cx.fillStyle = `rgba(${col},.95)`; cx.font = `${R*.04}px "Share Tech Mono"`;
-  cx.font = `500 ${R*.042}px "Noto Sans KR"`; cx.fillText(MODE === 'listen' ? '듣는 중…' : MODE === 'think' ? '생각 중…' : MODE === 'speak' ? '말하는 중' : '', x, y + R*.5);
+  cx.font = `500 ${R*.042}px "Noto Sans KR"`; cx.fillText(MODE === 'listen' ? '듣는 중…' : MODE === 'think' ? '생각 중…' : MODE === 'speak' ? '말하는 중' : '', x, y + R*.555);
   if (MODE !== 'speak' && MODE !== 'listen') level *= .92;
   requestAnimationFrame(drawCore);
 }
 requestAnimationFrame(drawCore);
+
+/* ---------- 🌏 살아 있는 지구본 (12/8 ⑤+①) ----------
+   대륙 점 = Natural Earth 1:110m 육지 자료를 3000개 점으로 바꾼 것 (점 i 가 육지면 1).
+   빛줄기 도착지는 큰 도시 이름일 뿐, 손님 주소가 아님 (주소는 화면에 안 씀). */
+const EARTH = (() => { const b = atob('AEBCCEjImQE4EGdm++xvva2t9z+19+/G1NydkhNzZkruzPkJOTtnZ+XsnJydk/Nydk7OyslZOTMn58XkqJiRl3MyclbOyIkROSkrZmXEnJiUE7NiQlZMyghZMSkrJeWkoJyUlJJiUlJKykpJOSgpJeWgpBSUlJIyUFJKgkJZCSgrISGgrASEhLIQEFIKQkNRCAgJRSEooASEppAQFJKCQlBJCQpFAaEoJAWAoAJUFIICUFABKgBBBagoAAWgoEJUBIICUVAgCkZFASgIAQWioARUjIICUBACCkBBCSgIAQWgIAQUiIICURACCkBBoSgQEQWigFQUiIgCUSAiCkQFoSgQEQWiQkAUiIgCUSAgCkSEgCgQEAWiQkAUCIgBUSAgCkSEAAgQAAEAQAAEAIAAECAEAgAAAAAAAgEAAAAAAIEAAAAAAgBAAAAAAAEAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICWkpLi0lp7X8/N7ft7/');
+  const N = 3000, ga = Math.PI*(3 - Math.sqrt(5)), P = [];
+  for (let i = 0; i < N; i++){ const land = (b.charCodeAt(i >> 3) >> (i & 7)) & 1; if (!land && i % 3) continue;
+    const yy = 1 - i/(N - 1)*2, r = Math.sqrt(1 - yy*yy), th = ga*i; P.push([Math.cos(th)*r, yy, Math.sin(th)*r, land, Math.random()*6.28]); }
+  return P; })();
+const KCITY = [['서울', 37.57, 126.98], ['부산', 35.18, 129.08], ['대구', 35.87, 128.6], ['광주', 35.16, 126.85], ['대전', 36.35, 127.38], ['강릉', 37.75, 128.9], ['제주', 33.5, 126.53], ['전주', 35.82, 127.15], ['울산', 35.54, 129.31], ['인천', 37.46, 126.7], ['청주', 36.64, 127.49], ['포항', 36.02, 129.34], ['춘천', 37.88, 127.73], ['여수', 34.76, 127.66]];
+const EHOME = [37.72, 127.19];   // 남양주 진접 (본사·공장)
+let eArcs = [], eNextArc = 0, eBurst = 0, eBurstMsg = '';
+window.orderBurst = (msg) => { eBurst = performance.now(); eBurstMsg = msg || '새 주문'; for (let k = 0; k < 7; k++) eArcs.push({c: KCITY[Math.random()*KCITY.length | 0], t0: eBurst + k*140, big: true}); };
+function drawEarth(now, x, y, R, t, col, speed){
+  const SR = R*.4*(1 + level*.1);
+  const rot = -EHOME[1]*Math.PI/180 + Math.sin(t*.12)*.22, tilt = EHOME[0]*Math.PI/180*.9 + Math.sin(t*.09)*.05;
+  const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const pr = (v, s = 1) => { const x1 = v[0]*cr + v[2]*sr, z1 = -v[0]*sr + v[2]*cr, y2 = v[1]*ct - z1*st, z2 = v[1]*st + z1*ct; return [x + x1*SR*s, y - y2*SR*s, z2]; };
+  const ll = (la, lo) => { const a = la*Math.PI/180, b2 = lo*Math.PI/180; return [Math.cos(a)*Math.sin(b2), Math.sin(a), Math.cos(a)*Math.cos(b2)]; };
+  // 바다빛 + 대기 테두리
+  const g = cx.createRadialGradient(x - SR*.3, y - SR*.35, SR*.1, x, y, SR*1.15);
+  g.addColorStop(0, `rgba(${col},${.16 + level*.3})`); g.addColorStop(.8, `rgba(${col},.05)`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, SR*1.15, 0, 7); cx.fill();
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  cx.strokeStyle = `rgba(${col},${.35 + level*.5})`; cx.lineWidth = Math.max(1, R*.006); cx.shadowColor = `rgb(${col})`; cx.shadowBlur = R*.05;
+  cx.beginPath(); cx.arc(x, y, SR*1.01, 0, 7); cx.stroke(); cx.shadowBlur = 0;
+  // 점: 육지는 밝게, 바다는 옅게. 말할 때 점이 물결처럼 출렁임
+  const u = R*.0042;
+  for (const p of EARTH){ const wob = 1 + Math.sin(t*4 + p[4] + p[1]*6)*.025*level*3;
+    const q = pr(p, wob); if (q[2] < -.15) continue; const d = (q[2] + .15)/1.15;
+    if (p[3]){ cx.fillStyle = `rgba(${col},${.3 + d*.7})`; const s = (.7 + d*1.1)*u; cx.fillRect(q[0] - s, q[1] - s, s*2, s*2); }
+    else { cx.fillStyle = `rgba(${col},${.05 + d*.14})`; const s = .55*u; cx.fillRect(q[0] - s, q[1] - s, s*2, s*2); } }
+  // 주문 빛줄기: 남양주 → 전국 도시 (평소엔 1~2초마다 한 줄, 새 주문이 오면 한꺼번에)
+  if (now > eNextArc){ eNextArc = now + 900 + Math.random()*900; eArcs.push({c: KCITY[Math.random()*KCITY.length | 0], t0: now, big: false}); }
+  const h = ll(...EHOME); eArcs = eArcs.filter(a => now - a.t0 < 2600);
+  for (const a of eArcs){ const k = (now - a.t0)/1800; if (k < 0) continue;
+    // 화면 위로 솟았다가 도시에 떨어지는 빛줄기 (한국은 지구본에서 작아서, 위로 크게 띄워야 잘 보임)
+    const S0 = pr(h);
+    // 도착점: 남양주 기준 실제 방향·거리를 크게 늘린 것 (서울은 왼쪽, 부산은 오른쪽 아래, 제주는 아래)
+    const EX = S0[0] + (a.c[2] - EHOME[1])*SR*.24, EY = S0[1] + (EHOME[0] - a.c[1])*SR*.2;
+    if (!a.cx){ a.cx = (S0[0] + EX)/2 + (Math.random() - .5)*SR*.3; a.cy = Math.min(S0[1], EY) - SR*(a.big ? .6 + Math.random()*.2 : .3 + Math.random()*.2); }
+    const seg = 36, head = Math.min(1, k), tail = Math.max(0, k - .45);
+    const pt = f => [(1 - f)*(1 - f)*S0[0] + 2*(1 - f)*f*a.cx + f*f*EX, (1 - f)*(1 - f)*S0[1] + 2*(1 - f)*f*a.cy + f*f*EY];
+    const fade = k > 1 ? Math.max(0, 1 - (k - 1)/.44) : 1;
+    cx.lineWidth = (a.big ? 2.6 : 1.6)*u; cx.strokeStyle = a.big ? `rgba(255,214,130,${.9*fade})` : `rgba(255,182,72,${.7*fade})`;
+    cx.beginPath(); for (let s = 0; s <= seg; s++){ const f = tail + (head - tail)*s/seg, q = pt(f); s ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); } cx.stroke();
+    if (k < 1){ const q = pt(head), rr = (a.big ? 7 : 4.5)*u, gg = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], rr*3);
+      gg.addColorStop(0, 'rgba(255,245,210,1)'); gg.addColorStop(1, 'rgba(255,170,50,0)'); cx.fillStyle = gg; cx.beginPath(); cx.arc(q[0], q[1], rr*3, 0, 7); cx.fill(); }
+    else { const q = pt(1), kk = (k - 1)/.44; cx.strokeStyle = `rgba(255,214,130,${(1 - kk)*.9})`; cx.lineWidth = 1.4*u; cx.beginPath(); cx.arc(q[0], q[1], (2 + kk*(a.big ? 16 : 9))*u, 0, 7); cx.stroke();
+      if (a.big && kk < .8){ cx.font = `600 ${R*.034}px "Noto Sans KR"`; cx.fillStyle = `rgba(255,230,170,${1 - kk})`; cx.textAlign = 'left'; cx.fillText(a.c[0], q[0] + 6*u, q[1] - 4*u); } } }
+  // 본사 표시: 숨 쉬는 금빛 고리
+  const hp = pr(h), kb = (t*1.1) % 1; cx.strokeStyle = `rgba(255,190,90,${1 - kb})`; cx.lineWidth = 1.5*u; cx.beginPath(); cx.arc(hp[0], hp[1], (3 + kb*12)*u, 0, 7); cx.stroke();
+  cx.fillStyle = '#fff6dc'; cx.shadowColor = '#ffb648'; cx.shadowBlur = 16; cx.beginPath(); cx.arc(hp[0], hp[1], 2.6*u, 0, 7); cx.fill(); cx.shadowBlur = 0;
+  // 새 주문이 오면: 지구본 전체가 금빛으로 한 번 번쩍 + 글씨
+  const kz = (now - eBurst)/4000;
+  if (eBurst && kz < 1){ cx.strokeStyle = `rgba(255,200,100,${(1 - kz)*.8})`; cx.lineWidth = 3*u; cx.beginPath(); cx.arc(x, y, SR*(1.02 + kz*.5), 0, 7); cx.stroke();
+    cx.font = `700 ${R*.05}px "Noto Sans KR"`; cx.textAlign = 'center'; cx.fillStyle = `rgba(255,224,150,${Math.min(1, (1 - kz)*2)})`; cx.shadowColor = '#ffb648'; cx.shadowBlur = 14;
+    cx.fillText(eBurstMsg, x, y - SR*1.18); cx.shadowBlur = 0; }
+  cx.restore(); }
 
 /* ---------- 아래 맥박 그래프 ---------- */
 const pv = $('pulse'), px = pv.getContext('2d'); const hist = new Array(240).fill(0);
@@ -1259,7 +1314,17 @@ const mt = $('mtk'); let mx = 0, mlast = performance.now();
 (function run(now){ const dt = Math.min(100, now - mlast); mlast = now; const W = mt.parentElement.clientWidth, w = mt.scrollWidth;
   mx -= dt*.075*(innerHeight/1000); if (mx < -w) mx = W; mt.style.transform = `translate(${mx}px,-50%)`; requestAnimationFrame(run); })(mlast);
 // ⑥ 둘레 분야 칸에 차례로 불 (자비스가 하나씩 살펴보는 느낌)
-let ci = 0; setInterval(() => { const cs = document.querySelectorAll('#ring .ch'); if (!cs.length) return; cs.forEach(c => c.classList.remove('on')); cs[ci++ % cs.length].classList.add('on'); }, 1800);
+// ⑤ 12/8: 작업 기록에 최근 20분 안 일이 있는 비서는 금빛으로 계속 켜 둠 (진짜 일하는 중). 나머지는 예전처럼 하나씩 돌아가며 살짝 빛남
+const WORKK = {'판매': /주문|스마트스토어|자사몰|쿠팡|선물하기|판매/, '배송': /택배|CJ|송장|출고|배송/, '예약': /예약|노션|룸/, '홍보': /인스타|릴스|블로그|유튜브|홍보|스레드/, '응대': /답글|문의|댓글|DM|후기|응대/, '견적': /견적/, '재무': /홈택스|매입|매출|장부|정산|세금/, '관리': /복합기|사진|백업|동기화|점검|관리/};
+function workBusy(){ const L = (window.STAT || {}).log || [], n = new Date(), now = n.getHours()*60 + n.getMinutes(), on = new Set();
+  for (const e of L){ const m = /^(\d\d):(\d\d)/.exec(e.t || ''); if (!m) continue; const ago = now - (+m[1]*60 + +m[2]); if (ago < 0 || ago > 20 || e.tag === 'HUD') continue;
+    for (const k in WORKK) if (WORKK[k].test((e.tag || '') + ' ' + (e.msg || ''))) on.add(k); }
+  return on; }
+let ci = 0; setInterval(() => { const cs = [...document.querySelectorAll('#ring .ch')]; if (!cs.length) return; const on = workBusy();
+  cs.forEach(c => { const nm = (c.querySelector('.nk') || {}).textContent || '', w = [...on].some(k => nm.includes(k)); c.classList.toggle('work', w); c.classList.remove('on'); });
+  const idle = cs.filter(c => !c.classList.contains('work')); if (idle.length) idle[ci++ % idle.length].classList.add('on');
+  cs.forEach(c => { if (c.classList.contains('work')) c.classList.add('on'); }); }, 1800);
+if (/demo=1/.test(location.search)) setInterval(() => window.orderBurst && orderBurst('🛒 새 주문 +1건 (시연)'), 9000);
 })();
 </script>
 <script>
