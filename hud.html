@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796656792"></script>
+<script src="hud-remote.js?v=1796696351"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1274,6 +1274,7 @@ function stats(){ const s = window.STAT || {}, rv = s.resv, sh = s.ship, mo = s.
   return { resv: rv ? `${rv.today.length}팀 ${rv.todayPeople}명` : '-', tmr: rv ? `${rv.tomorrow.length}팀 ${rv.tomorrowPeople}명` : '-', warn: rv ? rv.warnCount : null,
     ship: sh ? ((sh['네이버'] || 0) + (sh['자사몰'] || 0) + (sh['카카오'] || 0)) + '건' : '-',
     sales: mo ? won((mo.live || []).reduce((a, b) => a + (b.today || 0), 0)) : '-',
+    salesRaw: mo ? (mo.live || []).reduce((a, b) => a + (b.today || 0), 0) : 0, yday: mo ? won((mo.live || []).reduce((a, b) => a + (b.yday || 0), 0)) : '-',
     month: mo ? won(Math.round((mo.biz || []).reduce((a, b) => a + (b.sales || 0), 0)*1.1)) : '-',
     ig: ig.followers != null ? ig.followers.toLocaleString() : '-',
     reels, reelSum: reels.reduce((a, r) => a + (r.plays || 0), 0), likes: reels.reduce((a, r) => a + (r.likes || 0), 0),
@@ -1418,11 +1419,17 @@ function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.262, ry 
     c.textBaseline = 'middle';
     let tx, ty1, ty2;
     if (side){ c.textAlign = ca > 0 ? 'left' : 'right'; tx = nx + (ca > 0 ? 1 : -1)*nr*2.2; ty1 = ny - fs*.6; ty2 = ny + fs*.75; }
-    else { c.textAlign = 'center'; tx = nx; const dn = sa > 0; ty1 = dn ? ny + nr + fs*1.0 : ny - nr - fs*1.9; ty2 = ty1 + fs*1.3; }
+    else { c.textAlign = 'center'; tx = nx; const odd = i % 2 === 1; if (sa > 0){ ty1 = odd ? ny - nr - fs*2.4 : ny + nr + fs*1.0; } else { ty1 = ny + nr + fs*(odd ? 3.6 : 1.0); } ty2 = ty1 + fs*1.3; }   // 12/8 위아래 번갈아 (이름표 겹침 막기)
     c.font = `700 ${fs}px "Noto Sans KR"`; c.fillStyle = st === 1 ? '#ffd0d8' : st === 2 ? 'rgba(170,185,200,.8)' : '#e6f9ff'; c.fillText(x.name, tx, ty1);
     c.font = `600 ${fs2}px "Noto Sans KR"`; c.fillStyle = st === 0 ? 'rgba(44,255,176,.95)' : st === 1 ? (Math.floor(now/450) % 2 ? '#ff4d6a' : '#ffb3c0') : 'rgba(150,160,175,.75)'; c.fillText(word + det, tx, ty2);
     c.textBaseline = 'alphabetic'; }); }
-function alertBar(now){ const B = ST.bad; if (!B.length) return; const y = H*.122, txt = '⚠ ' + B.map(x => `${x.name} ${x.detail || '비정상'}`).join('   ⚠ ');
+function greetBar(now){ const h = new Date().getHours(), g = h >= 5 && h < 11 ? '좋은 아침입니다' : h < 17 && h >= 11 ? '좋은 오후입니다' : h < 22 && h >= 17 ? '좋은 저녁입니다' : '늦은 밤입니다';
+  const n = ST.conns.length, ok = ST.good.length, txt = `${g}, 대표님   ·   비서팀 ${n}곳 중 ${ok}곳 정상   ·   오늘 예약 ${ST.resv}` + (ST.warn ? `   ·   확인할 예약 ${ST.warn}건` : '');
+  const y = H*.122, a = .75 + .25*Math.sin(now/900); c.font = `700 ${H*.02}px "Noto Sans KR"`; const w = c.measureText(txt).width + 70*d, x = CX - w/2;
+  c.fillStyle = 'rgba(4,30,48,.55)'; c.fillRect(x, y - H*.02, w, H*.04); c.strokeStyle = `rgba(63,224,255,${a*.6})`; c.lineWidth = 1.5*d; c.strokeRect(x, y - H*.02, w, H*.04);
+  c.fillStyle = `rgba(255,182,72,${a})`; c.fillRect(x, y - H*.02, 4*d, H*.04); c.fillRect(x + w - 4*d, y - H*.02, 4*d, H*.04);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#3fe0ff'; c.shadowBlur = 12*d; c.fillStyle = '#e8fbff'; c.fillText(txt, CX, y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }   // 12/8 아침 인사 + 비서팀 출석
+function alertBar(now){ const B = ST.bad; if (!B.length){ greetBar(now); return; } const y = H*.122, txt = '⚠ ' + B.map(x => `${x.name} ${x.detail || '비정상'}`).join('   ⚠ ');
   c.font = `800 ${H*.021}px "Noto Sans KR"`; const w = Math.min(W*.64, c.measureText(txt).width + 60*d), x = CX - w/2, bl = .55 + .45*Math.abs(Math.sin(now/300));
   c.fillStyle = `rgba(90,8,22,${.75})`; c.fillRect(x, y - H*.02, w, H*.04); c.strokeStyle = `rgba(${RED},${bl})`; c.lineWidth = 2*d; c.strokeRect(x, y - H*.02, w, H*.04);
   c.save(); c.beginPath(); c.rect(x, y - H*.02, w, H*.04); c.clip(); c.fillStyle = `rgba(255,${190 + bl*40 | 0},${200 + bl*40 | 0},1)`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff4d6a'; c.shadowBlur = 14*d; c.fillText(txt, CX, y); c.restore(); c.textBaseline = 'alphabetic'; }
@@ -1450,10 +1457,24 @@ function connBox(r, now){ const cnt = [[ST.good.length, '정상', '44,255,176'],
     ST.grey.forEach(x => { const t2 = line ? line + ' · ' + x.name : x.name; if (c.measureText(t2).width > r[2]){ if (yy < r[1] + r[3]) c.fillText(line, r[0], yy); yy += H*.021; line = x.name; } else line = t2; });
     if (line && yy < r[1] + r[3]) c.fillText(line, r[0], yy); }
   c.textBaseline = 'alphabetic'; }
+function resvList(r, now){ const rv = (window.STAT || {}).resv; c.textBaseline = 'middle'; c.textAlign = 'left';
+  if (!rv){ c.font = `600 ${H*.015}px "Noto Sans KR"`; c.fillStyle = 'rgba(170,185,200,.9)'; c.fillText('불러오는 중…', r[0], r[1] + H*.02); c.textBaseline = 'alphabetic'; return; }
+  const L = [['오늘', rv.today || []], ['내일', rv.tomorrow || []]]; let yy = r[1] + H*.012; const lh = H*.03, end = r[1] + r[3];
+  for (const [day, list] of L){ if (yy > end - lh) break;
+    c.font = `800 ${H*.0145}px "Noto Sans KR"`; c.fillStyle = '#ffd27a'; c.fillText(`${day} · ${list.length}팀 ${list.reduce((a, x) => a + (x.people || 0), 0)}명`, r[0], yy); yy += lh*.95;
+    if (!list.length){ c.font = `${H*.013}px "Noto Sans KR"`; c.fillStyle = 'rgba(170,185,200,.8)'; c.fillText('예약 없음', r[0] + H*.01, yy); yy += lh; continue; }
+    for (const x of list){ if (yy > end - lh*.5){ c.font = `${H*.012}px "Noto Sans KR"`; c.fillStyle = 'rgba(170,200,220,.8)'; c.fillText('…', r[0], yy); yy += lh; break; }
+      c.font = `700 ${H*.016}px Orbitron`; c.fillStyle = '#e6f9ff'; c.fillText(x.time || '', r[0], yy);
+      c.font = `600 ${H*.0138}px "Noto Sans KR"`; c.fillStyle = x.warn ? '#ffd27a' : '#cfeeff'; const rm = String(x.rooms || '').replace('5번룸+6번룸+7번룸', '5·6·7번룸').replace(/번룸\+/g, '·');
+      c.fillText(`${x.name} ${x.people}명 · ${rm}${x.warn ? ' ⚠' : ''}`, r[0] + H*.068, yy); yy += lh; } }
+  c.textBaseline = 'alphabetic'; }
 function coreSide(t, now, dt){ const cw = W*.15, gap = H*.014, lx = W*.012, rx = W - W*.012 - cw, dl = ST.daily, dates = dl.map(x => x.d);
   useSide(0); let top = H*.115, r;
-  if (V === 'core'){
-    r = panel(lx, top, cw, H*.24, '오늘'); rows(r, [['예약', ST.resv], ['내일 예약', ST.tmr], ['보낼 택배', ST.ship], ['매장 매출', ST.sales], ['인스타 팔로워', ST.ig]]); top += H*.24 + gap;
+  { // 12/8 대표 "한눈에 모든게": 예약·매출·택배·인스타를 두 대기 화면 왼쪽 위에 같은 모양으로
+    const hr = new Date().getHours(), early = !ST.salesRaw && hr < 17, AMBc = '#ffd27a';
+    r = panel(lx, top, cw, H*.31, '한눈에 · ' + new Date().toLocaleDateString('ko-KR', {month: 'long', day: 'numeric', weekday: 'short'}));
+    rows(r, [['오늘 예약', ST.resv], ['내일 예약', ST.tmr], ['확인할 예약', (ST.warn || 0) + '건', ST.warn ? AMBc : null], ['보낼 택배', ST.ship],
+      [early ? '어제 매장 매출' : '오늘 매장 매출', early ? ST.yday : ST.sales], [(new Date().getMonth() + 1) + '월 매장 매출', ST.month], ['인스타 팔로워', ST.ig]]); top += H*.31 + gap;
   }
   r = panel(lx, top, cw, H*.16, '시스템 · 가동 ' + upTxt()); gauge3(r, [['처리', ST.sys.cpu], ['메모리', ST.sys.ram], ['저장', ST.sys.disk]]); top += H*.16 + gap;
   if (V === 'core'){
@@ -1464,7 +1485,8 @@ function coreSide(t, now, dt){ const cw = W*.15, gap = H*.014, lx = W*.012, rx =
   }
   useSide(1); top = H*.115;
   if (V === 'core'){
-    r = panel(rx, top, cw, H*.56, '연결 상태' + (ST.connsAt ? ' · ' + ST.connsAt + ' 확인' : '')); connBox(r, now);
+    r = panel(rx, top, cw, H*.2, '연결 상태' + (ST.connsAt ? ' · ' + ST.connsAt + ' 확인' : '')); connBox(r, now);
+    r = panel(rx, top + H*.2 + gap, cw, H*.36 - gap, '다가오는 예약', AMB); resvList(r, now);   // 12/8 빈칸 대신 오늘·내일 예약
     r = panel(rx, top + H*.56 + gap, cw, H*.925 - top - H*.56 - gap, '프로필 방문 · 최근 ' + (dl.length || 10) + '일'); growth([r[0], r[1] + H*.012, r[2], r[3] - H*.032], dl.length > 1 ? dl.map(x => x.profile) : [0, 0], CYN, now, 3000, dates);
   } else {
     r = panel(rx, top, cw, H*.27, '인스타 조회 · 최근 ' + (dl.length || 10) + '일', AMB); growth([r[0], r[1] + H*.012, r[2], r[3] - H*.032], dl.length > 1 ? dl.map(x => x.views) : [0, 0], AMB, now, 0, dates);
