@@ -418,7 +418,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796698074"></script>
+<script src="hud-remote.js?v=1796698224"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -965,7 +965,29 @@ async function run(cmd){
   cap(cmd, ''); showAns(cmd, reply); mirror(cmd, reply); busy = false; await speak(reply.replace(/[✅⚠📦🎤💬📝]/g, ''));
 }
 // 화면에 이미 있는 건 바로 대답 (빠름)
-function local(c){
+// 12/8 대표 "글로 얘기해 보자": 매출·택배·인스타·비서·연결은 화면 자료로 바로, '그럼 갈매는?'처럼 이어 묻는 말도
+let lastTopic = '', lastTopicT = 0;
+const krw = v => { v = Math.round(v || 0); if (v >= 1e8) return (v/1e8).toFixed(2).replace(/\.?0+$/, '') + '억 원'; const m = Math.floor(v/1e4), k = Math.round((v % 1e4)/1e3); return m ? `${m.toLocaleString()}만${k ? ' ' + k + '천' : ''} 원` : `${v.toLocaleString()}원`; };
+function local2(c){ const S = window.STAT || {}, now = Date.now(), follow = now - lastTopicT < 600000 ? lastTopic : '';
+  const act = /넣어|잡아|바꿔|변경|취소|추가|등록|보내|올려|만들어|지워|빼/.test(c); if (act) return '';
+  const topic = /매출|팔았|벌었|장사/.test(c) ? 'money' : /택배|출고|송장|보낼|배송/.test(c) ? 'ship' : /인스타|팔로워|조회|릴스|이벤트|응모/.test(c) ? 'ig' : /비서/.test(c) ? 'team' : /연결|고장|점검|문제|정상/.test(c) ? 'conn'
+    : (follow && /^(그럼|그러면|그건|갈매|본점|어제|오늘|이번|합|전체|다)/.test(c.trim())) ? follow : '';
+  if (!topic) return ''; lastTopic = topic; lastTopicT = now;
+  if (topic === 'money'){ const mo = S.money; if (!mo) return '매출 자료를 아직 못 받았어요.'; const L = mo.live || [], B = mo.biz || [];
+    const pick = /갈매/.test(c) ? [L[1]] : /본점/.test(c) ? [L[0]] : L, month = /이번 ?달|월|누적/.test(c), today = /오늘/.test(c) && !/어제/.test(c);
+    if (month){ const bb = /갈매/.test(c) ? [B[1]] : /본점/.test(c) ? [B[0]] : B; return `${new Date().getMonth() + 1}월 매장 매출은 ` + bb.map(x => `${x.name.replace('장우가든 ', '').replace('장우가 ', '')} ${krw(x.sales*1.1)}`).join(', ') + (bb.length > 1 ? `, 합쳐서 ${krw(bb.reduce((a, x) => a + x.sales, 0)*1.1)}` : '') + '이에요(부가세 포함).'; }
+    const key = today ? 'today' : 'yday', day = today ? '오늘' : '어제', sum = pick.reduce((a, x) => a + (x[key] || 0), 0);
+    if (today && !sum) return `오늘 매장 매출은 아직 안 올라왔어요(포스 ${mo.readAt || ''} 기준). 어제는 ${krw(L.reduce((a, x) => a + (x.yday || 0), 0))}이었어요.`;
+    return `${day} 매장 매출은 ` + pick.map(x => `${x.name.replace('장우가든 ', '').replace('장우가 ', '')} ${krw(x[key])}`).join(', ') + (pick.length > 1 ? `, 합쳐서 ${krw(sum)}` : '') + '이에요.'; }
+  if (topic === 'ship'){ const sh = S.ship; if (!sh) return '택배 자료를 아직 못 받았어요.'; const n = (sh['네이버'] || 0) + (sh['자사몰'] || 0) + (sh['카카오'] || 0);
+    return n ? `보낼 택배는 ${n}건이에요. 네이버 ${sh['네이버'] || 0}, 자사몰 ${sh['자사몰'] || 0}, 카카오 ${sh['카카오'] || 0}건.` : '지금 보낼 택배는 없어요. 네이버·자사몰·카카오 모두 0건이에요.'; }
+  if (topic === 'ig'){ const ig = (S.mkt || {}).instagram || {}, dl = (S.mkt || {}).daily || [], y = dl[dl.length - 1] || {};
+    return `인스타 팔로워는 ${(ig.followers || 0).toLocaleString()}명이에요. ${y.d || '최근'} 계정 조회는 ${(y.views || 0).toLocaleString()}회, 프로필 방문 ${y.profile || 0}번이에요.`; }
+  if (topic === 'team') return '비서는 8명이에요. 판매, 배송, 예약, 홍보, 응대, 견적, 재무, 관리 비서가 있고, 제가 팀장으로 다 챙겨요.';
+  if (topic === 'conn'){ const L = S.conns || [], ok = L.filter(x => x.ok === true).length, bad = L.filter(x => x.ok === false), grey = L.filter(x => x.ok == null);
+    return `연결 ${L.length}곳 중 ${ok}곳 정상이에요.` + (bad.length ? ` 문제: ${bad.map(x => x.name + ' ' + (x.detail || '')).join(', ')}.` : ' 고장 난 곳은 없어요.') + (grey.length ? ` 확인 안 된 곳은 ${grey.map(x => x.name).join(', ')}이에요(쓸 때만 연결).` : ''); }
+  return ''; }
+function local(c){ const r2 = local2(c); if (r2) return r2;
   if (/몇 시|시간/.test(c) && c.length < 12){ const d = new Date(); return `지금은 ${d.getHours()}시 ${d.getMinutes()}분이에요.`; }
   if (/날씨/.test(c) && window.WX) return `남양주 진접은 ${window.WX}예요.`;
   if (/안녕|고마워|수고/.test(c) && c.length < 12) return '네, 대표님. 언제든 불러 주세요.';
