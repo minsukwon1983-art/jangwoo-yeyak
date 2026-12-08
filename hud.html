@@ -422,7 +422,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796713759"></script>
+<script src="hud-remote.js?v=1796715735"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -814,7 +814,7 @@ requestAnimationFrame(drawGlobe);
 
 /* ---------- 부팅 장면 (켤 때) ---------- */
 async function bootSeq(){ const b = $('boot'), L = $('bootlog'), bar = $('bootbar'); b.style.display = 'flex'; document.body.classList.add('booting');
-  const lines = ['노션 예약 장부 연결', '네이버 · 자사몰 · 택배 비서 연결', 'CJ대한통운 · 홈택스 · 포스 연결', '한국어 음성 장치 준비', '보안 점검 · 이 컴퓨터 안에서만'];
+  const lines = ['노션 예약 장부 연결', '네이버 · 자사몰 · 배송팀 연결', 'CJ대한통운 · 홈택스 · 포스 연결', '한국어 음성 장치 준비', '보안 점검 · 이 컴퓨터 안에서만'];
   const sleep = ms => new Promise(r => setTimeout(r, ms)); let out = '';
   for (let i = 0; i < lines.length; i++){ for (const ch of '> ' + lines[i]){ out += ch; L.innerHTML = out + '▌'; await sleep(14); }
     await sleep(120); out += '  <b>[ OK ]</b>\n'; L.innerHTML = out; bar.style.width = ((i + 1)/lines.length*100) + '%'; }
@@ -1025,7 +1025,7 @@ let lastTopic = '', lastTopicT = 0;
 const krw = v => { v = Math.round(v || 0); if (v >= 1e8) return (v/1e8).toFixed(2).replace(/\.?0+$/, '') + '억 원'; const m = Math.floor(v/1e4), k = Math.round((v % 1e4)/1e3); return m ? `${m.toLocaleString()}만${k ? ' ' + k + '천' : ''} 원` : `${v.toLocaleString()}원`; };
 function local2(c){ const S = window.STAT || {}, now = Date.now(), follow = now - lastTopicT < 600000 ? lastTopic : '';
   const act = /넣어|잡아|바꿔|변경|취소|추가|등록|보내|올려|만들어|지워|빼/.test(c); if (act) return '';
-  const topic = /매출|팔았|벌었|장사/.test(c) ? 'money' : /택배|출고|송장|보낼|배송/.test(c) ? 'ship' : /인스타|팔로워|조회|릴스|이벤트|응모/.test(c) ? 'ig' : /비서/.test(c) ? 'team' : /연결|고장|점검|문제|정상/.test(c) ? 'conn'
+  const topic = /매출|팔았|벌었|장사/.test(c) ? 'money' : /택배|출고|송장|보낼|배송/.test(c) ? 'ship' : /인스타|팔로워|조회|릴스|이벤트|응모/.test(c) ? 'ig' : /비서|팀/.test(c) ? 'team' : /연결|고장|점검|문제|정상/.test(c) ? 'conn'
     : (follow && /^(그럼|그러면|그건|갈매|본점|어제|오늘|이번|합|전체|다)/.test(c.trim())) ? follow : '';
   if (!topic) return ''; lastTopic = topic; lastTopicT = now;
   if (topic === 'money'){ const mo = S.money; if (!mo) return '매출 자료를 아직 못 받았어요.'; const L = mo.live || [], B = mo.biz || [];
@@ -1038,7 +1038,7 @@ function local2(c){ const S = window.STAT || {}, now = Date.now(), follow = now 
     return n ? `보낼 택배는 ${n}건이에요. 네이버 ${sh['네이버'] || 0}, 자사몰 ${sh['자사몰'] || 0}, 카카오 ${sh['카카오'] || 0}건.` : '지금 보낼 택배는 없어요. 네이버·자사몰·카카오 모두 0건이에요.'; }
   if (topic === 'ig'){ const ig = (S.mkt || {}).instagram || {}, dl = (S.mkt || {}).daily || [], y = dl[dl.length - 1] || {};
     return `인스타 팔로워는 ${(ig.followers || 0).toLocaleString()}명이에요. ${y.d || '최근'} 계정 조회는 ${(y.views || 0).toLocaleString()}회, 프로필 방문 ${y.profile || 0}번이에요.`; }
-  if (topic === 'team') return '비서는 8명이에요. 판매, 배송, 예약, 홍보, 응대, 견적, 재무, 관리 비서가 있고, 제가 팀장으로 다 챙겨요.';
+  if (topic === 'team') return '팀은 8개예요. 판매팀, 배송팀, 예약팀, 홍보팀, 응대팀, 견적팀, 재무팀, 관리팀이 있고, 제가 총괄로 다 챙겨요. 홍보팀 안에는 기획팀·제작팀·검수팀·게시·성적팀이 있어요.';
   if (topic === 'conn'){ const L = S.conns || [], ok = L.filter(x => x.ok === true).length, bad = L.filter(x => x.ok === false), grey = L.filter(x => x.ok == null);
     return `연결 ${L.length}곳 중 ${ok}곳 정상이에요.` + (bad.length ? ` 문제: ${bad.map(x => x.name + ' ' + (x.detail || '')).join(', ')}.` : ' 고장 난 곳은 없어요.') + (grey.length ? ` 확인 안 된 곳은 ${grey.map(x => x.name).join(', ')}이에요(쓸 때만 연결).` : ''); }
   return ''; }
@@ -1254,14 +1254,14 @@ if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); 
 <script>
 // 🔗 연결 지도 — docs/운영정리/장우-AI-연결지도.html 과 같은 목록 (고치면 둘 다)
 (function(){
-const R=[["🛒 판매 비서|대박",["스마트스토어","자사몰 아임웹","카카오 선물하기","쿠팡 가격","공구 명단"]],
-["📦 배송 비서|번개",["CJ대한통운","송장 프린터","택배 비서","후기 문자"]],
-["📅 예약 비서|자리",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","발주 앱"]],
-["📣 홍보 비서|반짝",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그 비서","카카오맵·구글"]],
-["💬 응대 비서|미소",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
-["📧 견적 비서|편지",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
-["💰 재무 비서|꼼꼼",["숫자 장부","오케이포스","온라인 매출","매입 계산서","운영판","주간 보고서"]],
-["⚙️ 관리 비서|든든",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
+const R=[["🛒 판매팀|대박",["스마트스토어","자사몰 아임웹","카카오 선물하기","쿠팡 가격","공구 명단"]],
+["📦 배송팀|번개",["CJ대한통운","송장 프린터","택배 자동","후기 문자"]],
+["📅 예약팀|자리",["노션 예약","네이버 예약","예약 달력","장우 예약 버튼","발주 앱"]],
+["📣 홍보팀|반짝",["인스타그램","vidIQ","유튜브","캔바·어도비","영상 도구","블로그","카카오맵·구글"]],
+["💬 응대팀|미소",["손님 글 답글","솔라피 알림톡","카카오톡","손님 번호 찾기","평판 지킴이"]],
+["📧 견적팀|편지",["지메일 두 곳","견적서","구글 드라이브","캘린더·미트","문서·슬라이드"]],
+["💰 재무팀|꼼꼼",["숫자 장부","오케이포스","온라인 매출","매입 계산서","운영판","주간 보고서"]],
+["⚙️ 관리팀|든든",["Apps Script","Firebase·Netlify","GitHub","크롬 조작","아이클라우드","복합기 스캔"]]];
 const BRAIN=6, N=R.reduce((a,r)=>a+r[1].length,0)+BRAIN;
 const el=document.getElementById('ring'); if(!el) return; const box=el.parentElement; document.body.appendChild(el);
 function draw(){const q=box.getBoundingClientRect(); el.style.cssText=`left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px;display:${q.width?'':'none'}`; const w=q.width,h=q.height,cw=innerWidth*.116,dx=w/2-cw/2-4;
@@ -1512,11 +1512,11 @@ function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.262, ry 
     c.font = `600 ${fs2}px "Noto Sans KR"`; c.fillStyle = st === 0 ? 'rgba(44,255,176,.95)' : st === 1 ? (Math.floor(now/450) % 2 ? '#ff4d6a' : '#ffb3c0') : 'rgba(150,160,175,.75)'; c.fillText(word + det, tx, ty2);
     c.textBaseline = 'alphabetic'; }); }
 function greetBar(now){ const h = new Date().getHours(), g = h >= 5 && h < 11 ? '좋은 아침입니다' : h < 17 && h >= 11 ? '좋은 오후입니다' : h < 22 && h >= 17 ? '좋은 저녁입니다' : '늦은 밤입니다';
-  const n = ST.conns.length, ok = ST.good.length, txt = `${g}, 대표님   ·   비서팀 ${n}곳 중 ${ok}곳 정상   ·   오늘 예약 ${ST.resv}` + (ST.warn ? `   ·   확인할 예약 ${ST.warn}건` : '');
+  const n = ST.conns.length, ok = ST.good.length, txt = `${g}, 대표님   ·   연결 ${n}곳 중 ${ok}곳 정상   ·   오늘 예약 ${ST.resv}` + (ST.warn ? `   ·   확인할 예약 ${ST.warn}건` : '');
   const y = H*.122, a = .75 + .25*Math.sin(now/900); c.font = `700 ${H*.02}px "Noto Sans KR"`; const w = c.measureText(txt).width + 70*d, x = CX - w/2;
   c.fillStyle = 'rgba(4,30,48,.55)'; c.fillRect(x, y - H*.02, w, H*.04); c.strokeStyle = `rgba(63,224,255,${a*.6})`; c.lineWidth = 1.5*d; c.strokeRect(x, y - H*.02, w, H*.04);
   c.fillStyle = `rgba(255,182,72,${a})`; c.fillRect(x, y - H*.02, 4*d, H*.04); c.fillRect(x + w - 4*d, y - H*.02, 4*d, H*.04);
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#3fe0ff'; c.shadowBlur = 12*d; c.fillStyle = '#e8fbff'; c.fillText(txt, CX, y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }   // 12/8 아침 인사 + 비서팀 출석
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#3fe0ff'; c.shadowBlur = 12*d; c.fillStyle = '#e8fbff'; c.fillText(txt, CX, y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }   // 12/8 아침 인사 + 팀 출석
 function alertBar(now){ const B = ST.bad; if (!B.length){ greetBar(now); return; } const y = H*.122, txt = '⚠ ' + B.map(x => `${x.name} ${x.detail || '비정상'}`).join('   ⚠ ');
   c.font = `800 ${H*.021}px "Noto Sans KR"`; const w = Math.min(W*.64, c.measureText(txt).width + 60*d), x = CX - w/2, bl = .55 + .45*Math.abs(Math.sin(now/300));
   c.fillStyle = `rgba(90,8,22,${.75})`; c.fillRect(x, y - H*.02, w, H*.04); c.strokeStyle = `rgba(${RED},${bl})`; c.lineWidth = 2*d; c.strokeRect(x, y - H*.02, w, H*.04);
