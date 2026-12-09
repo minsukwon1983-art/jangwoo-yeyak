@@ -134,7 +134,7 @@ function draw(ts){
   // 연결 점들
   const n = CONNS.length; if (n){
     cx.font = `600 ${Math.max(9.5, W/42)}px -apple-system,sans-serif`;
-    CONNS.forEach((c, i) => { const a = -Math.PI/2 + i/n*Math.PI*2 + t*.02, far = i % 2 ? 1.92 : 2.32, px = X + Math.cos(a)*R*far*(W > H ? 1.25 : 1), py = Y + Math.sin(a)*R*far*.92;
+    CONNS.forEach((c, i) => { const a = -Math.PI/2 + i/n*Math.PI*2 + t*.02, far = i % 2 ? 1.92 : 2.32, px = X + Math.cos(a)*R*far*(W > H ? 1.25 : .66), py = Y + Math.sin(a)*R*far*(W > H ? .92 : 1.02);
       const col = c.ok === true ? '63,224,255' : c.ok === false ? '255,77,106' : '150,165,175';
       cx.strokeStyle = `rgba(${col},.28)`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X + Math.cos(a)*R*1.05, Y + Math.sin(a)*R*1.05); cx.lineTo(px, py); cx.stroke();
       const p = (t*.6 + i*.13) % 1; cx.fillStyle = `rgba(${col},.9)`; cx.beginPath(); cx.arc(X + (px - X)*p + Math.cos(a)*R*1.05*(1-p), Y + (py - Y)*p + Math.sin(a)*R*1.05*(1-p), 1.4, 0, 7); cx.fill();
