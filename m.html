@@ -113,7 +113,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1209l'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1209m'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -163,14 +163,14 @@ function speak(s){ try{ speechSynthesis.cancel(); return; // 12/9 대표 '마이
 /* 💬 대화 (12/9 대표 "한 번 하고 안 되고 다시 하고 안 되고… 바로바로 응답, 2분 이렇게 하면 어지러워")
    - 보낸 말은 안 끊기게: 연결이 끊기면 3번까지 저절로 다시 보냄
    - 본부 자비스(메인 컴퓨터)에게 넘어간 일은 이 대화창에서 기다리는 표시가 돌고, 끝나면 같은 자리에 대답이 뜸 (4초마다 확인)
-   - 대화는 이 휴대폰에 남아 있음 (최근 40개) */
+   - 앱을 새로 열 때마다 빈 대화로 시작 (12/9 대표) */
 const CH = $('chat'), wait = ms => new Promise(r => setTimeout(r, ms));
-let HIST = []; try{ HIST = JSON.parse(localStorage.getItem('jv_chat') || '[]'); }catch(e){}
+// 12/9 대표: 앱을 껐다 켜면 지난 대화는 안 보이고 새 대화로 시작 → 대화는 이 화면에만, 저장 안 함
+let HIST = []; try{ localStorage.removeItem('jv_chat'); }catch(e){}
 function bubble(cls, text, keep){ const d = document.createElement('div'); d.className = 'b ' + cls; d.textContent = text; CH.appendChild(d);
-  if (keep){ HIST.push({c: cls, t: text}); HIST = HIST.slice(-40); try{ localStorage.setItem('jv_chat', JSON.stringify(HIST)); }catch(e){} }
+
   d.scrollIntoView({behavior: 'smooth', block: 'end'}); return d; }
-HIST.forEach(h => { const d = document.createElement('div'); d.className = 'b ' + h.c; d.textContent = h.t; CH.appendChild(d); });
-let SEEN = Number(localStorage.getItem('jv_seen') || 0), pending = 0, waitB = null, waitT0 = 0;
+let SEEN = 0, pending = 0, waitB = null, waitT0 = 0;
 async function post(url, body){ for (let i = 0; i < 3; i++){ try{ const r = await fetch(url, {method: 'POST', body: JSON.stringify(body)}); const j = await r.json(); if (!j.error) return j; }catch(e){} await wait(1500 * (i + 1)); } return null; }
 async function pollResults(){
   const j = await post('/api/results?since=' + SEEN, {}); if (!j || !j.ok) return;
