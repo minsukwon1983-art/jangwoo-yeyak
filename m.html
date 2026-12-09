@@ -18,7 +18,7 @@
 :root{--c:#3fe0ff;--g:#2cffb0;--r:#ff4d6a;--y:#ffc861;--t:#e8fbff;--m:#7fb6cc;--bg:#030b14}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:radial-gradient(120% 70% at 50% 28%,#0a2234 0%,#04101c 55%,#020810 100%) fixed;color:var(--t);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;min-height:100%}
-body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 96px)}
+body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px)}
 .top{display:flex;align-items:center;justify-content:space-between}
 .brand{font-weight:800;letter-spacing:.32em;font-size:18px;color:var(--c);text-shadow:0 0 12px rgba(63,224,255,.7)}
 .clock{font-variant-numeric:tabular-nums;font-size:15px;color:var(--m)}
@@ -72,7 +72,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
 <div class="teams" id="teams"></div>
 <div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
-<div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="보내기">➤</button></div>
+<!-- 12/9 대표 "원격 앱에선 자비스 마이크 빼고" → 말 걸기 줄 없앰 -->
 <script>
 const $ = id => document.getElementById(id);
 const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
@@ -153,9 +153,9 @@ async function ask(text){
     const a = j.reply || j.error || '대답을 못 받았어요.'; $('replyT').textContent = a; talk = 0; speak(a); }
   catch(e){ $('replyT').textContent = '연결이 안 돼요. 잠시 뒤 다시 말씀해 주세요.'; talk = 0; }
 }
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
+if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
-$('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
+if ($('mic')) $('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
 </script>
 </body>
 </html>
