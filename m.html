@@ -51,12 +51,14 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .mic.on{background:radial-gradient(circle at 40% 35%,#ffd9e0,#ff4d6a 60%,#8a1026);box-shadow:0 0 22px rgba(255,77,106,.9);animation:pulse 1s infinite}
 .reply{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.9);font-size:15px;line-height:1.6;white-space:pre-wrap}
 .reply.show{display:block}.reply small{display:block;color:var(--c);font-size:12px;margin-bottom:4px}
+.remote{display:block;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,200,97,.5);background:rgba(60,40,8,.45);color:var(--y);text-decoration:none;font-size:16px;font-weight:700}.remote small{display:block;font-weight:400;font-size:12px;color:#d9c28f;margin-top:2px}
 .links{display:flex;gap:8px;margin-top:16px}.links a{flex:1;text-align:center;padding:11px 6px;border-radius:10px;border:1px solid rgba(63,224,255,.25);color:var(--c);text-decoration:none;font-size:13px;background:rgba(6,26,40,.6)}
 </style>
 </head>
 <body>
 <div class="top"><div class="brand">J.A.R.V.I.S.</div><div class="clock" id="clock">--:--</div></div>
 <div class="main" id="main"><div class="dot"></div><div><b id="mainT">메인 컴퓨터 확인 중…</b><small id="mainS">잠시만요</small></div></div>
+<a class="remote" href="https://remotedesktop.google.com/access">🖐 메인 컴퓨터 원격 조종<small>자비스가 막혔을 때 여기서 직접 눌러 주세요</small></a>
 <div class="reply" id="reply"><small id="replyH">자비스</small><span id="replyT"></span></div>
 <div class="orb"><canvas id="cv"></canvas></div>
 <div class="sum" id="sum">연결 확인 중…</div>
@@ -72,7 +74,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <div class="lights" id="lights"></div>
 <h3 id="rh">오늘 예약 <small id="ru"></small></h3>
 <ul class="rv" id="rv"></ul>
-<div class="links"><a href="hud.html?full=1">🛰 메인 화면 그대로</a><a href="https://remotedesktop.google.com/access">🖐 메인 컴퓨터 직접 누르기</a></div>
+<div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
 <div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="말하기">🎤</button></div>
 <script>
 const $ = id => document.getElementById(id);
