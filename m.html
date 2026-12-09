@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 📱 휴대폰 자비스 (2026-12-09 대표 "휴대폰 화면을 휴대폰에 맞게", "한눈에 볼 수 있게", "현재는 나만")
+     기획: docs/자비스앱-기획.md — 얼굴 = 빛나는 원(메인 화면과 같은 연결 지도), 대답은 목소리로 바로 읽음, 대표만.
+     자료는 메인 화면과 똑같다: hud-remote.js 가 /api/status·/api/ask 를 Apps Script(메인 컴퓨터가 1분마다 맡긴 상태)로 바꿔 준다. -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="자비스">
+<meta name="theme-color" content="#030b14">
+<link rel="icon" href="mic-192.png">
+<link rel="apple-touch-icon" href="mic-192.png">
+<title>자비스</title>
+<script src="hud-remote.js"></script>
+<style>
+:root{--c:#3fe0ff;--g:#2cffb0;--r:#ff4d6a;--y:#ffc861;--t:#e8fbff;--m:#7fb6cc;--bg:#030b14}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:radial-gradient(120% 70% at 50% 28%,#0a2234 0%,#04101c 55%,#020810 100%) fixed;color:var(--t);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;min-height:100%}
+body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:.32em;font-size:18px;color:var(--c);text-shadow:0 0 12px rgba(63,224,255,.7)}
+.clock{font-variant-numeric:tabular-nums;font-size:15px;color:var(--m)}
+.main{margin-top:10px;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(44,255,176,.35);background:rgba(10,40,34,.45)}
+.main.bad{border-color:rgba(255,77,106,.55);background:rgba(50,8,18,.55)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulse 1.6s infinite}
+.main.bad .dot{background:var(--r);box-shadow:0 0 10px var(--r)}
+.main b{font-size:16px}.main small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+@keyframes pulse{50%{opacity:.35}}
+.orb{position:relative;margin:6px -14px 0;height:min(96vw,430px)}
+canvas{width:100%;height:100%;display:block}
+.sum{text-align:center;font-size:14px;color:var(--m);margin-top:-4px}.sum b{color:var(--g)}.sum i{color:var(--r);font-style:normal}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.tile{border:1px solid rgba(63,224,255,.22);background:rgba(6,26,40,.7);border-radius:12px;padding:10px 8px;text-align:center}
+.tile b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--t);text-shadow:0 0 8px rgba(63,224,255,.5)}
+.tile span{font-size:11.5px;color:var(--m)}.tile.warn b{color:var(--y)}
+h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;display:flex;justify-content:space-between}h3 small{color:var(--m);font-weight:400;letter-spacing:0}
+.lights{display:flex;flex-direction:column;gap:6px}
+.li{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(6,26,40,.6);border:1px solid rgba(63,224,255,.15);font-size:14px}
+.li i{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 7px var(--g);flex:none}
+.li.no{border-color:rgba(255,77,106,.5);background:rgba(50,8,18,.5)}.li.no i{background:var(--r);box-shadow:0 0 7px var(--r)}
+.li small{color:var(--m);font-size:12px;margin-left:auto;text-align:right}
+.ok-all{padding:11px 12px;border-radius:10px;background:rgba(10,40,34,.45);border:1px solid rgba(44,255,176,.3);color:var(--g);font-size:14px}
+.rv{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rv li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(6,26,40,.6);font-size:14px}
+.rv .tm{color:var(--c);font-variant-numeric:tabular-nums;width:44px}.rv .rm{margin-left:auto;color:var(--m);font-size:12.5px}.rv li.w .rm{color:var(--y)}
+.say{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,rgba(2,8,16,.96) 30%);display:flex;gap:8px;align-items:center}
+.say input{flex:1;height:50px;border-radius:25px;border:1px solid rgba(63,224,255,.4);background:rgba(6,26,40,.92);color:var(--t);padding:0 18px;font-size:16px;outline:none}
+.mic{width:58px;height:58px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 40% 35%,#7ff0ff,#0a8fb8 60%,#04506e);box-shadow:0 0 18px rgba(63,224,255,.8);font-size:24px}
+.mic.on{background:radial-gradient(circle at 40% 35%,#ffd9e0,#ff4d6a 60%,#8a1026);box-shadow:0 0 22px rgba(255,77,106,.9);animation:pulse 1s infinite}
+.reply{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.9);font-size:15px;line-height:1.6;white-space:pre-wrap}
+.reply.show{display:block}.reply small{display:block;color:var(--c);font-size:12px;margin-bottom:4px}
+.links{display:flex;gap:8px;margin-top:16px}.links a{flex:1;text-align:center;padding:11px 6px;border-radius:10px;border:1px solid rgba(63,224,255,.25);color:var(--c);text-decoration:none;font-size:13px;background:rgba(6,26,40,.6)}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">J.A.R.V.I.S.</div><div class="clock" id="clock">--:--</div></div>
+<div class="main" id="main"><div class="dot"></div><div><b id="mainT">메인 컴퓨터 확인 중…</b><small id="mainS">잠시만요</small></div></div>
+<div class="reply" id="reply"><small id="replyH">자비스</small><span id="replyT"></span></div>
+<div class="orb"><canvas id="cv"></canvas></div>
+<div class="sum" id="sum">연결 확인 중…</div>
+<div class="grid">
+  <div class="tile"><b id="tR">-</b><span id="tRs">오늘 예약</span></div>
+  <div class="tile warn"><b id="tW">-</b><span>확인할 예약</span></div>
+  <div class="tile"><b id="tS">-</b><span>보낼 택배</span></div>
+  <div class="tile"><b id="tM">-</b><span>오늘 매장 매출</span></div>
+  <div class="tile"><b id="tI">-</b><span>인스타 팔로워</span></div>
+  <div class="tile"><b id="tO">-</b><span>어제 온라인 주문</span></div>
+</div>
+<h3>비서 불빛 <small id="lsum"></small></h3>
+<div class="lights" id="lights"></div>
+<h3 id="rh">오늘 예약 <small id="ru"></small></h3>
+<ul class="rv" id="rv"></ul>
+<div class="links"><a href="hud.html?full=1">🛰 메인 화면 그대로</a><a href="chromoting://">🖐 직접 누르기</a></div>
+<div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="말하기">🎤</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
+let S = null, CONNS = [];
+setInterval(() => $('clock').textContent = new Date().toTimeString().slice(0, 5), 1000);
+
+async function load(){
+  try{ S = await (await fetch('/api/status', {cache: 'no-store'})).json(); }catch(e){ return; }
+  const L = S.lights || [], off = L.find(x => x.name === '사무실 연결');
+  // 메인 컴퓨터 상태: 1분마다 맡기는 시각(at)이 5분 넘게 멈추면 빨간불
+  let ok = false, at = '';
+  if (off){ at = (off.note || '').slice(0, 5); const [h, m] = at.split(':').map(Number); const n = new Date(), d = n.getHours()*60 + n.getMinutes() - (h*60 + m); ok = d >= -1 && d <= 5; }
+  $('main').classList.toggle('bad', !ok);
+  $('mainT').textContent = ok ? '메인 컴퓨터 정상' : '메인 컴퓨터 연락 없음';
+  $('mainS').textContent = at ? `마지막 연락 ${at} · 1분마다 받음` : '메인 컴퓨터가 상태를 안 보내요 (꺼졌거나 로그인 화면)';
+  CONNS = S.conns || [];
+  const g = CONNS.filter(x => x.ok === true).length, b = CONNS.filter(x => x.ok === false), n = CONNS.filter(x => x.ok == null).length;
+  $('sum').innerHTML = CONNS.length ? `연결 ${CONNS.length}곳 중 <b>${g}곳 정상</b>` + (b.length ? ` · <i>문제 ${b.length}곳: ${b.map(x => x.name).join(', ')}</i>` : '') + (n ? ` · 확인 안 됨 ${n}` : '') + (S.connsAt ? `<br><small>${S.connsAt} 확인</small>` : '') : '연결 자료 기다리는 중';
+  const r = S.resv;
+  if (r){ $('tR').textContent = `${r.today.length}팀`; $('tRs').textContent = `오늘 예약 ${r.todayPeople}명`; $('tW').textContent = r.warnCount;
+    const night = new Date().getHours() >= 21, rows = night ? r.tomorrow : r.today;
+    $('rh').firstChild.textContent = (night ? '내일' : '오늘') + ' 예약 ';
+    $('rv').innerHTML = rows.length ? rows.slice(0, 8).map(x => `<li class="${x.warn ? 'w' : ''}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn ? ' ⚠' : ''}</span></li>`).join('') : '<li>예약 없음</li>';
+    $('ru').textContent = '동기화 ' + ((S.updated || {}).resv || '--:--'); }
+  if (S.ship) $('tS').textContent = ((S.ship['네이버'] || 0) + (S.ship['자사몰'] || 0) + (S.ship['카카오'] || 0)) + '건';
+  if (S.money) $('tM').textContent = won((S.money.live || []).reduce((a, x) => a + (x.today || 0), 0));
+  const k = S.mkt || {}, ig = k.instagram || {}, dl = k.daily || [], y = dl[dl.length - 1] || {};
+  $('tI').textContent = ig.followers != null ? ig.followers.toLocaleString() : '-';
+  $('tO').textContent = ((y.own || 0) + (y.naver || 0)) + '건';
+  const bad = L.filter(x => !x.ok && x.name !== '사무실 연결');
+  $('lsum').textContent = `${L.length}개 중 ${L.length - bad.length}개 정상`;
+  $('lights').innerHTML = bad.length ? bad.map(x => `<div class="li no"><i></i>${x.name}<small>${x.note || ''}</small></div>`).join('')
+    : '<div class="ok-all">✅ 비서 모두 정상</div>';
+}
+load(); setInterval(load, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+/* 빛나는 원 + 연결 지도 (메인 가운데 화면과 같은 생각: 가운데 J.A.R.V.I.S., 둘레에 연결 31곳 — 정상 파랑, 문제 빨강, 확인 안 됨 회색) */
+const cv = $('cv'), cx = cv.getContext('2d'); let W = 0, H = 0, talk = 0;
+function size(){ const d = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W*d; cv.height = H*d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', size); size();
+function draw(ts){
+  const t = ts / 1000, X = W/2, Y = H/2, R = Math.min(W, H) * .2;
+  cx.clearRect(0, 0, W, H);
+  const glow = cx.createRadialGradient(X, Y, 0, X, Y, R*2.4); glow.addColorStop(0, 'rgba(63,224,255,.28)'); glow.addColorStop(1, 'rgba(63,224,255,0)');
+  cx.fillStyle = glow; cx.fillRect(0, 0, W, H);
+  // 고리들
+  for (let i = 0; i < 4; i++){ const rr = R*(1.05 + i*.22), sp = (i % 2 ? -1 : 1) * (.25 + i*.08);
+    cx.strokeStyle = i === 2 ? 'rgba(255,200,97,.55)' : 'rgba(63,224,255,.5)'; cx.lineWidth = i === 0 ? 2.5 : 1.4;
+    cx.setLineDash(i === 1 ? [3, 6] : i === 3 ? [18, 10] : []); cx.beginPath(); cx.arc(X, Y, rr, t*sp, t*sp + Math.PI*(i === 2 ? .9 : 1.7)); cx.stroke(); }
+  cx.setLineDash([]);
+  // 말하는 동안 파동
+  const amp = talk ? 1 + Math.sin(t*14)*.08 + Math.sin(t*23)*.05 : 1 + Math.sin(t*2)*.03;
+  const core = cx.createRadialGradient(X, Y, 0, X, Y, R*.9*amp); core.addColorStop(0, 'rgba(220,250,255,.95)'); core.addColorStop(.35, 'rgba(63,224,255,.65)'); core.addColorStop(1, 'rgba(10,80,120,0)');
+  cx.fillStyle = core; cx.beginPath(); cx.arc(X, Y, R*.9*amp, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#fff'; cx.font = `800 ${Math.round(R*.24)}px -apple-system,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.shadowColor = '#3fe0ff'; cx.shadowBlur = 12; cx.fillText('J.A.R.V.I.S.', X, Y); cx.shadowBlur = 0;
+  // 연결 점들
+  const n = CONNS.length; if (n){
+    cx.font = `600 ${Math.max(9.5, W/42)}px -apple-system,sans-serif`;
+    CONNS.forEach((c, i) => { const a = -Math.PI/2 + i/n*Math.PI*2 + t*.02, far = i % 2 ? 1.92 : 2.32, px = X + Math.cos(a)*R*far*(W > H ? 1.25 : 1), py = Y + Math.sin(a)*R*far*.92;
+      const col = c.ok === true ? '63,224,255' : c.ok === false ? '255,77,106' : '150,165,175';
+      cx.strokeStyle = `rgba(${col},.28)`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X + Math.cos(a)*R*1.05, Y + Math.sin(a)*R*1.05); cx.lineTo(px, py); cx.stroke();
+      const p = (t*.6 + i*.13) % 1; cx.fillStyle = `rgba(${col},.9)`; cx.beginPath(); cx.arc(X + (px - X)*p + Math.cos(a)*R*1.05*(1-p), Y + (py - Y)*p + Math.sin(a)*R*1.05*(1-p), 1.4, 0, 7); cx.fill();
+      cx.shadowColor = `rgb(${col})`; cx.shadowBlur = 8; cx.fillStyle = `rgb(${col})`; cx.beginPath(); cx.arc(px, py, c.ok === false ? 5 : 3.6, 0, 7); cx.fill(); cx.shadowBlur = 0;
+      cx.fillStyle = c.ok === false ? '#ff8da0' : c.ok == null ? 'rgba(170,185,195,.7)' : 'rgba(225,248,255,.92)';
+      cx.textAlign = Math.cos(a) > .25 ? 'left' : Math.cos(a) < -.25 ? 'right' : 'center';
+      const lab = String(c.name || '').replace(/\s*[·(].*$/, '').slice(0, 7);
+      cx.fillText(lab, px + Math.cos(a)*8, py + Math.sin(a)*10 + (Math.abs(Math.cos(a)) <= .25 ? (Math.sin(a) > 0 ? 6 : -6) : 0)); });
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* 말 걸기: 글 또는 🎤 → 메인과 같은 자비스(/api/ask) → 대답을 목소리로 바로 읽음 (대표 12/9 "응, 읽어 줘") */
+function speak(s){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.slice(0, 400)); u.lang = 'ko-KR'; u.rate = 1.05;
+  const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ko')); if (v) u.voice = v;
+  u.onstart = () => talk = 1; u.onend = u.onerror = () => talk = 0; speechSynthesis.speak(u); }catch(e){} }
+async function ask(text){
+  text = text.trim(); if (!text) return;
+  $('reply').classList.add('show'); $('replyH').textContent = '🗣 ' + text; $('replyT').textContent = '생각 중…'; talk = 1;
+  try{ const j = await (await fetch('/api/ask', {method: 'POST', body: JSON.stringify({text})})).json();
+    const a = j.reply || j.error || '대답을 못 받았어요.'; $('replyT').textContent = a; talk = 0; speak(a); }
+  catch(e){ $('replyT').textContent = '연결이 안 돼요. 잠시 뒤 다시 말씀해 주세요.'; talk = 0; }
+}
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$('mic').onclick = () => {
+  speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // 아이폰: 첫 누름 때 소리 길 열기
+  if (!SR){ $('q').focus(); return; }
+  if (rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; $('mic').classList.add('on');
+  rec.onresult = e => { const r = e.results[e.results.length - 1]; $('q').value = r[0].transcript; if (r.isFinal){ const s = $('q').value; $('q').value = ''; ask(s); } };
+  rec.onend = rec.onerror = () => { $('mic').classList.remove('on'); rec = null; };
+  rec.start();
+};
+</script>
+</body>
+</html>

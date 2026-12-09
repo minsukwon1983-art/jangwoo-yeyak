@@ -17,6 +17,8 @@
   // 같은 주소(github.io)의 휴대폰 마이크 화면(jw_k)·장우 운영판 임원 링크(jc_k)를 한 번 연 브라우저면 그 열쇠를 같이 쓴다
   const KEY = localStorage.getItem('jv_key') || localStorage.getItem('jw_k') || localStorage.getItem('jc_k') || '';
   window.JV_REMOTE = true;
+  // 📱 12/9 대표 '휴대폰에 맞게': 휴대폰으로 hud.html 을 열면 휴대폰 전용 화면(m.html)으로 (?full=1 이면 큰 화면 그대로)
+  if (location.pathname.endsWith('hud.html') && window.top === window.self && !q.has('full') && Math.min(screen.width, screen.height) < 600) { location.replace('m.html'); return; }
   if (!KEY) addEventListener('DOMContentLoaded', () => {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:rgba(40,8,16,.92);border:1px solid #ff4d6a;color:#ffd6dc;padding:14px 22px;font:16px "Malgun Gothic",sans-serif;border-radius:10px;text-align:center;line-height:1.6';
