@@ -24,7 +24,7 @@
   if (!KEY) addEventListener('DOMContentLoaded', () => {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:rgba(40,8,16,.92);border:1px solid #ff4d6a;color:#ffd6dc;padding:14px 22px;font:16px "Malgun Gothic",sans-serif;border-radius:10px;text-align:center;line-height:1.6';
-    d.innerHTML = '🔑 이 컴퓨터는 아직 열쇠가 없습니다.<br>지메일 <b>「[장우가든 예약] 예약 달력 링크 (임원용·직원용)」</b> 메일의 <b>임원용 링크</b>를 이 크롬에서 한 번 열고,<br>다시 이 화면을 열어 주세요.';
+    d.innerHTML = location.pathname.endsWith('m.html') ? '🔑 이 화면에는 열쇠가 없어요.<br>지메일 <b>「📱 자비스 휴대폰 앱 링크」</b> 메일에서 <b>▶ 자비스 열기</b>를 누르고,<br>그 화면에서 <b>공유 → 홈 화면에 추가</b>를 해 주세요.<br>예전 자비스 아이콘은 지워 주세요.' : '🔑 이 컴퓨터는 아직 열쇠가 없습니다.<br>지메일 <b>「[장우가든 예약] 예약 달력 링크 (임원용·직원용)」</b> 메일의 <b>임원용 링크</b>를 이 크롬에서 한 번 열고,<br>다시 이 화면을 열어 주세요.';
     document.body.appendChild(d);
   });
   const real = window.fetch.bind(window);
