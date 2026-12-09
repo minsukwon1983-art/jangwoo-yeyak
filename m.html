@@ -28,7 +28,7 @@ body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset
 .main.bad .dot{background:var(--r);box-shadow:0 0 10px var(--r)}
 .main b{font-size:16px}.main small{display:block;color:var(--m);font-size:12px;margin-top:2px}
 @keyframes pulse{50%{opacity:.35}}
-.orb{position:relative;margin:6px -14px 0;height:min(96vw,430px)}
+.orb{position:relative;margin:6px auto 0;width:min(100vw,480px);height:min(96vw,430px)}
 canvas{width:100%;height:100%;display:block}
 .sum{text-align:center;font-size:14px;color:var(--m);margin-top:-4px}.sum b{color:var(--g)}.sum i{color:var(--r);font-style:normal}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
@@ -135,15 +135,15 @@ function draw(ts){
   cx.shadowColor = '#3fe0ff'; cx.shadowBlur = 12; cx.fillText('J.A.R.V.I.S.', X, Y); cx.shadowBlur = 0;
   // 연결 점들
   const n = CONNS.length; if (n){
-    cx.font = `600 ${Math.max(9.5, W/42)}px -apple-system,sans-serif`;
-    CONNS.forEach((c, i) => { const a = -Math.PI/2 + i/n*Math.PI*2 + t*.02, far = i % 2 ? 1.92 : 2.32, px = X + Math.cos(a)*R*far*(W > H ? 1.25 : .66), py = Y + Math.sin(a)*R*far*(W > H ? .92 : 1.02);
+    cx.font = `600 ${Math.min(11, Math.max(9, W/40))}px -apple-system,sans-serif`;
+    CONNS.forEach((c, i) => { const a = -Math.PI/2 + i/n*Math.PI*2 + t*.02, far = i % 2 ? 1.92 : 2.32, px = X + Math.cos(a)*R*far*.7, py = Y + Math.sin(a)*R*far*1.02;
       const col = c.ok === true ? '63,224,255' : c.ok === false ? '255,77,106' : '150,165,175';
       cx.strokeStyle = `rgba(${col},.28)`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X + Math.cos(a)*R*1.05, Y + Math.sin(a)*R*1.05); cx.lineTo(px, py); cx.stroke();
       const p = (t*.6 + i*.13) % 1; cx.fillStyle = `rgba(${col},.9)`; cx.beginPath(); cx.arc(X + (px - X)*p + Math.cos(a)*R*1.05*(1-p), Y + (py - Y)*p + Math.sin(a)*R*1.05*(1-p), 1.4, 0, 7); cx.fill();
       cx.shadowColor = `rgb(${col})`; cx.shadowBlur = 8; cx.fillStyle = `rgb(${col})`; cx.beginPath(); cx.arc(px, py, c.ok === false ? 5 : 3.6, 0, 7); cx.fill(); cx.shadowBlur = 0;
       cx.fillStyle = c.ok === false ? '#ff8da0' : c.ok == null ? 'rgba(170,185,195,.7)' : 'rgba(225,248,255,.92)';
       cx.textAlign = Math.cos(a) > .25 ? 'left' : Math.cos(a) < -.25 ? 'right' : 'center';
-      const lab = String(c.name || '').replace(/\s*[·(].*$/, '').slice(0, 7);
+      const lab = String(c.name || '').replace(/\s*[·(].*$/, '').slice(0, 5);
       cx.fillText(lab, px + Math.cos(a)*8, py + Math.sin(a)*10 + (Math.abs(Math.cos(a)) <= .25 ? (Math.sin(a) > 0 ? 6 : -6) : 0)); });
   }
   requestAnimationFrame(draw);
