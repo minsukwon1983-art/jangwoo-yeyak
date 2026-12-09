@@ -51,7 +51,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .rv .tm{color:var(--c);font-variant-numeric:tabular-nums;width:44px}.rv .rm{margin-left:auto;color:var(--m);font-size:12.5px}.rv li.w .rm{color:var(--y)}
 .say{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,rgba(2,8,16,.96) 30%);display:flex;gap:8px;align-items:center}
 .say input{flex:1;height:50px;border-radius:25px;border:1px solid rgba(63,224,255,.4);background:rgba(6,26,40,.92);color:var(--t);padding:0 18px;font-size:16px;outline:none}
-.mic{width:58px;height:58px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 40% 35%,#7ff0ff,#0a8fb8 60%,#04506e);box-shadow:0 0 18px rgba(63,224,255,.8);font-size:24px}
+.mic{width:58px;height:58px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 40% 35%,#7ff0ff,#0a8fb8 60%,#04506e);box-shadow:0 0 18px rgba(63,224,255,.8);font-size:22px;color:#fff}
 .mic.on{background:radial-gradient(circle at 40% 35%,#ffd9e0,#ff4d6a 60%,#8a1026);box-shadow:0 0 22px rgba(255,77,106,.9);animation:pulse 1s infinite}
 .reply{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.9);font-size:15px;line-height:1.6;white-space:pre-wrap}
 .reply.show{display:block}.reply small{display:block;color:var(--c);font-size:12px;margin-bottom:4px}
@@ -71,7 +71,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
 <div class="teams" id="teams"></div>
 <div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
-<div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="말하기">🎤</button></div>
+<div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="보내기">➤</button></div>
 <script>
 const $ = id => document.getElementById(id);
 const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
@@ -140,7 +140,8 @@ function draw(ts){
 requestAnimationFrame(draw);
 
 /* 말 걸기: 글 또는 🎤 → 메인과 같은 자비스(/api/ask) → 대답을 목소리로 바로 읽음 (대표 12/9 "응, 읽어 줘") */
-function speak(s){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.slice(0, 400)); u.lang = 'ko-KR'; u.rate = 1.05;
+function speak(s){ try{ speechSynthesis.cancel(); return; // 12/9 대표 '마이크·듣기 끄자, 글로만'
+  const u = new SpeechSynthesisUtterance(s.slice(0, 400)); u.lang = 'ko-KR'; u.rate = 1.05;
   const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ko')); if (v) u.voice = v;
   u.onstart = () => talk = 1; u.onend = u.onerror = () => talk = 0; speechSynthesis.speak(u); }catch(e){} }
 async function ask(text){
@@ -152,15 +153,7 @@ async function ask(text){
 }
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
-$('mic').onclick = () => {
-  speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // 아이폰: 첫 누름 때 소리 길 열기
-  if (!SR){ $('q').focus(); return; }
-  if (rec){ rec.stop(); return; }
-  rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; $('mic').classList.add('on');
-  rec.onresult = e => { const r = e.results[e.results.length - 1]; $('q').value = r[0].transcript; if (r.isFinal){ const s = $('q').value; $('q').value = ''; ask(s); } };
-  rec.onend = rec.onerror = () => { $('mic').classList.remove('on'); rec = null; };
-  rec.start();
-};
+$('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
 </script>
 </body>
 </html>
