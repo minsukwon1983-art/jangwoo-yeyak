@@ -57,6 +57,9 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .reply{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.9);font-size:15px;line-height:1.6;white-space:pre-wrap}
 .reply.show{display:block}.reply small{display:block;color:var(--c);font-size:12px;margin-bottom:4px}
 .remote{display:block;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,200,97,.5);background:rgba(60,40,8,.45);color:var(--y);text-decoration:none;font-size:16px;font-weight:700}.remote.big{margin-top:14px;padding:18px 16px;font-size:19px;text-align:center}.remote small{display:block;font-weight:400;font-size:12px;color:#d9c28f;margin-top:2px}
+#gate{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 45%,#0b2a40,#020810 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s}#gate.off{opacity:0;pointer-events:none}
+#gate .g-orb{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#dff9ff 0%,#3fe0ff 30%,rgba(10,80,120,.4) 62%,transparent 70%);box-shadow:0 0 60px rgba(63,224,255,.7);animation:pulse 1.8s infinite}
+#gate b{font-size:26px;letter-spacing:.3em;color:var(--c);text-shadow:0 0 14px rgba(63,224,255,.8)}#gate span{color:var(--m);font-size:15px}
 .links{display:flex;gap:8px;margin-top:16px}.links a{flex:1;text-align:center;padding:11px 6px;border-radius:10px;border:1px solid rgba(63,224,255,.25);color:var(--c);text-decoration:none;font-size:13px;background:rgba(6,26,40,.6)}
 </style>
 </head>
@@ -102,7 +105,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1209f'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1209g'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -159,6 +162,31 @@ async function ask(text){
 if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
 if ($('mic')) $('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
-</script>
+/* 🔊 켤 때·원격 조종 누를 때 소리 (12/9 대표 "열 때도 원격 조정 열 때도 누르면 부르르르 하고") — 메인 화면 아이언맨 슈트 소리를 줄여 옮김.
+   아이폰은 화면을 한 번 눌러야 소리가 나서, 켤 때 "눌러서 자비스 켜기" 화면을 한 번 보여 준다. */
+const FX = (() => { let ac, master;
+  const init = () => { if (ac){ if (ac.state === 'suspended') ac.resume(); return; } ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6; master = ac.createGain(); master.gain.value = 1.4; master.connect(comp); comp.connect(ac.destination); };
+  const tone = (f, t0, dur, type, vol, f2) => { const o = ac.createOscillator(), g = ac.createGain(), T = ac.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + dur);
+    g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .02); g.gain.exponentialRampToValueAtTime(.0001, T + dur); o.connect(g); g.connect(master); o.start(T); o.stop(T + dur + .05); };
+  const noise = (t0, dur, vol, from, to) => { const b = ac.createBuffer(1, ac.sampleRate*dur, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), T = ac.currentTime + t0; s.buffer = b; f.type = 'bandpass'; f.Q.value = 3;
+    f.frequency.setValueAtTime(from, T); f.frequency.exponentialRampToValueAtTime(to, T + dur); g.gain.setValueAtTime(vol, T); g.gain.exponentialRampToValueAtTime(.0001, T + dur); s.connect(f); f.connect(g); g.connect(master); s.start(T); };
+  const sweep = (at, f1, f2, dur, v, ty, lp1, lp2) => { const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), T = ac.currentTime + at; o.type = ty;
+    o.frequency.setValueAtTime(f1, T); o.frequency.exponentialRampToValueAtTime(f2, T + dur); f.type = 'lowpass'; f.Q.value = 3; f.frequency.setValueAtTime(lp1, T); f.frequency.exponentialRampToValueAtTime(lp2, T + dur);
+    g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + dur*.6); g.gain.exponentialRampToValueAtTime(.0001, T + dur); o.connect(f); f.connect(g); g.connect(master); o.start(T); o.stop(T + dur + .05); };
+  return {
+    // 켤 때: 바람 휘익 → 부르르르 모터 → 철컥 → 위이잉 → 쿠웅 (약 2.5초)
+    power(){ init(); noise(0, .9, .12, 150, 5000); sweep(0, 41, 82, 1.7, .24, 'sawtooth', 120, 1800); sweep(.05, 82, 164, 1.6, .09, 'sawtooth', 200, 3000);
+      [.38, .62, .84, 1.02, 1.18].forEach((at, i) => { noise(at, .07, .16 + i*.03, 9000, 2000); tone(1873, at + .01, .4, 'sine', .03); tone(110, at, .22, 'sine', .3, 55); });
+      sweep(1.15, 300, 4200, .7, .1, 'sine', 2000, 9000); noise(1.88, .5, .3, 3500, 60); tone(52, 1.88, 1.4, 'sine', .55, 28); },
+    // 원격 조종 누를 때: 부르르르 → 위이잉 (약 1.2초)
+    link(){ init(); sweep(0, 55, 110, 1, .22, 'sawtooth', 150, 2200); noise(0, .5, .1, 300, 6000); sweep(.5, 400, 3600, .6, .1, 'sine', 1500, 9000);
+      [523.25, 783.99, 1046.5].forEach((f, i) => tone(f, .8 + i*.08, .5, 'sine', .06)); }
+  }; })();
+const gate = document.createElement('div'); gate.id = 'gate'; gate.innerHTML = '<div class="g-orb"></div><b>J.A.R.V.I.S.</b><span>눌러서 자비스 켜기</span>';
+document.body.appendChild(gate);
+gate.onclick = () => { FX.power(); talk = 1; setTimeout(() => talk = 0, 2400); gate.classList.add('off'); setTimeout(() => gate.remove(), 900); };
+document.querySelectorAll('.remote').forEach(a => a.addEventListener('click', e => { e.preventDefault(); FX.link(); talk = 1; setTimeout(() => location.href = a.href, 1100); }));</script>
 </body>
 </html>
