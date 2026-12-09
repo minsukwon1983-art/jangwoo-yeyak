@@ -42,6 +42,10 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .li.no{border-color:rgba(255,77,106,.5);background:rgba(50,8,18,.5)}.li.no i{background:var(--r);box-shadow:0 0 7px var(--r)}
 .li small{color:var(--m);font-size:12px;margin-left:auto;text-align:right}
 .ok-all{padding:11px 12px;border-radius:10px;background:rgba(10,40,34,.45);border:1px solid rgba(44,255,176,.3);color:var(--g);font-size:14px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm2{padding:10px 12px;border-radius:12px;background:rgba(6,26,40,.7);border:1px solid rgba(63,224,255,.22)}.tm2.no{border-color:rgba(255,77,106,.6);background:rgba(50,8,18,.55)}
+.tm2 b{font-size:15px;display:flex;align-items:center;gap:6px}.tm2 b i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);margin-left:auto}.tm2.no b i{background:var(--r);box-shadow:0 0 6px var(--r)}
+.tm2 small{display:block;color:var(--m);font-size:11.5px;margin-top:4px;line-height:1.45}.tm2 em{font-style:normal;color:#ff8da0}
 .rv{list-style:none;display:flex;flex-direction:column;gap:6px}
 .rv li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(6,26,40,.6);font-size:14px}
 .rv .tm{color:var(--c);font-variant-numeric:tabular-nums;width:44px}.rv .rm{margin-left:auto;color:var(--m);font-size:12.5px}.rv li.w .rm{color:var(--y)}
@@ -64,7 +68,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <div class="sum" id="sum">연결 확인 중…</div>
 <div class="grid">
   <div class="tile"><b id="tR">-</b><span id="tRs">오늘 예약</span></div>
-  <div class="tile warn"><b id="tW">-</b><span>확인할 예약</span></div>
+  <div class="tile"><b id="tW">-</b><span id="tWs">내일 예약</span></div>
   <div class="tile"><b id="tS">-</b><span>보낼 택배</span></div>
   <div class="tile"><b id="tM">-</b><span>오늘 매장 매출</span></div>
   <div class="tile"><b id="tI">-</b><span>인스타 팔로워</span></div>
@@ -72,8 +76,8 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 </div>
 <h3>비서 불빛 <small id="lsum"></small></h3>
 <div class="lights" id="lights"></div>
-<h3 id="rh">오늘 예약 <small id="ru"></small></h3>
-<ul class="rv" id="rv"></ul>
+<h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
+<div class="teams" id="teams"></div>
 <div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
 <div class="say"><input id="q" placeholder="자비스에게 말하기…" enterkeyhint="send"><button class="mic" id="mic" aria-label="말하기">🎤</button></div>
 <script>
@@ -91,15 +95,12 @@ async function load(){
   $('main').classList.toggle('bad', !ok);
   $('mainT').textContent = ok ? '메인 컴퓨터 정상' : '메인 컴퓨터 연락 없음';
   $('mainS').textContent = at ? `마지막 연락 ${at} · 1분마다 받음` : '메인 컴퓨터가 상태를 안 보내요 (꺼졌거나 로그인 화면)';
-  CONNS = S.conns || [];
+  CONNS = S.conns || []; teams();
   const g = CONNS.filter(x => x.ok === true).length, b = CONNS.filter(x => x.ok === false), n = CONNS.filter(x => x.ok == null).length;
   $('sum').innerHTML = CONNS.length ? `연결 ${CONNS.length}곳 중 <b>${g}곳 정상</b>` + (b.length ? ` · <i>문제 ${b.length}곳: ${b.map(x => x.name).join(', ')}</i>` : '') + (n ? ` · 확인 안 됨 ${n}` : '') + (S.connsAt ? `<br><small>${S.connsAt} 확인</small>` : '') : '연결 자료 기다리는 중';
   const r = S.resv;
-  if (r){ $('tR').textContent = `${r.today.length}팀`; $('tRs').textContent = `오늘 예약 ${r.todayPeople}명`; $('tW').textContent = r.warnCount;
-    const night = new Date().getHours() >= 21, rows = night ? r.tomorrow : r.today;
-    $('rh').firstChild.textContent = (night ? '내일' : '오늘') + ' 예약 ';
-    $('rv').innerHTML = rows.length ? rows.slice(0, 8).map(x => `<li class="${x.warn ? 'w' : ''}"><span class="tm">${x.time}</span><span>${x.name} · ${x.people}명</span><span class="rm">${x.rooms}${x.warn ? ' ⚠' : ''}</span></li>`).join('') : '<li>예약 없음</li>';
-    $('ru').textContent = '동기화 ' + ((S.updated || {}).resv || '--:--'); }
+  if (r){ $('tR').textContent = `${r.today.length}팀`; $('tRs').textContent = `오늘 예약 ${r.todayPeople}명`; $('tW').textContent = r.tomorrow.length + '팀'; $('tWs').textContent = '내일 예약 ' + r.tomorrowPeople + '명';
+  }
   if (S.ship) $('tS').textContent = ((S.ship['네이버'] || 0) + (S.ship['자사몰'] || 0) + (S.ship['카카오'] || 0)) + '건';
   if (S.money) $('tM').textContent = won((S.money.live || []).reduce((a, x) => a + (x.today || 0), 0));
   const k = S.mkt || {}, ig = k.instagram || {}, dl = k.daily || [], y = dl[dl.length - 1] || {};
@@ -110,7 +111,11 @@ async function load(){
   $('lights').innerHTML = bad.length ? bad.map(x => `<div class="li no"><i></i>${x.name}<small>${x.note || ''}</small></div>`).join('')
     : '<div class="ok-all">✅ 비서 모두 정상</div>';
 }
-load(); setInterval(load, 30000);
+const TEAMS = [['🛒 판매팀',['스마트스토어','자사몰','카카오 선물','쿠팡']],['📦 배송팀',['CJ대한통운','송장','택배']],['📅 예약팀',['노션 예약','네이버 예약','예약 달력','발주 앱']],['📣 홍보팀',['인스타그램','vidIQ','유튜브','캔바','블로그']],
+  ['💬 응대팀',['손님 글 답글','솔라피','카카오 채널']],['📧 견적팀',['지메일','구글 드라이브']],['💰 재무팀',['매장 포스','온라인 매출','홈택스']],['⚙️ 관리팀',['Apps Script','Firebase','GitHub','아이클라우드','복합기','상주 감시']]];
+function teams(){ const find = k => CONNS.filter(c => String(c.name || '').includes(k) || k.includes(String(c.name || '').slice(0, 4)));
+  $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
+    return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }load(); setInterval(load, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
 /* 빛나는 원 + 연결 지도 (메인 가운데 화면과 같은 생각: 가운데 J.A.R.V.I.S., 둘레에 연결 31곳 — 정상 파랑, 문제 빨강, 확인 안 됨 회색) */
