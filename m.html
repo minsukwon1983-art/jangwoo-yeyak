@@ -18,7 +18,7 @@
 :root{--c:#3fe0ff;--g:#2cffb0;--r:#ff4d6a;--y:#ffc861;--t:#e8fbff;--m:#7fb6cc;--bg:#030b14}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:radial-gradient(120% 70% at 50% 28%,#0a2234 0%,#04101c 55%,#020810 100%) fixed;color:var(--t);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;min-height:100%}
-body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 96px)}
 .top{display:flex;align-items:center;justify-content:space-between}
 .brand{font-weight:800;letter-spacing:.32em;font-size:18px;color:var(--c);text-shadow:0 0 12px rgba(63,224,255,.7)}
 .clock{font-variant-numeric:tabular-nums;font-size:15px;color:var(--m)}
@@ -51,7 +51,7 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .rv li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(6,26,40,.6);font-size:14px}
 .rv .tm{color:var(--c);font-variant-numeric:tabular-nums;width:44px}.rv .rm{margin-left:auto;color:var(--m);font-size:12.5px}.rv li.w .rm{color:var(--y)}
 .say{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,rgba(2,8,16,.96) 30%);display:flex;gap:8px;align-items:center}
-.say input{flex:1;height:50px;border-radius:25px;border:1px solid rgba(63,224,255,.4);background:rgba(6,26,40,.92);color:var(--t);padding:0 18px;font-size:16px;outline:none}
+.say textarea{resize:none;line-height:22px;padding:13px 18px;font-family:inherit;max-height:120px;flex:1;height:50px;border-radius:25px;border:1px solid rgba(63,224,255,.4);background:rgba(6,26,40,.92);color:var(--t);padding:0 18px;font-size:16px;outline:none}
 .mic{width:58px;height:58px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 40% 35%,#7ff0ff,#0a8fb8 60%,#04506e);box-shadow:0 0 18px rgba(63,224,255,.8);font-size:22px;color:#fff}
 .mic.on{background:radial-gradient(circle at 40% 35%,#ffd9e0,#ff4d6a 60%,#8a1026);box-shadow:0 0 22px rgba(255,77,106,.9);animation:pulse 1s infinite}
 .reply{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.9);font-size:15px;line-height:1.6;white-space:pre-wrap}
@@ -77,7 +77,8 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
 <div class="teams" id="teams"></div>
 <div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
-<!-- 12/9 대표 "원격 앱에선 자비스 마이크 빼고" → 말 걸기 줄 없앰 -->
+<!-- 12/9 대표: 마이크 버튼은 빼고, 물어보는 칸은 다시 (아이폰 키보드 🎤 받아쓰기로 말하기) -->
+<div class="say"><textarea id="q" rows="1" placeholder="자비스에게 물어보기 (키보드 🎤로 말해도 돼요)" enterkeyhint="send"></textarea><button class="mic" id="mic" aria-label="보내기">➤</button></div>
 <script>
 const $ = id => document.getElementById(id);
 const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
@@ -108,7 +109,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1209j'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1209k'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -162,7 +163,7 @@ async function ask(text){
     const a = j.reply || j.error || '대답을 못 받았어요.'; $('replyT').textContent = a; talk = 0; speak(a); }
   catch(e){ $('replyT').textContent = '연결이 안 돼요. 잠시 뒤 다시 말씀해 주세요.'; talk = 0; }
 }
-if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter'){ ask($('q').value); $('q').value = ''; $('q').blur(); } });
+if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ask($('q').value); $('q').value = ''; $('q').blur(); } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
 if ($('mic')) $('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
 /* 🔊 켤 때·원격 조종 누를 때 소리 (12/9 대표 "열 때도 원격 조정 열 때도 누르면 부르르르 하고") — 메인 화면 아이언맨 슈트 소리를 줄여 옮김.
