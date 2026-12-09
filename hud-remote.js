@@ -103,7 +103,7 @@
     const u = String(url);
     if (!u.startsWith('/api/')) return real(url, opt);
     try{
-      if (u.startsWith('/api/status')){ await first; if (u.includes('force=1')) await refresh(true); else refresh(false); return json(status()); }
+      if (u.startsWith('/api/status')){ await first; if (u.includes('force=1')){ last.office = 0; await refresh(false); } else refresh(false); return json(status()); }
       if (u.startsWith('/api/show')) return json({ok: true});
       if (u.startsWith('/api/results')){
         const since = Number(new URL(u, location.href).searchParams.get('since') || 0);
