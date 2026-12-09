@@ -12,13 +12,15 @@
   if (h === '127.0.0.1' || h === 'localhost') return;   // 사무실 서버로 열렸으면 원래대로
   const API = 'https://script.google.com/macros/s/AKfycbwPOkSzu48JYIuWm_2B0cKNOdfr_rwQ3VTt1shG05Ew1wMB92dqQj2maYzbq36Mw0-_/exec';
   const q = new URLSearchParams(location.search);
-  if (q.get('k')){ localStorage.setItem('jv_key', q.get('k')); q.delete('k');
+  // 12/9: 휴대폰 홈 화면 앱(m.html)은 사파리와 저장소가 따로라 열쇠를 주소에 남겨 둔다 → 홈 화면에 추가할 때 열쇠가 같이 들어감
+  if (q.get('k') && location.pathname.endsWith('m.html')) localStorage.setItem('jv_key', q.get('k'));
+  else if (q.get('k')){ localStorage.setItem('jv_key', q.get('k')); q.delete('k');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); }
   // 같은 주소(github.io)의 휴대폰 마이크 화면(jw_k)·장우 운영판 임원 링크(jc_k)를 한 번 연 브라우저면 그 열쇠를 같이 쓴다
   const KEY = localStorage.getItem('jv_key') || localStorage.getItem('jw_k') || localStorage.getItem('jc_k') || '';
   window.JV_REMOTE = true;
   // 📱 12/9 대표 '휴대폰에 맞게': 휴대폰으로 hud.html 을 열면 휴대폰 전용 화면(m.html)으로 (?full=1 이면 큰 화면 그대로)
-  if (location.pathname.endsWith('hud.html') && window.top === window.self && !q.has('full') && Math.min(screen.width, screen.height) < 600) { location.replace('m.html'); return; }
+  if (location.pathname.endsWith('hud.html') && window.top === window.self && !q.has('full') && Math.min(screen.width, screen.height) < 600) { const kk = localStorage.getItem('jv_key') || localStorage.getItem('jw_k') || localStorage.getItem('jc_k') || ''; location.replace('m.html' + (kk ? '?k=' + encodeURIComponent(kk) : '')); return; }
   if (!KEY) addEventListener('DOMContentLoaded', () => {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:rgba(40,8,16,.92);border:1px solid #ff4d6a;color:#ffd6dc;padding:14px 22px;font:16px "Malgun Gothic",sans-serif;border-radius:10px;text-align:center;line-height:1.6';
