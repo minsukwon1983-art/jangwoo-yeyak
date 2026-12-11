@@ -321,6 +321,15 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 .gcard .ft small{display:block;font-size:1.15vh;color:#8fc3d9}
 .gcard .ft b{font-family:'Orbitron','Noto Sans KR';font-size:2vh;color:#fff}
 </style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+<style>
+/* 🌐 12/11 대표 "1번 화면도 3D로" — Vision식 3D 코어 (lib/jv3d.js visionCore) */
+#gl1{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+body.jv3d #bg{display:none}
+body.jv3d{background:radial-gradient(120% 90% at 50% 45%,#06142a 0%,#030a16 50%,#010409 100%)}
+.tag3.mini{position:fixed;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font-family:'Share Tech Mono';font-size:1.15vh;letter-spacing:.08em;color:#8fd8ef;text-shadow:0 0 6px rgba(63,224,255,.8);margin:-.6vh 0 0 .5vw}
+.tag3.mini:before{content:'+ ';color:#ff6b7a}
+</style>
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -422,7 +431,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796960111"></script>
+<script src="hud-remote.js?v=1796961327"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -579,7 +588,8 @@ const cv = $('core'), cx = cv.getContext('2d');
 function fit(c){ const r = c.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.round(r.width*d), h = Math.round(r.height*d); if (c.width !== w || c.height !== h){ c.width = w; c.height = h; } }
 let t0 = performance.now(), spin = 0;
 const SPH = []; { const N = 900, ga = Math.PI*(3 - Math.sqrt(5)); for (let i = 0; i < N; i++){ const yy = 1 - i/(N - 1)*2, r = Math.sqrt(1 - yy*yy), th = ga*i; SPH.push([Math.cos(th)*r, yy, Math.sin(th)*r, Math.random()*6.28]); } }
-function drawCore(now){ if (VIEW) return;   // 대기 화면은 아래 새 그림(#sb)이 그림
+function drawCore(now){ if (VIEW) return;
+  if (window.JV3D){ fit(cv); cx.clearRect(0, 0, cv.width, cv.height); requestAnimationFrame(drawCore); return; }   // 3D 코어가 대신 그림 (12/11)   // 대기 화면은 아래 새 그림(#sb)이 그림
   fit(cv); const W = cv.width, H = cv.height, R = Math.min(W, H)/2, x = W/2, y = H/2, t = (now - t0)/1000;
   const speed = MODE === 'think' ? 2.6 : MODE === 'idle' ? .35 : 1; spin += .016*speed;
   const col = MODE === 'listen' ? '44,255,176' : MODE === 'think' ? '255,182,72' : '63,224,255';
@@ -1707,6 +1717,41 @@ function loop(now){ const t = now/1000, dt = Math.min(64, now - last); last = no
   requestAnimationFrame(loop); }
 upd(); requestAnimationFrame(loop);
 })();
+</script>
+<div id="tags1"></div>
+<script type="module">
+import * as J from './lib/jv3d.js';
+const THREE = J.THREE;
+if (!/view=/.test(location.search)) {
+  window.JV3D = true; document.body.classList.add('jv3d');
+  const c = document.createElement('canvas'); c.id = 'gl1'; document.body.prepend(c);
+  const ST = J.stage(c, { bloom: .85, radius: .5, threshold: .12, maxDPR: 1 });
+  const { scene, camera, anim } = ST;
+  camera.position.set(0, 0, 400);
+  anim.push(J.stars(scene, 7000, 1400));
+  const hub = new THREE.Group(); scene.add(hub);
+  const vc = J.visionCore(hub, { r: 100, rings: 13, dust: 11000 });
+  const hr = J.hudRings(hub, camera, { r: 62 });
+  const TAGS = J.tagLayer(document.getElementById('tags1'), camera);
+  function place() { const el = document.getElementById('core'); if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+    const H = 2 * 400 * Math.tan(camera.fov * Math.PI / 360), px = H / innerHeight;
+    hub.position.set((r.left + r.width / 2 - innerWidth / 2) * px, -(r.top + r.height / 2 - innerHeight / 2) * px, 0);
+    hub.scale.setScalar((Math.min(r.width, r.height) / 2 * px) / 128); }
+  place(); addEventListener('resize', place); setInterval(place, 2000);
+  // 고리 위 작은 글씨 = 실제 연결된 프로그램 이름
+  let built = false;
+  async function tags() { if (built) return; try { const s = await (await fetch('/api/status', { cache: 'no-store' })).json(); const C = s.conns || []; if (!C.length) return; built = true;
+    const RR = [...vc.R].sort((a, b) => b.rr - a.rr).slice(0, 6);
+    C.slice(0, 12).forEach((x, i) => { const it = RR[i % RR.length], o = new THREE.Object3D(), a = i * 2.4; o.position.set(Math.cos(a) * it.rr, Math.sin(a) * it.rr * it.ell, 0); it.g.add(o);
+      TAGS.add(o, String(x.name).replace(/[<>&]/g, '') + ' · ' + (x.ok ? 'OK' : 'CHECK'), 'mini'); }); } catch (e) {} }
+  tags(); setInterval(tags, 5000);
+  const COL = { idle: [0x3fe0ff, 0xff4d5e], listen: [0x2cffb0, 0xffffff], think: [0xffb648, 0xff5a3a], speak: [0x7fe9ff, 0xffc27a] };
+  let amp = 0;
+  anim.push(t => { const md = (typeof MODE !== 'undefined' ? MODE : 'idle'), lv = (typeof level !== 'undefined' ? level : 0);
+    const tgt = { idle: .05, listen: .4, think: .5, speak: .7 }[md] ?? .05; amp += (tgt + lv * .6 - amp) * .05;
+    const cc = COL[md] || COL.idle; vc.tick(t, amp, cc[0], cc[1]); hr.tick(t, amp);
+    hub.rotation.y = Math.sin(t * .09) * .35; hub.rotation.x = Math.sin(t * .06) * .12; ST.bloom.strength = .8 + amp * .5; TAGS.tick(); });
+}
 </script>
 </body>
 </html>
