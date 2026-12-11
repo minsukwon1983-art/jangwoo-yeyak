@@ -503,7 +503,7 @@ body.jv3d .right .panel{animation-delay:-3.5s}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796964489"></script>
+<script src="hud-remote.js?v=1796974195"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -984,7 +984,7 @@ const FX = (() => {
         sweep(1.15, 600, 8400, .7, .03, 'triangle', 1, 3000, 12000);
         noise(1.88, .5, .32, 3500, 60); tone(52, 1.88, 1.4, 'sine', .55, 28); tone(104, 1.88, .6, 'triangle', .2, 50);   // 쿠웅!
         [55, 82.4, 110, 164.8].forEach(f => sweep(1.9, f, f*.98, 1.8, .07, 'sawtooth', 3, 1200, 250)); }   // 브아앙 (영화 예고편 금관)
-      setTimeout(() => { try{ if (!VOICE_OFF){ const v = new Audio('jarvis_welcome.mp3'); v.volume = 1; v.play(); } }catch(e){} }, 2350);   // 🗣 "Welcome back, sir. All systems are now online."   // 🗣 "Jarvis. Online." (영국식 남자 AI 목소리, 실제 배우 목소리 아님)   // 누를 때마다 (2.5초 안에 또 누르면 겹치지 않게)
+      setTimeout(() => { try{ { const v = new Audio('jarvis_welcome.mp3'); v.volume = 1; v.play(); } }catch(e){} }, 2350);   // 🗣 "Welcome back, sir. All systems are now online."   // 🗣 "Jarvis. Online." (영국식 남자 AI 목소리, 실제 배우 목소리 아님)   // 누를 때마다 (2.5초 안에 또 누르면 겹치지 않게)   // 12/11 대표 "심장 누르면 예썰 목소리" → 이 인사만은 VOICE_OFF 와 상관없이
       // 🎵 묵직한 영화 같은 트랩 비트 (직접 만든 곡, 4마디 약 7초) — 목소리 밑으로 깔림
       const at = x => ac.currentTime + x;
       const b808 = (t, f, len) => { const o = ac.createOscillator(), g = ac.createGain(), sh = ac.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++){ const x = i/128 - 1; c[i] = Math.tanh(x*2.2); } sh.curve = c;
@@ -1141,7 +1141,7 @@ function local(c){ const r2 = local2(c); if (r2) return r2;
   return '';
 }
 document.addEventListener('keydown', e => { if (TEXT_ONLY && (typeof VIEW === 'undefined' || !VIEW) && document.activeElement !== $('tb') && (e.key.length === 1 || e.key === 'Process') && !e.ctrlKey && !e.altKey){ typeBox(); return; } if (e.code === 'Space' && !busy){ e.preventDefault(); armed = Date.now() + 8000; setMode('listen'); cap('', '네, 말씀하세요.'); startRec(); } });
-cv.addEventListener('click', () => { if (typeof VIEW === 'undefined' || !VIEW){ const fresh = FX.sting(); if (fresh) fetch('/api/show').catch(() => {}); } if (busy) return; if ($('tb')){ $('tb').focus(); return; } typeBox(); if (analyser){ armed = Date.now() + 8000; startRec(); } });   // 자비스 동그라미 누르면: 음악 + 글 칸 (마이크 있으면 말로도)
+cv.addEventListener('click', () => { if (typeof VIEW === 'undefined' || !VIEW){ const fresh = FX.sting(); if (fresh){ fetch('/api/show').catch(() => {}); bootSeq(); } } if (busy) return; if ($('tb')){ $('tb').focus(); return; } typeBox(); if (analyser){ armed = Date.now() + 8000; startRec(); } });   // 자비스 동그라미 누르면: 음악 + 글 칸 (마이크 있으면 말로도)
 // 마이크가 없을 때: 코어를 누르거나 Enter → 글로 묻기 (등장 음악 + 대답 목소리)
 const TB_PH = '자비스에게 할 말을 쓰고 Enter (예: 오늘 예약 몇 팀이야?)';
 function typeBox(){ if ($('tb')){ $('tb').focus(); return; } if (!TEXT_ONLY){ $('ans').classList.remove('on'); setMode('listen'); } cap('', '');
@@ -1163,6 +1163,9 @@ if (sessionStorage.getItem('hud_auto')) { sessionStorage.removeItem('hud_auto');
 if (/auto=1/.test(location.search)) setTimeout(startHUD, 2500);
 setMode('idle');
 const VIEW = (location.search.match(/view=(\w+)/) || [])[1];
+/* 12/11 대표 "2번 화면 누르면 나오게" → 자비스쇼.ps1 이 show.json 시각을 바꾸면 1번 화면도 두두둥 + 예썰 + 체크 OK */
+if (!VIEW){ let showTs = null; setInterval(async () => { try{ const t = (await (await fetch('./show.json?' + Date.now(), { cache: 'no-store' })).json()).ts;
+  if (showTs !== null && t !== showTs && FX.sting()) bootSeq(); showTs = t; }catch(e){ if (showTs === null) showTs = ''; } }, 1000); }
 if (VIEW){ if (/show=1/.test(location.search)) setTimeout(() => bootSeq(), 50); document.body.classList.add('v-' + VIEW); $('start') && $('start').remove(); window.startRec = () => {}; busy = true; }   // 대기 화면은 보기만 (글 칸·음악 없음)
 
 /* ---------- 자랑 모드 움직임 (2026-11-27 대표 "오르락내리락, 정말 멋지게") ----------
