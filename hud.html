@@ -422,7 +422,7 @@ body.v-core #core,body.v-core #state,body.v-core #tickbar,body.v-core #fx,body.v
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796959354"></script>
+<script src="hud-remote.js?v=1796960111"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1045,8 +1045,8 @@ function local2(c){ const S = window.STAT || {}, now = Date.now(), follow = now 
 function local(c){ const r2 = local2(c); if (r2) return r2;
   if (/몇 시|시간/.test(c) && c.length < 12){ const d = new Date(); return `지금은 ${d.getHours()}시 ${d.getMinutes()}분이에요.`; }
   if (/날씨/.test(c) && window.WX) return `남양주 진접은 ${window.WX}예요.`;
-  if (/안녕|고마워|수고/.test(c) && c.length < 12) return 'Yes, sir. 언제든 불러 주세요.';
-  if (/들리|들려|테스트|시험/.test(c) && c.length < 16) return 'Yes, sir. 잘 들립니다.';   // 12/1 노트북 마이크 시험은 본부로 안 보냄
+  if (/안녕|고마워|수고/.test(c) && c.length < 12) return 'Yes, President. 언제든 불러 주세요.';
+  if (/들리|들려|테스트|시험/.test(c) && c.length < 16) return 'Yes, President. 잘 들립니다.';   // 12/1 노트북 마이크 시험은 본부로 안 보냄
   // 🚫 12/1 대표 "예약 물어본 걸로 4명한테 카톡 가면 안 돼": 예약을 묻기만 하면 화면 자료로 여기서 대답 (빠른 자비스·카톡 안 거침)
   if (/예약|룸|몇 ?팀|손님|자리/.test(c) && !/넣어|잡아|바꿔|변경|취소|추가|등록|옮겨|빼/.test(c)){
     const rv = (window.STAT || {}).resv;
@@ -1512,7 +1512,7 @@ function nodes(t, now, pass){ const L = ST.conns, n = L.length, rx = W*.262, ry 
     c.font = `600 ${fs2}px "Noto Sans KR"`; c.fillStyle = st === 0 ? 'rgba(44,255,176,.95)' : st === 1 ? (Math.floor(now/450) % 2 ? '#ff4d6a' : '#ffb3c0') : 'rgba(150,160,175,.75)'; c.fillText(word + det, tx, ty2);
     c.textBaseline = 'alphabetic'; }); }
 function greetBar(now){ const h = new Date().getHours(), g = h >= 5 && h < 11 ? '좋은 아침입니다' : h < 17 && h >= 11 ? '좋은 오후입니다' : h < 22 && h >= 17 ? '좋은 저녁입니다' : '늦은 밤입니다';
-  const n = ST.conns.length, ok = ST.good.length, txt = `${g}, sir   ·   연결 ${n}곳 중 ${ok}곳 정상   ·   오늘 예약 ${ST.resv}` + (ST.warn ? `   ·   확인할 예약 ${ST.warn}건` : '');
+  const n = ST.conns.length, ok = ST.good.length, txt = `${g}, President   ·   연결 ${n}곳 중 ${ok}곳 정상   ·   오늘 예약 ${ST.resv}` + (ST.warn ? `   ·   확인할 예약 ${ST.warn}건` : '');
   const y = H*.122, a = .75 + .25*Math.sin(now/900); c.font = `700 ${H*.02}px "Noto Sans KR"`; const w = c.measureText(txt).width + 70*d, x = CX - w/2;
   c.fillStyle = 'rgba(4,30,48,.55)'; c.fillRect(x, y - H*.02, w, H*.04); c.strokeStyle = `rgba(63,224,255,${a*.6})`; c.lineWidth = 1.5*d; c.strokeRect(x, y - H*.02, w, H*.04);
   c.fillStyle = `rgba(255,182,72,${a})`; c.fillRect(x, y - H*.02, 4*d, H*.04); c.fillRect(x + w - 4*d, y - H*.02, 4*d, H*.04);
