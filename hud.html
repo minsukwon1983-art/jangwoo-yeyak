@@ -503,7 +503,7 @@ body.jv3d .right .panel{animation-delay:-3.5s}
 <div id="boot" style="display:none"><div class="logo">J.A.R.V.I.S.</div><div class="sub">장우 F&amp;B</div><pre id="bootlog"></pre><div class="bar"><i id="bootbar"></i></div></div>
 <div id="start"><b>J.A.R.V.I.S.</b><span>화면을 한 번 눌러 주세요 — 마이크와 목소리를 켭니다</span></div>
 
-<script src="hud-remote.js?v=1796963869"></script>
+<script src="hud-remote.js?v=1796964489"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -1798,16 +1798,17 @@ upd(); requestAnimationFrame(loop);
 </div>
 <div id="capsbar"><div class="stt" id="capst">● STANDBY · 번호를 누르면 영상이 뜹니다</div></div>
 <script>
-(()=>{const NM=['장우푸드1','장우가든갈매','장우푸드2','장우에프앤비1','장우에프앤비2'],MD=['NVR-08M2P · 8CH','ADT-208N · 8CH','NVR-16M2P · 16CH','NVA-08M84 · 8CH','NVA-16M84 · 16CH'];
+(()=>{// 화면 순서(12/11 대표 "장우갈비 3번으로"): 1 장우푸드1 · 2 장우푸드2 · 3 장우갈비 · 4·5 에프앤비. ID = 캡스 녹화기 목록 순번
+ const NM=['장우푸드1','장우푸드2','장우갈비','장우에프앤비1','장우에프앤비2'],ID=[1,3,2,4,5],MD=['NVR-08M2P · 8CH','NVR-16M2P · 16CH','ADT-208N · 8CH','NVA-08M84 · 8CH','NVA-16M84 · 16CH'];
  const B=document.getElementById('capsbar'),S=document.getElementById('capst'),L=document.getElementById('ccl');
- B.insertAdjacentHTML('beforeend',NM.map((n,i)=>`<b data-n="${i+1}"><span class="no">${i+1}</span><span class="rc">ONLINE</span><span class="nm">${n}</span><span class="md">${MD[i]}</span><i class="bar"></i></b>`).join('')+'<b class="off" data-n="0"><span class="x">⏻</span><span class="t">영상 끄기</span></b>');
- L.innerHTML=NM.map((n,i)=>`<div data-n="${i+1}"><em>0${i+1}</em><span>${n}</span><small>ONLINE</small></div>`).join('');
+ B.insertAdjacentHTML('beforeend',NM.map((n,i)=>`<b data-n="${ID[i]}"><span class="no">${i+1}</span><span class="rc">ONLINE</span><span class="nm">${n}</span><span class="md">${MD[i]}</span><i class="bar"></i></b>`).join('')+'<b class="off" data-n="0"><span class="x">⏻</span><span class="t">영상 끄기</span></b>');
+ L.innerHTML=NM.map((n,i)=>`<div data-n="${ID[i]}"><em>0${i+1}</em><span>${n}</span><small>ONLINE</small></div>`).join('');
  const mark=n=>{B.querySelectorAll('b').forEach(x=>x.classList.toggle('on',+x.dataset.n===n&&n>0));L.querySelectorAll('div').forEach(x=>x.classList.toggle('on',+x.dataset.n===n&&n>0));};
  B.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('b');if(!b)return;const n=+b.dataset.n;mark(n);
-  S.textContent=n?'● '+NM[n-1]+' 연결 중…':'● 영상 끄는 중…';
+  const nm=n?NM[ID.indexOf(n)]:'';S.textContent=n?'● '+nm+' 연결 중…':'● 영상 끄는 중…';
   fetch('/api/caps?n='+n).then(r=>r.json()).then(d=>{const r=d.r||'';
     if(n===0){S.textContent='● STANDBY · 번호를 누르면 영상이 뜹니다';return;}
-    if(r==='shown'){S.textContent='● LIVE · '+NM[n-1];return;}
+    if(r==='shown'){S.textContent='● LIVE · '+nm;return;}
     mark(0);S.textContent=r==='LOGIN'?'● 캡스 로그인 필요 · 왼쪽 창에서 뷰가드ID로 로그인':'● 다시 눌러 주세요';}).catch(()=>{mark(0);S.textContent='● 연결 안 됨';});},true);})();
 </script>
 <div id="tags1"></div>
