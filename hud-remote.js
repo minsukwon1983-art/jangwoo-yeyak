@@ -111,6 +111,18 @@
       }
       if (u.startsWith('/api/ask')){
         const text = (JSON.parse((opt && opt.body) || '{}').text || '').trim();
+        // 12/12 대표 "거짓으로 보고하네": 정상·오류·문제 같은 상태 질문은 빠른 비서가 지어내지 않게, 사무실 상태판의 진짜 점검 결과로만 대답
+        if (/정상|오류|에러|문제|고장|빨간|안\s?되|멈췄|연결\s?상태|점검|확인\s?필요/.test(text) && !text.startsWith('본부')){
+          await first; await refresh(false); const S = status(); const C = S.conns || [];
+          if (C.length){
+            const bad = C.filter(c => c.ok === false), unk = C.filter(c => c.ok == null), ok = C.length - bad.length - unk.length;
+            let r = `${S.connsAt || ''} 점검 기준, ${C.length}곳 중 ${ok}곳 정상입니다.`;
+            r += bad.length ? ` 문제 ${bad.length}곳: ` + bad.map(c => `${c.name}(${c.detail || '확인 필요'})`).join(', ') + '.' : ' 문제 있는 곳은 없습니다.';
+            if (unk.length) r += ` 확인 안 된 곳 ${unk.length}: ` + unk.map(c => c.name).join(', ') + '.';
+            return json({reply: r});
+          }
+          return json({reply: '사무실 점검 결과를 아직 못 받았습니다. 잠시 뒤 다시 물어봐 주세요.'});
+        }
         const hq = text.startsWith('본부');
         let reply = (await post({mode: hq ? 'hq' : '', text: hq ? (text.replace(/^본부[\s,]*/, '') || text) : text})).replace(/\n?#job:\S*/g, '').trim();
         try{ const j = JSON.parse(reply); reply = j.reply || j.text || j.message || reply; }catch(e){}
