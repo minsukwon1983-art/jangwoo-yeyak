@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>장우갈비 가맹 안내</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="장우갈비 가맹 모집 홈페이지 시안 3판. 아이보리 바탕에 스크롤하면 창업주 사진이 커지고, 떠 있는 갈비 접시, 숯불 GIF, 펼쳐지는 40년 연혁 카드, 창업 비용표와 상담 신청이 이어집니다.">
 </head>
 <body style="margin:0">
 <!-- ===== 장우갈비 가맹 위젯 3판 (2026-12-14) — 소개서 밝은 판 + Studio Odle 연출(스크롤 확대·떠 있는 접시·부채꼴 카드) ===== -->
@@ -58,27 +57,21 @@
 #jwfc .hero .facts div{font-size:13px;color:var(--mu)}
 #jwfc .hero .facts b{display:block;font:500 30px/1 var(--en);color:var(--ink);margin-bottom:6px}
 
-/* ② 떠 있는 접시 무대 */
-#jwfc .stage{padding:110px 0 120px;overflow:hidden;transition:background .8s}
-#jwfc .stage .hd{text-align:center}
-#jwfc .stage .hd .k{justify-content:center}
-#jwfc .stage .tabs{display:flex;justify-content:center;gap:6px;margin-top:30px;flex-wrap:wrap}
-#jwfc .stage .tabs button{font:500 15px/1 var(--sn);padding:13px 20px;border:1px solid var(--ln);background:rgba(255,255,255,.6);color:var(--tx2);cursor:pointer;transition:all .3s}
-#jwfc .stage .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#jwfc .stage .box{position:relative;height:min(560px,62vw);margin-top:20px;perspective:1200px}
-#jwfc .stage .big{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;font:italic 500 clamp(90px,17vw,250px)/1 var(--en);letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(169,130,58,.5);white-space:nowrap;pointer-events:none;transition:opacity .5s}
-#jwfc .stage .tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-#jwfc .stage .dish{position:absolute;left:50%;top:50%;width:min(620px,74vw);transform:translate(-50%,-50%) translateZ(60px);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
-#jwfc .stage .dish img{width:100%;filter:drop-shadow(0 40px 40px rgba(60,35,15,.32));animation:jwfl 6s ease-in-out infinite}
-@keyframes jwfl{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
-#jwfc .stage .sh{position:absolute;left:50%;top:calc(50% + min(150px,18vw));width:min(440px,52vw);height:40px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(60,35,15,.22),transparent 70%);animation:jwsh 6s ease-in-out infinite}
-@keyframes jwsh{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(.86);opacity:.7}}
-#jwfc .stage .ig{position:absolute;font:500 15px/1 var(--sn);color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--ln);padding:11px 16px;border-radius:999px;backdrop-filter:blur(6px);white-space:nowrap;transition:transform .6s cubic-bezier(.2,.7,.2,1);box-shadow:0 10px 30px rgba(60,35,15,.08)}
-#jwfc .stage .ig i{font:500 13px/1 var(--en);color:var(--au);margin-right:8px;font-style:normal;letter-spacing:.1em}
-#jwfc .stage .ig.far{filter:blur(1.2px);opacity:.8;font-size:13px}
-#jwfc .stage .desc{text-align:center;margin-top:10px;min-height:60px}
-#jwfc .stage .desc b{display:block;font:500 24px/1.4 var(--sr);color:var(--ink)}
-#jwfc .stage .desc span{display:block;font-size:15.5px;color:var(--tx2);margin-top:6px}
+/* ② 장우의 맛 — 진짜 사진 */
+#jwfc .stage{display:grid;grid-template-columns:1.35fr 1fr;min-height:100vh;background:#fff;border-top:1px solid var(--ln)}
+#jwfc .stage .ph{position:relative;overflow:hidden;min-height:620px}
+#jwfc .stage .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity 1.1s,transform 7s cubic-bezier(.2,.7,.2,1)}
+#jwfc .stage .ph img.on{opacity:1;transform:scale(1)}
+#jwfc .stage .tx{padding:110px 70px 90px 64px;display:flex;flex-direction:column;justify-content:center}
+#jwfc .stage .tabs{margin-top:44px;border-top:1px solid var(--ink)}
+#jwfc .stage .tabs button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:22px 4px;cursor:pointer;font-family:var(--sn);position:relative}
+#jwfc .stage .tabs button i{font:500 15px/1 var(--en);color:var(--au);font-style:normal;letter-spacing:.1em}
+#jwfc .stage .tabs button b{display:inline-block;margin-left:14px;font:400 22px/1.3 var(--sr);color:var(--mu);transition:color .3s}
+#jwfc .stage .tabs button span{display:block;max-height:0;overflow:hidden;font-size:15px;color:var(--tx2);line-height:1.7;margin-left:34px;transition:max-height .5s,margin .5s}
+#jwfc .stage .tabs button.on b{color:var(--ink);font-weight:500}
+#jwfc .stage .tabs button.on span{max-height:60px;margin-top:10px}
+#jwfc .stage .tabs button:after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--rd)}
+#jwfc .stage .tabs button.on:after{width:100%;transition:width 6s linear}
 
 /* ③ 질문 목록 */
 #jwfc .qs{margin-top:46px;border-top:1px solid var(--ink)}
@@ -225,7 +218,7 @@
 #jwfc .lb{position:fixed;inset:0;z-index:9999;background:rgba(10,8,6,.88);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
 #jwfc .lb.on{display:flex}#jwfc .lb img{max-height:90vh;background:#fff}
 
-@media (prefers-reduced-motion:reduce){#jwfc .rv{opacity:1;transform:none;transition:none}#jwfc .stage .dish img,#jwfc .stage .sh{animation:none}}
+@media (prefers-reduced-motion:reduce){#jwfc .rv{opacity:1;transform:none;transition:none}#jwfc .stage .ph img{transition:opacity .3s}}
 @media (max-width:860px){
   #jwfc .pad{padding:80px 0}
   #jwfc .w{padding:0 20px}
@@ -237,11 +230,10 @@
   #jwfc .hero .btns{margin-top:20px}
   #jwfc .hero .btn{min-height:48px;padding:0 20px;font-size:14.5px}
   #jwfc .hero .facts,#jwfc .hero .scr{display:none}
-  #jwfc .stage{padding:80px 0}
-  #jwfc .stage .box{height:92vw}
-  #jwfc .stage .ig{font-size:12px;padding:8px 11px}
-  #jwfc .stage .ig.far{display:none}
-  #jwfc .stage .tabs button{font-size:13.5px;padding:11px 13px}
+  #jwfc .stage{grid-template-columns:1fr;min-height:0}
+  #jwfc .stage .ph{min-height:0;height:78vw}
+  #jwfc .stage .tx{padding:60px 20px 70px}
+  #jwfc .stage .tabs button b{font-size:19px}
   #jwfc .qs a{grid-template-columns:54px 1fr;padding:20px 4px}
   #jwfc .qs a i{font-size:26px}
   #jwfc .qs a span{display:none}
@@ -291,24 +283,23 @@
   <div class="scr">SCROLL</div>
 </div></section>
 
-<!-- ② 떠 있는 접시 -->
-<section class="stage" id="jwstage"><div class="w">
-  <div class="hd rv"><div class="k">The Taste<b>장우의 맛</b></div><h2>공장에서 이 상태로<br><b>매장에 도착합니다</b></h2></div>
-  <div class="tabs rv"><button class="on" data-i="0">양념 소갈비</button><button data-i="1">숙성 · 소분 양념육</button><button data-i="2">생고기 및 특수부위</button></div>
-  <div class="box" id="jwbox">
-    <div class="big" id="jwbig">Galbi</div>
-    <div class="tilt" id="jwtilt">
-      <div class="sh"></div>
-      <div class="dish" id="jwdish"><img src="cut/galbi_plate.png" alt="장우 양념 소갈비"></div>
-      <div class="ig" style="left:6%;top:16%"><i>01</i>원육 손질</div>
-      <div class="ig far" style="left:14%;top:74%"><i>02</i>40년 배합 양념</div>
-      <div class="ig" style="right:7%;top:22%"><i>03</i>숙성</div>
-      <div class="ig far" style="right:14%;top:78%"><i>04</i>소분 포장</div>
-      <div class="ig" style="left:44%;top:2%"><i>05</i>HACCP 공장</div>
+<!-- ② 장우의 맛 — 진짜 사진을 크게, 천천히 다가감 -->
+<section class="stage" id="jwstage">
+  <div class="ph" id="jwph">
+    <img class="on" src="img/galbi_plate.jpg" alt="장우 양념 소갈비">
+    <img src="img/galbi_tray.jpg" alt="숙성·소분한 양념육">
+    <img src="img/beef2.jpg" alt="생고기 및 특수부위">
+  </div>
+  <div class="tx">
+    <div class="k">The Taste<b>장우의 맛</b></div>
+    <h2>공장에서 이 상태로<br><b>매장에 도착합니다</b></h2>
+    <div class="tabs" id="jwtabs">
+      <button class="on" data-i="0"><i>01</i><b>양념 소갈비</b><span>1986년부터 본점에서 쓰는 배합 그대로 재운 대표 갈비</span></button>
+      <button data-i="1"><i>02</i><b>숙성 · 소분 양념육</b><span>공장에서 숙성하고 매장에서 쓰기 좋게 나눠 담아 보냅니다</span></button>
+      <button data-i="2"><i>03</i><b>생고기 및 특수부위</b><span>상권에 맞춰 본사와 함께 정합니다</span></button>
     </div>
   </div>
-  <div class="desc" id="jwdesc"><b>장우 양념 소갈비</b><span>1986년부터 본점에서 쓰는 배합 그대로 재운 대표 갈비</span></div>
-</div></section>
+</section>
 
 <!-- ③ 질문 목록 -->
 <section class="pad"><div class="w">
@@ -479,25 +470,12 @@
     if(fc)fc.style.opacity=1-cl(p/.22,0,1);
     c2.style.opacity=b;c2.style.transform='translateY('+(30*(1-b))+'px)';}
 
-  /* ② 떠 있는 접시 */
-  var D=[{im:'cut/galbi_plate.png',w:'Galbi',bg:'#faf7f1',b:'장우 양념 소갈비',s:'1986년부터 본점에서 쓰는 배합 그대로 재운 대표 갈비'},
-         {im:'cut/galbi_tray.png',w:'Aged',bg:'#f4eee4',b:'숙성 · 소분 양념육',s:'공장에서 숙성하고 매장에서 쓰기 좋게 나눠 담아 보냅니다'},
-         {im:'cut/beef2.png',w:'Prime',bg:'#f6efe9',b:'생고기 및 특수부위',s:'상권에 맞춰 본사와 함께 정합니다'}];
-  var stg=$('#jwstage'),dish=$('#jwdish'),dimg=dish.querySelector('img'),big=$('#jwbig'),desc=$('#jwdesc'),tilt=$('#jwtilt'),box=$('#jwbox');
-  D.forEach(function(d){var i=new Image();i.src=d.im;});
-  $$('#jwstage .tabs button').forEach(function(bt){bt.addEventListener('click',function(){
-    $$('#jwstage .tabs button').forEach(function(x){x.classList.remove('on')});bt.classList.add('on');var d=D[+bt.dataset.i];
-    dish.style.opacity=0;dish.style.transform='translate(-50%,-40%) translateZ(60px) scale(.92)';big.style.opacity=0;
-    setTimeout(function(){dimg.src=d.im;big.textContent=d.w;desc.innerHTML='<b>'+d.b+'</b><span>'+d.s+'</span>';stg.style.background=d.bg;
-      dish.style.opacity=1;dish.style.transform='translate(-50%,-50%) translateZ(60px)';big.style.opacity=1;},380);});});
-  var hov=false;
-  box.addEventListener('mousemove',function(e){hov=true;var r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-    tilt.style.transform='rotateY('+(x*14)+'deg) rotateX('+(-y*10)+'deg)';
-    $$('#jwstage .ig').forEach(function(g){var d=g.classList.contains('far')?-14:22;g.style.transform='translate('+(x*d)+'px,'+(y*d)+'px)';});});
-  box.addEventListener('mouseleave',function(){hov=false;tilt.style.transform='';$$('#jwstage .ig').forEach(function(g){g.style.transform='';});});
-  function stageF(){var r=stg.getBoundingClientRect(),p=cl(1-(r.top+r.height*.3)/innerHeight,0,1);
-    big.style.transform='translateY(-58%) translateX('+((.5-p)*14)+'vw)';
-    if(!hov)tilt.style.transform='rotateX('+((.5-p)*12)+'deg) rotateY('+((p-.5)*10)+'deg)';}
+  /* ② 장우의 맛: 누르면 사진 바뀜, 6초마다 저절로 넘어감 */
+  var tbs=$$('#jwtabs button'),phs=$$('#jwph img'),cur=0,tm;
+  function show(i){cur=i;tbs.forEach(function(b,k){b.classList.toggle('on',k===i)});phs.forEach(function(p,k){p.classList.toggle('on',k===i)});
+    clearTimeout(tm);tm=setTimeout(function(){show((cur+1)%tbs.length)},6000);}
+  tbs.forEach(function(b,k){b.addEventListener('click',function(){show(k)})});show(0);
+  function stageF(){}
 
   /* ③ 질문 사진 */
   var pop=$('#jwqpop'),pim=pop.querySelector('img');
