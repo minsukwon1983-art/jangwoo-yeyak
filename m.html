@@ -108,13 +108,13 @@ async function load(force){
   $('lights').innerHTML = bad.length ? bad.map(x => `<div class="li no"><i></i>${x.name}<small>${x.note || ''}</small></div>`).join('')
     : '<div class="ok-all">✅ 비서 모두 정상</div>';
 }
-const TEAMS = [['🛒 판매팀',['스마트스토어','자사몰','카카오 선물','쿠팡']],['📦 배송팀',['CJ대한통운','송장','택배']],['📅 예약팀',['노션 예약','네이버 예약','예약 달력','발주 앱']],['📣 홍보팀',['인스타그램','vidIQ','유튜브','캔바','블로그']],
-  ['💬 응대팀',['손님 글 답글','솔라피','카카오 채널']],['📧 견적팀',['지메일','구글 드라이브']],['💰 재무팀',['매장 포스','온라인 매출','홈택스']],['⚙️ 관리팀',['Apps Script','Firebase','GitHub','아이클라우드','복합기','상주 감시']]];
+const TEAMS = [['📅 예약팀',['노션 예약','네이버 예약','예약 달력']],['🛒 판매팀',['스마트스토어','자사몰','카카오 선물','쿠팡','CJ대한통운','송장','발주 앱','견적서']],['💬 응대팀',['손님 글 답글','지메일','카카오 채널','솔라피']],['📣 홍보팀',['인스타그램','vidIQ','유튜브','캔바','블로그']],
+  ['💰 재무팀',['매장 포스','온라인 매출','홈택스']],['🤝 가맹팀',['가맹 문의','계약서','가맹 소개서']],['⚙️ 관리팀',['Apps Script','Firebase','GitHub','아이클라우드','복합기','상주 감시']]];   // 12/13 비서팀.md 7팀으로 (가맹팀 넣음, 배송·견적은 판매팀으로)
 function teams(){ const find = k => CONNS.filter(c => String(c.name || '').includes(k) || k.includes(String(c.name || '').slice(0, 4)));
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1212m'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1213m'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
