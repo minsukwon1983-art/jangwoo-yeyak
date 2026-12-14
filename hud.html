@@ -149,7 +149,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <div class="k"><span>LOG</span><b id="k5">—</b><i><s id="g5" style="width:0"></s></i><small id="k5s">오늘 작업 기록</small></div>
 </div>
 
-<script src="hud-remote.js?v=1797227370"></script>
+<script src="hud-remote.js?v=1797290343"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -345,6 +345,59 @@ const GOHIT = [];
 document.addEventListener('click', e => { if (e.target.closest('.gn,button,a,input')) return;
   const dx = e.clientX - innerWidth / 2, dy = e.clientY - innerHeight * .46;
   if (Math.hypot(dx, dy) < innerHeight * 0.24 && window.jvStandbyToggle) jvStandbyToggle(); });
+/* 🖐 12/14 손 모드 v2 (대표 "좋아, 만들어", 기획 docs/자비스HUD/손모드-기획-1214.md)
+   손모드.py 가 카메라로 읽은 손바닥 위치(hand.json)를 0.08초마다 읽어 → 가장 가까운 아이콘에 빛 → 1.2초 멈추면 그 아이콘을 누름.
+   손 모드가 켜져 있으면 아이콘 회전을 멈춤(움직이는 표적은 고르기 어려움). 손을 내리면 바로 멈춤. 마우스는 건드리지 않음. */
+(() => {
+  const st = document.createElement('style'); st.textContent = `
+#hcur{position:fixed;left:0;top:0;width:2vw;height:2vw;margin:-1vw 0 0 -1vw;border-radius:50%;border:2px solid rgba(170,242,255,.95);box-shadow:0 0 1.4vw rgba(63,224,255,.85),inset 0 0 .8vw rgba(63,224,255,.5);pointer-events:none;z-index:9500;opacity:0;transition:opacity .25s}
+.gn.hov .o{border-color:#fff!important;box-shadow:0 0 3vw rgba(160,244,255,1),0 0 7vw rgba(63,224,255,.65),inset 0 0 1.6vw rgba(160,244,255,.8)!important}
+.gn.hov{opacity:1!important;filter:none!important}
+#hring{position:fixed;left:0;top:0;width:8.4vw;height:8.4vw;margin:-4.2vw 0 0 -4.2vw;pointer-events:none;z-index:9400;opacity:0;transition:opacity .2s}
+#hring circle{fill:none;stroke:#c8f7ff;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 5px #3fe0ff)}
+#hmsg{position:fixed;left:50%;bottom:3.5vh;transform:translateX(-50%);font:600 1.05vw 'Malgun Gothic',sans-serif;color:#d6f4ff;letter-spacing:.08vw;z-index:9500;opacity:0;transition:opacity .3s;text-shadow:0 0 .6vw #000;pointer-events:none}`;
+  document.head.appendChild(st);
+  const cur = document.createElement('div'); cur.id = 'hcur'; document.body.appendChild(cur);
+  const ring = document.createElement('div'); ring.id = 'hring';
+  ring.innerHTML = '<svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg>';
+  document.body.appendChild(ring); const arc = ring.querySelector('circle');
+  const msg = document.createElement('div'); msg.id = 'hmsg'; document.body.appendChild(msg);
+  const say = t => { msg.textContent = t; msg.style.opacity = t ? 1 : 0; };
+  const DWELL = 1200;
+  let act = false, tgt = null, cand = null, candN = 0, t0 = 0, cool = 0, busy = false, fired = null;   // 연 아이콘은 손을 옮기거나 내렸다 들어야 다시 열림
+  const setT = n => { if (tgt) tgt.classList.remove('hov'); tgt = n; t0 = Date.now(); fired = null; if (n) n.classList.add('hov'); };
+  const off = () => { setT(null); cand = null; candN = 0; cur.style.opacity = 0; ring.style.opacity = 0; };
+  async function tick() {
+    if (busy) return; busy = true;
+    let j = null; try { j = await (await fetch('./hand.json?' + Date.now(), { cache: 'no-store' })).json(); } catch (e) {}
+    busy = false;
+    const live = j && j.on && Date.now() - j.t < 2000;
+    if (!live) { if (act) { act = false; goHover = false; off(); say(''); } return; }
+    act = true; goHover = true;
+    if (!j.seen) { off(); say('🖐 손 모드 · 손을 들어 주세요'); return; }
+    const x = j.x * innerWidth, y = j.y * innerHeight, dim = j.edge < .06;
+    cur.style.transform = `translate(${x}px,${y}px)`; cur.style.opacity = dim ? .35 : 1;
+    /* 12/14 '원하는 아이콘 안 잡혀' → 자리 맞히기 대신 방향으로 고르기(원형 메뉴): 가운데에서 손을 민 방향의 아이콘. 가운데 근처는 쉼 */
+    const cs = goNodes.map(n => { const r = n.querySelector('.o').getBoundingClientRect(); return [n, r.left + r.width / 2, r.top + r.height / 2]; });
+    const gx = cs.reduce((t, c) => t + c[1], 0) / cs.length, gy = cs.reduce((t, c) => t + c[2], 0) / cs.length;
+    const hx = innerWidth / 2 + (x - innerWidth / 2) * 1.0, hy = innerHeight / 2 + (y - innerHeight / 2) * 1.0;
+    let best = null, bd = 1e9;
+    if (Math.hypot(hx - innerWidth / 2, (hy - innerHeight / 2) * 1.6) > innerHeight * .13) {
+      const ha = Math.atan2((hy - innerHeight / 2) * 1.6, hx - innerWidth / 2);
+      cs.forEach(c => { let d = Math.abs(Math.atan2((c[2] - gy) * 1.6, c[1] - gx) - ha); if (d > Math.PI) d = 2 * Math.PI - d; if (d < bd) { bd = d; best = c[0]; } });
+    }
+    if (best !== tgt) { if (best === cand) candN++; else { cand = best; candN = 1; } if (candN >= 3) setT(best); }
+    if (!tgt) { ring.style.opacity = 0; say(dim ? '카메라 끝이에요 · 손을 안쪽으로' : '🖐 가운데에서 열고 싶은 아이콘 방향으로 손을 미세요'); return; }
+    const r = tgt.querySelector('.o').getBoundingClientRect();
+    ring.style.transform = `translate(${r.left + r.width / 2}px,${r.top + r.height / 2}px)`;
+    if (Date.now() < cool || tgt === fired) { ring.style.opacity = 0; return; }
+    const p = Math.min(1, (Date.now() - t0) / DWELL);
+    ring.style.opacity = dim ? .4 : 1; arc.setAttribute('stroke-dashoffset', (289 * (1 - p)).toFixed(1));
+    say(tgt.querySelector('b').textContent + (p < 1 ? ' · 멈추고 계세요' : ''));
+    if (p >= 1) { const n = tgt; cool = Date.now() + 1500; fired = n; n.dispatchEvent(new MouseEvent('click', { bubbles: true })); say(n.querySelector('b').textContent + ' 열었습니다'); }
+  }
+  setInterval(tick, 80);
+})();
 
 /* ── 진짜 숫자 ── */
 let lastLogN = null;
