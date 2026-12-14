@@ -149,7 +149,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <div class="k"><span>LOG</span><b id="k5">—</b><i><s id="g5" style="width:0"></s></i><small id="k5s">오늘 작업 기록</small></div>
 </div>
 
-<script src="hud-remote.js?v=1797227265"></script>
+<script src="hud-remote.js?v=1797227309"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
@@ -390,5 +390,5 @@ async function load() {
 load(); setInterval(load, 10000);
 document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
-
+<script>(()=>{let S={on:false,t0:0,conns:[]};const pf=window.fetch.bind(window);const J=o=>new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}});const cs=async()=>{try{return (await (await pf("/api/status",{cache:"no-store"})).json()).conns||[]}catch(e){return []}};window.fetch=async(u,o)=>{const x=String(u);if(x.startsWith("./standby.json"))return J(S);if(x.startsWith("/api/show")){const on=!S.on;S={on,t0:Date.now(),conns:on?[]:await cs()};return J({ok:true})}if(x.startsWith("/api/lock/status"))return J({set:true,locked:false});if(x.startsWith("/api/recheck"))return J({conns:await cs()});return pf(u,o)};})();</script><script src="./lib/standby.js?v=20"></script>
 </body></html>
