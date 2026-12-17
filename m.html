@@ -13,12 +13,12 @@
 <link rel="icon" href="jarvis-192.png">
 <link rel="apple-touch-icon" href="jarvis-180.png">
 <title>자비스</title>
-<script src="hud-remote.js?v=1217m"></script>
+<script src="hud-remote.js?v=1218a"></script>
 <style>
 :root{--c:#3fe0ff;--g:#2cffb0;--r:#ff4d6a;--y:#ffc861;--t:#e8fbff;--m:#7fb6cc;--bg:#030b14}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:radial-gradient(120% 70% at 50% 28%,#0a2234 0%,#04101c 55%,#020810 100%) fixed;color:var(--t);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;min-height:100%}
-body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 96px)}
+body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 180px)}
 .top{display:flex;align-items:center;justify-content:space-between}
 .brand{font-weight:800;letter-spacing:.32em;font-size:18px;color:var(--c);text-shadow:0 0 12px rgba(63,224,255,.7)}
 .clock{font-variant-numeric:tabular-nums;font-size:15px;color:var(--m)}
@@ -52,10 +52,15 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 .rv .tm{color:var(--c);font-variant-numeric:tabular-nums;width:44px}.rv .rm{margin-left:auto;color:var(--m);font-size:12.5px}.rv li.w .rm{color:var(--y)}
 .say{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,rgba(2,8,16,.96) 30%);display:flex;gap:8px;align-items:center}
 .say textarea{resize:none;line-height:22px;padding:13px 18px;font-family:inherit;max-height:120px;flex:1;height:50px;border-radius:25px;border:1px solid rgba(63,224,255,.4);background:rgba(6,26,40,.92);color:var(--t);padding:0 18px;font-size:16px;outline:none}
-.meet{width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,205,110,.7);flex:none;background:rgba(40,30,8,.9);font-size:24px;color:#ffd37a}
-.meet.on{background:radial-gradient(circle at 40% 35%,#ffe39a,#d08a00 60%,#6b4200);box-shadow:0 0 22px rgba(255,190,60,.95);animation:mp 1.2s infinite}
+.cam{width:46px;height:46px;border-radius:50%;border:1px solid rgba(63,224,255,.4);flex:none;background:rgba(6,26,40,.92);font-size:20px;color:#bfefff}
+.mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mic.rec{background:radial-gradient(circle at 40% 35%,#ff9aa8,#e0213f 60%,#7a0016);box-shadow:0 0 26px rgba(255,60,90,.95);transform:scale(1.18)}
+.mic.meet{background:radial-gradient(circle at 40% 35%,#ffe39a,#d08a00 60%,#6b4200);box-shadow:0 0 22px rgba(255,190,60,.95);animation:mp 1.2s infinite}
 @keyframes mp{50%{box-shadow:0 0 6px rgba(255,190,60,.4)}}
-#meetst{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 82px);text-align:center;font-size:14px;color:#ffd37a;pointer-events:none}
+#st{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 128px);text-align:center;font-size:15px;font-weight:600;padding:7px 10px;border-radius:14px;pointer-events:none;color:#9fdcff;background:rgba(4,16,28,.85);border:1px solid rgba(63,224,255,.25);transition:.2s}
+#st.rec{color:#fff;background:rgba(150,10,35,.9);border-color:#ff5470}#st.think{color:#ffe08a;border-color:rgba(255,200,97,.6)}#st.speak{color:#bff3ff;border-color:#3fe0ff}
+.chips{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 78px);display:flex;gap:6px;padding:0 12px;overflow-x:auto}
+.chips button{flex:none;border:1px solid rgba(63,224,255,.35);background:rgba(6,26,40,.92);color:#cfefff;border-radius:16px;padding:7px 12px;font-size:14px;font-family:inherit}
 .mic{width:58px;height:58px;border-radius:50%;border:0;flex:none;background:radial-gradient(circle at 40% 35%,#7ff0ff,#0a8fb8 60%,#04506e);box-shadow:0 0 18px rgba(63,224,255,.8);font-size:22px;color:#fff}
 .mic.on{background:radial-gradient(circle at 40% 35%,#ffd9e0,#ff4d6a 60%,#8a1026);box-shadow:0 0 22px rgba(255,77,106,.9);animation:pulse 1s infinite}
 .chat{display:flex;flex-direction:column;gap:8px}.chat .b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -78,16 +83,19 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <div class="orb"><canvas id="cv"></canvas></div>
 <div class="sum" id="sum">연결 확인 중…</div>
 <a class="remote big" href="rustdesk://7106312">🖐 메인 컴퓨터 원격 조종<small>RustDesk로 바로 열림 · 모니터 아이콘에서 1~4번 골라 크게 보기</small></a>
-<a class="remo<a class="remote" href="https://remotedesktop.google.com/access" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">RustDesk가 안 열리면: 예전 크롬 원격 (비상용)</a>all id="lsum"></small></h3>
+<a class="remote" href="https://remotedesktop.google.com/access" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">RustDesk가 안 열리면: 예전 크롬 원격 (비상용)</a>
+<h3>비서 불빛 <small id="lsum"></small></h3>
 <div class="lights" id="lights"></div>
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
 <div class="teams" id="teams"></div>
 <h3>자비스와 대화 <small id="chatst"></small></h3>
-<div class="chat" id="chat"><div class="b j">무엇이든 물어보세요. 아래 칸을 누르고 키보드 🎤로 말해도 돼요.</div></div>
+<div class="chat" id="chat"><div class="b j">대표님, 메인 자비스와 바로 연결돼 있어요.
+🎙 꾹 누르고 말하기 · 톡 누르면 회의 · 📷 사진도 돼요.</div></div>
 <div class="links"><a href="hud.html?full=1">🛰 메인 화면 크게 보기</a></div>
 <!-- 12/9 대표: 마이크 버튼은 빼고, 물어보는 칸은 다시 (아이폰 키보드 🎤 받아쓰기로 말하기) -->
-<div id="meetst"></div>
-<div class="say"><button class="meet" id="meet" aria-label="말로 회의">🎙</button><textarea id="q" rows="1" placeholder="자비스에게 물어보기 (키보드 🎤로 말해도 돼요)" enterkeyhint="send"></textarea><button class="mic" id="mic" aria-label="보내기">➤</button></div>
+<div id="st">🎙 꾹 누르고 말하기 · 톡 누르면 회의</div>
+<div class="chips"><button data-q="오늘 예약 알려 줘">📅 오늘 예약</button><button data-q="오늘 들어온 주문 알려 줘">📦 오늘 주문</button><button data-q="이번 달 매출 알려 줘">💰 이번 달 매출</button><button id="rd">🖐 원격</button></div>
+<div class="say"><button class="cam" id="cam" aria-label="사진 보내기">📷</button><input type="file" id="pic" accept="image/*" hidden><textarea id="q" rows="1" placeholder="글로 써도 돼요" enterkeyhint="send"></textarea><button class="mic" id="mic" aria-label="꾹 누르고 말하기">🎙</button></div>
 <script>
 const $ = id => document.getElementById(id);
 const won = v => v == null ? '-' : v >= 1e8 ? (v/1e8).toFixed(1) + '억' : v >= 1e4 ? Math.round(v/1e4).toLocaleString() + '만' : v.toLocaleString();
@@ -118,7 +126,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1217m'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1218a'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -181,47 +189,93 @@ async function pollResults(){
   const j = await post('/api/results?since=' + SEEN, {}); if (!j || !j.ok) return;
   if (!SEEN){ SEEN = j.now || Date.now(); localStorage.setItem('jv_seen', SEEN); return; }   // 처음엔 지금부터만
   (j.results || []).forEach(r => { SEEN = Math.max(SEEN, r.at); if (waitB){ waitB.remove(); waitB = null; } pending = Math.max(0, pending - 1);
-    const tx = String(r.text || '').replace(/\n?#job:\S*/g, '').trim(); bubble('j hq', '🧠 ' + tx, true); talk = 1; setTimeout(() => talk = 0, 1500);
-    if (MEET){ meetSt('🔊 자비스가 말하는 중… (버튼 누르면 멈춤)'); speak(tx, () => { if (MEET) listen(); }); } });
+    const tx = String(r.text || '').replace(/\n?#job:\S*/g, '').trim();
+    if (tx.startsWith('🎙')){ bubble('u', tx, true); if (/잘 안 들렸/.test(tx)){ if (waitB){ waitB.remove(); waitB = null; } st(); if (MEET) setTimeout(meetListen, 500); } else waiting(); return; }
+    bubble('j hq', '🧠 ' + tx, true); talk = 1; setTimeout(() => talk = 0, 1500); st();
+    if (MEET){ st('🔊 자비스가 말하는 중…', 'speak'); speak(tx, () => { if (MEET) setTimeout(meetListen, 300); else st(); }); } });
   localStorage.setItem('jv_seen', SEEN);
 }
 setInterval(() => { if (!document.hidden) pollResults(); }, 2500); pollResults();
 setInterval(() => { if (waitB) waitB.querySelector('i').textContent = Math.floor((Date.now() - waitT0)/1000) + '초'; }, 1000);
-async function ask(text){
-  text = text.trim(); if (!text) return;
-  bubble('u', text, true); const th = bubble('j w', '생각 중…'); talk = 1;
-  const j = await post('/api/ask', {text});
-  th.remove(); talk = 0;
-  if (!j){ bubble('j e', '⚠ 인터넷이 잠깐 끊겼어요. 3번 다시 보내 봤는데 안 됐어요. 와이파이를 확인하고 다시 보내 주세요.\n(보낸 말: ' + text + ')', true); return; }
-  const a = String(j.reply || '네, 알겠어요.');
-  bubble('j', a, true);
-  if (/메인 자비스|본부|사무실 컴퓨터|끝나는 대로|알려 드릴게요/.test(a)){ pending++; waitT0 = Date.now(); if (!waitB){ waitB = bubble('j w', ''); } waitB.innerHTML = '🧠 메인 컴퓨터 자비스가 하는 중… <i>0초</i>\n끝나면 여기에 바로 떠요. 화면을 닫아도 카톡으로 알려 드려요.'; }
+/* 💬 보내기 (12/18 새판: 글·녹음·사진 모두 메인 자비스로) */
+function st(t, cls){ const e = $('st'); e.textContent = t || '🎙 꾹 누르고 말하기 · 톡 누르면 회의'; e.className = cls || ''; }
+function waiting(){ pending++; waitT0 = Date.now(); if (!waitB) waitB = bubble('j w', ''); waitB.innerHTML = '🧠 메인 자비스가 하는 중… <i>0초</i>\n끝나면 여기에 바로 떠요.'; st('🧠 메인 자비스가 일하는 중…', 'think'); }
+async function ask(text, extra){
+  text = (text || '').trim(); if (!text && !extra) return;
+  if (text) bubble('u', text, true);
+  st('📤 보내는 중…', 'think');
+  const j = await post('/api/ask', Object.assign({text}, extra || {}));
+  if (!j){ st(); bubble('j e', '⚠ 인터넷이 잠깐 끊겼어요. 와이파이를 확인하고 다시 보내 주세요.' + (text ? '\n(보낸 말: ' + text + ')' : ''), true); if (MEET) setTimeout(meetListen, 800); return; }
+  const a = String(j.reply || '');
+  if (/메인 자비스|본부|사무실 컴퓨터|알려 드릴게요/.test(a)) waiting(); else { st(); if (a) bubble('j', a, true); }
 }
-if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ask($('q').value); $('q').value = ''; $('q').blur(); } });
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
-if ($('mic')) $('mic').onclick = () => { const s = $('q').value; $('q').value = ''; $('q').blur(); ask(s); };   // 12/9 대표: 마이크 끄고 글로만
-/* 🎙 말로 회의 (12/17 대표 "말로하는 기능 넣고 우리 회의하는것처럼")
-   버튼 한 번 → 듣기 → 말이 끝나면 메인 자비스로 → 대답을 목소리로 → 다시 듣기. "회의 끝" 또는 버튼 다시 누르면 끝. */
-let MEET = false, REC = null;
-function meetSt(t){ $('meetst').textContent = t || ''; }
-function listen(){
-  const SRc = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SRc){ meetSt(''); MEET = false; $('meet').classList.remove('on'); bubble('j e', '이 휴대폰 화면에서는 바로 듣기가 안 돼요. 아래 칸을 누르고 키보드 🎤로 말해 주세요.', true); return; }
-  try{ if (REC) REC.abort(); }catch(e){}
-  const r = REC = new SRc(); r.lang = 'ko-KR'; r.interimResults = true; r.continuous = false;
-  let fin = '';
-  r.onresult = e => { let t = ''; for (const x of e.results){ t += x[0].transcript; if (x.isFinal) fin = t; } $('q').value = t; };
-  r.onerror = e => { if (e.error === 'not-allowed'){ MEET = false; $('meet').classList.remove('on'); meetSt(''); bubble('j e', '마이크 허락이 꺼져 있어요. 설정 › Safari › 마이크를 허용해 주세요.', true); } };
-  r.onend = () => { if (REC !== r || !MEET) return; const t = (fin || $('q').value).trim(); $('q').value = '';
-    if (!t){ listen(); return; }
-    if (/회의\s*(끝|종료|마치)/.test(t)){ stopMeet(); bubble('u', t, true); speak('네, 회의 마칠게요.'); return; }
-    meetSt('🧠 메인 자비스가 생각하는 중…'); ask(t); };
-  meetSt('👂 듣고 있어요. 말씀하세요'); try{ r.start(); }catch(e){}
+if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); const v = $('q').value; $('q').value = ''; $('q').blur(); ask(v); mic.textContent = '🎙'; } });
+document.querySelectorAll('.chips [data-q]').forEach(b => b.onclick = () => ask(b.dataset.q));
+$('rd').onclick = () => { FX.link && FX.link(); setTimeout(() => location.href = 'rustdesk://7106312', 400); };
+
+/* 🎙 녹음 (아이폰 홈 화면 앱에서도 되게 휴대폰 받아쓰기 대신 녹음 → 메인 컴퓨터가 글로 바꿈) */
+const mic = $('mic'); let MS = null, MR = null, CH_ = [], AC = null, AN = null, recT0 = 0, cancel = false;
+async function micOpen(){ if (MS && MS.active) return MS; MS = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); return MS; }
+function pickMime(){ for (const m of ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; return ''; }
+async function recStart(){
+  cancel = false; CH_ = [];
+  try{ await micOpen(); }catch(e){ st(); bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); return false; }
+  const m = pickMime(); MR = new MediaRecorder(MS, m ? {mimeType: m} : undefined);
+  MR.ondataavailable = e => { if (e.data && e.data.size) CH_.push(e.data); };
+  MR.onstop = recSend; MR.start(250); recT0 = Date.now(); return true;
 }
-function stopMeet(){ MEET = false; $('meet').classList.remove('on'); meetSt(''); try{ REC && REC.abort(); }catch(e){} REC = null; }
-$('meet').onclick = () => { if (MEET){ speechSynthesis.cancel(); if (talk){ talk = 0; listen(); return; } stopMeet(); return; }
-  MEET = true; $('meet').classList.add('on'); speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // 아이폰 소리 길 열기
-  bubble('j', '🎙 회의 시작. 말씀하시면 메인 자비스가 대답해요. "회의 끝" 하시면 마칩니다.', true); listen(); };
+function recStop(c){ cancel = !!c; try{ if (MR && MR.state !== 'inactive') MR.stop(); }catch(e){} }
+async function recSend(){
+  const ms = Date.now() - recT0, type = (MR && MR.mimeType) || 'audio/mp4';
+  if (cancel || ms < 600 || !CH_.length){ st(cancel ? '취소했어요' : '너무 짧아요. 꾹 누른 채로 말해 주세요'); setTimeout(() => st(), 1500); if (MEET) setTimeout(meetListen, 600); return; }
+  const blob = new Blob(CH_, {type}); const b64 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+  ask('', {audio: b64, mime: type});
+}
+// 꾹 누르기 = 녹음, 떼면 보냄, 위로 밀면 취소 / 톡 = 회의 모드 / 글이 있으면 보내기
+let downY = 0, downT = 0, holding = false;
+mic.addEventListener('pointerdown', async e => { e.preventDefault(); if ($('q').value.trim()) return;
+  if (MEET){ return; }
+  downY = e.clientY; downT = Date.now(); holding = true;
+  setTimeout(async () => { if (!holding) return; speechSynthesis.cancel(); if (await recStart()){ mic.classList.add('rec'); st('🔴 듣는 중… 손 떼면 보내요 · 위로 밀면 취소', 'rec'); navigator.vibrate && navigator.vibrate(30); } }, 250); });
+mic.addEventListener('pointermove', e => { if (holding && MR && MR.state === 'recording') st(downY - e.clientY > 70 ? '↑ 손 떼면 취소돼요' : '🔴 듣는 중… 손 떼면 보내요 · 위로 밀면 취소', 'rec'); });
+function up(e){ if (!holding) return; holding = false; mic.classList.remove('rec');
+  if (MR && MR.state === 'recording') recStop(downY - e.clientY > 70); }
+mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up);
+mic.addEventListener('click', () => { const v = $('q').value.trim(); if (v){ $('q').value = ''; $('q').blur(); mic.textContent = '🎙'; ask(v); return; }
+  if (Date.now() - downT < 250 || MEET) toggleMeet(); });
+$('q').addEventListener('input', () => mic.textContent = $('q').value.trim() ? '➤' : '🎙');
+
+/* 🗣 회의 모드: 톡 → 말하면 저절로 끝을 알아채 보냄(1.3초 조용) → 대답을 목소리로 → 다시 듣기 */
+let MEET = false, vadT = null;
+async function meetListen(){
+  if (!MEET) return;
+  if (!(await recStart())) return;
+  st('👂 듣고 있어요. 말씀하세요 (톡 = 회의 끝)', 'rec');
+  try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); await AC.resume(); }catch(e){}
+  const src = AC.createMediaStreamSource(MS); AN = AC.createAnalyser(); AN.fftSize = 1024; src.connect(AN);
+  const buf = new Float32Array(AN.fftSize); let spoke = false, quiet0 = 0, t0 = Date.now();
+  clearInterval(vadT); vadT = setInterval(() => { if (!MEET){ clearInterval(vadT); return; }
+    AN.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v*v; const rms = Math.sqrt(s / buf.length);
+    if (rms > 0.035){ spoke = true; quiet0 = 0; } else if (spoke){ quiet0 = quiet0 || Date.now(); }
+    if ((spoke && quiet0 && Date.now() - quiet0 > 1300) || Date.now() - t0 > 45000 || (!spoke && Date.now() - t0 > 20000)){
+      clearInterval(vadT); try{ src.disconnect(); }catch(e){}
+      if (!spoke){ recStop(true); MEET && setTimeout(meetListen, 300); return; }
+      st('📤 보내는 중…', 'think'); recStop(false); }
+  }, 100);
+}
+function toggleMeet(){ if (MEET){ stopMeet(); bubble('j', '회의 마쳤어요.', true); return; }
+  MEET = true; mic.classList.add('meet'); speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // 아이폰 소리 길 열기
+  bubble('j', '🗣 회의 시작. 말씀하시면 메인 자비스가 대답하고 읽어 드려요. 끝내려면 🎙 한 번 톡.', true); meetListen(); }
+function stopMeet(){ MEET = false; clearInterval(vadT); mic.classList.remove('meet'); recStop(true); speechSynthesis.cancel(); st(); }
+
+/* 📷 사진 보내기 (긴 쪽 1280으로 줄여서) */
+$('cam').onclick = () => $('pic').click();
+$('pic').onchange = async () => { const f = $('pic').files[0]; if (!f) return; $('pic').value = '';
+  const img = await createImageBitmap(f).catch(() => null); if (!img){ bubble('j e', '사진을 못 읽었어요.', true); return; }
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', .82); const d = bubble('u', '', true); const im = new Image(); im.src = url; im.style.cssText = 'max-width:100%;border-radius:10px;display:block'; d.appendChild(im);
+  const say = ($('q').value.trim() || '이 사진 봐 줘'); $('q').value = ''; mic.textContent = '🎙';
+  ask(say, {images: [url.split(',')[1]]}); };
 /* 🔊 켤 때·원격 조종 누를 때 소리 (12/9 대표 "열 때도 원격 조정 열 때도 누르면 부르르르 하고") — 메인 화면 아이언맨 슈트 소리를 줄여 옮김.
    아이폰은 화면을 한 번 눌러야 소리가 나서, 켤 때 "눌러서 자비스 켜기" 화면을 한 번 보여 준다. */
 const FX = (() => { let ac, master;

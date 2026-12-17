@@ -110,7 +110,7 @@
         try{ return json(JSON.parse(await post({type: 'jvresults', since}))); }catch(e){ return json({ok: false}); }
       }
       if (u.startsWith('/api/ask')){
-        const text = (JSON.parse((opt && opt.body) || '{}').text || '').trim();
+        const B = JSON.parse((opt && opt.body) || '{}'); const text = (B.text || '').trim();
         // 12/12 대표 "거짓으로 보고하네": 정상·오류·문제 같은 상태 질문은 빠른 비서가 지어내지 않게, 사무실 상태판의 진짜 점검 결과로만 대답
         const PHONE = location.pathname.endsWith('m.html');   // 12/17 대표: 휴대폰 앱 말은 전부 메인 자비스(메인 컴퓨터 Claude 대화)로
         if (!PHONE && /정상|오류|에러|문제|고장|빨간|안\s?되|멈췄|연결\s?상태|점검|확인\s?필요/.test(text) && !text.startsWith('본부')){
@@ -125,7 +125,7 @@
           return json({reply: '사무실 점검 결과를 아직 못 받았습니다. 잠시 뒤 다시 물어봐 주세요.'});
         }
         const hq = PHONE || text.startsWith('본부');
-        let reply = (await post({mode: hq ? 'hq' : '', text: hq ? (text.replace(/^본부[\s,]*/, '') || text) : text})).replace(/\n?#job:\S*/g, '').trim();
+        let reply = (await post(Object.assign({mode: hq ? 'hq' : '', text: hq ? (text.replace(/^본부[\s,]*/, '') || text) : text}, PHONE ? {audio: B.audio, mime: B.mime, images: B.images} : {}))).replace(/\n?#job:\S*/g, '').trim();   // 12/18 녹음·사진도
         try{ const j = JSON.parse(reply); reply = j.reply || j.text || j.message || reply; }catch(e){}
         if (PHONE && hq) reply = '🧠 메인 자비스에게 전했어요. 대답이 여기 뜹니다.';
         return json({reply: reply || '네, 알겠어요.'});
