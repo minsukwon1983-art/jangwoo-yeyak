@@ -73,9 +73,8 @@ h3{font-size:13px;color:var(--c);letter-spacing:.08em;margin:18px 2px 8px;displa
 <div class="main" id="main"><div class="dot"></div><div><b id="mainT">메인 컴퓨터 확인 중…</b><small id="mainS">잠시만요</small></div><button class="rf" id="rf" aria-label="새로고침">⟳</button></div>
 <div class="orb"><canvas id="cv"></canvas></div>
 <div class="sum" id="sum">연결 확인 중…</div>
-<a class="remote big" href="https://remotedesktop.google.com/access">🖐 메인 컴퓨터 원격 조종<small>자비스가 막혔을 때 휴대폰으로 메인 컴퓨터를 직접 눌러 주세요</small></a>
-<a class="remote" href="https://apps.apple.com/kr/app/chrome-remote-desktop/id944025852" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">📲 처음이면 여기서 "Chrome 원격 데스크톱" 앱부터 받기 (한 번만)</a>
-<h3>비서 불빛 <small id="lsum"></small></h3>
+<a class="remote big" href="rustdesk://7106312">🖐 메인 컴퓨터 원격 조종<small>RustDesk로 바로 열림 · 모니터 아이콘에서 1~4번 골라 크게 보기</small></a>
+<a class="remo<a class="remote" href="https://remotedesktop.google.com/access" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">RustDesk가 안 열리면: 예전 크롬 원격 (비상용)</a>all id="lsum"></small></h3>
 <div class="lights" id="lights"></div>
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
 <div class="teams" id="teams"></div>
@@ -114,7 +113,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1213m'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1217r'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
