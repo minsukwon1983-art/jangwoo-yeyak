@@ -13,7 +13,7 @@
 <link rel="icon" href="jarvis-192.png">
 <link rel="apple-touch-icon" href="jarvis-180.png">
 <title>자비스</title>
-<script src="hud-remote.js?v=1218a"></script>
+<script src="hud-remote.js?v=1218b"></script>
 <style>
 :root{--c:#3fe0ff;--g:#2cffb0;--r:#ff4d6a;--y:#ffc861;--t:#e8fbff;--m:#7fb6cc;--bg:#030b14}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -126,7 +126,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1218a'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1218b'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -192,11 +192,20 @@ async function pollResults(){
     const tx = String(r.text || '').replace(/\n?#job:\S*/g, '').trim();
     if (tx.startsWith('🎙')){ bubble('u', tx, true); if (/잘 안 들렸/.test(tx)){ if (waitB){ waitB.remove(); waitB = null; } st(); if (MEET) setTimeout(meetListen, 500); } else waiting(); return; }
     bubble('j hq', '🧠 ' + tx, true); talk = 1; setTimeout(() => talk = 0, 1500); st();
-    if (MEET){ st('🔊 자비스가 말하는 중…', 'speak'); speak(tx, () => { if (MEET) setTimeout(meetListen, 300); else st(); }); } });
+    if (MEET) sayVoice(r.id); });
   localStorage.setItem('jv_seen', SEEN);
 }
 setInterval(() => { if (!document.hidden) pollResults(); }, 2500); pollResults();
 setInterval(() => { if (waitB) waitB.querySelector('i').textContent = Math.floor((Date.now() - waitT0)/1000) + '초'; }, 1000);
+/* 🔊 회의 목소리 = 메인 자비스가 만든 남자 목소리(Charon) 한마디만. 없으면 안 읽고 바로 다시 듣기 (여자 목소리 안 씀) */
+const AU = new Audio(); AU.playsInline = true;
+async function sayVoice(id){
+  let d = null; for (let i = 0; i < 3 && !d; i++){ const j = id ? await post('/api/blob?k=tts_' + id, {}) : null; d = j && j.ok && j.data; if (!d) await wait(700); }
+  if (!d || !MEET){ st(); if (MEET) setTimeout(meetListen, 300); return; }
+  st('🔊 자비스가 말하는 중…', 'speak'); talk = 1;
+  AU.onended = AU.onerror = () => { talk = 0; st(); if (MEET) setTimeout(meetListen, 300); };
+  AU.src = 'data:audio/mpeg;base64,' + d; AU.play().catch(() => AU.onended());
+}
 /* 💬 보내기 (12/18 새판: 글·녹음·사진 모두 메인 자비스로) */
 function st(t, cls){ const e = $('st'); e.textContent = t || '🎙 꾹 누르고 말하기 · 톡 누르면 회의'; e.className = cls || ''; }
 function waiting(){ pending++; waitT0 = Date.now(); if (!waitB) waitB = bubble('j w', ''); waitB.innerHTML = '🧠 메인 자비스가 하는 중… <i>0초</i>\n끝나면 여기에 바로 떠요.'; st('🧠 메인 자비스가 일하는 중…', 'think'); }
@@ -264,8 +273,8 @@ async function meetListen(){
   }, 100);
 }
 function toggleMeet(){ if (MEET){ stopMeet(); bubble('j', '회의 마쳤어요.', true); return; }
-  MEET = true; mic.classList.add('meet'); speechSynthesis.speak(new SpeechSynthesisUtterance(''));   // 아이폰 소리 길 열기
-  bubble('j', '🗣 회의 시작. 말씀하시면 메인 자비스가 대답하고 읽어 드려요. 끝내려면 🎙 한 번 톡.', true); meetListen(); }
+  MEET = true; mic.classList.add('meet'); AU.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAASDs90hvAAAAAAAAAAAAAAAAAAAA//tQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'; AU.play().catch(()=>{});   // 아이폰 소리 길 열기 (톡 누를 때)
+  bubble('j', '🗣 회의 시작. 끝내려면 🎙 톡.', true); meetListen(); }
 function stopMeet(){ MEET = false; clearInterval(vadT); mic.classList.remove('meet'); recStop(true); speechSynthesis.cancel(); st(); }
 
 /* 📷 사진 보내기 (긴 쪽 1280으로 줄여서) */

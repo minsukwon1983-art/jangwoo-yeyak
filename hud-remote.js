@@ -109,6 +109,10 @@
         const since = Number(new URL(u, location.href).searchParams.get('since') || 0);
         try{ return json(JSON.parse(await post({type: 'jvresults', since}))); }catch(e){ return json({ok: false}); }
       }
+      if (u.startsWith('/api/blob')){   // 🔊 12/18 메인 자비스 남자 목소리 파일
+        const k = new URL(u, location.href).searchParams.get('k') || '';
+        try{ return json(JSON.parse(await post({type: 'jvblob', k}))); }catch(e){ return json({ok: false}); }
+      }
       if (u.startsWith('/api/ask')){
         const B = JSON.parse((opt && opt.body) || '{}'); const text = (B.text || '').trim();
         // 12/12 대표 "거짓으로 보고하네": 정상·오류·문제 같은 상태 질문은 빠른 비서가 지어내지 않게, 사무실 상태판의 진짜 점검 결과로만 대답
