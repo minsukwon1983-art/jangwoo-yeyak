@@ -658,12 +658,6 @@
 
       </div>
     </div>
-    <div class="fan" id="jwfan">
-      <div class="cd"><div class="seal">長</div><div><em>CEO</em><b>박상미</b><span>대표이사</span></div></div>
-      <div class="cd"><div class="seal">宇</div><div><em>COO</em><b>권민수</b><span>운영 총괄</span></div></div>
-      <div class="cd"><div class="seal">長</div><div><em>CPO</em><b>박혜진</b><span>상품 총괄</span></div></div>
-      <div class="cd"><div class="seal">宇</div><div><em>COO</em><b>박상근</b><span>운영 총괄</span></div></div>
-    </div>
   </div>
 </section>
 
@@ -808,7 +802,6 @@
   /* 나타나기 */
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.14});
   $$('.rv').forEach(function(x){io.observe(x);});
-  io.observe($('#jwfan'));
 
   /* 1 약속: 글자가 스크롤 따라 켜짐 */
   var big=$('#jwbig');
