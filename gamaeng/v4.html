@@ -163,21 +163,6 @@
 #jw4 .fam .cd span{display:block;font-size:14px;color:var(--tx2);margin-top:8px}
 
 /* 7 메뉴 — 가운데 무대 (studiodle_ 삼양 사이트 참고: 하나를 크게, 좌우로 넘김) */
-#jw4 .menu{background:#1a1411;color:#fff;overflow:hidden}
-#jw4 .menu .k{color:var(--au2)}#jw4 .menu h2{color:#fff}#jw4 .menu h2 b{color:#f3d79b}
-#jw4 .menu .stage{position:relative;height:clamp(380px,52vw,620px);margin-top:50px}
-#jw4 .menu .sl{position:absolute;left:50%;top:0;height:100%;aspect-ratio:3/4;transform:translateX(-50%) scale(.62);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s;filter:brightness(.45) blur(1px);cursor:pointer}
-#jw4 .menu .sl img{width:100%;height:100%;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.55)}
-#jw4 .menu .sl.c{transform:translateX(-50%) scale(1);opacity:1;filter:none;z-index:3;cursor:default}
-#jw4 .menu .sl.l{transform:translateX(-128%) scale(.7);opacity:1;z-index:2}
-#jw4 .menu .sl.r{transform:translateX(28%) scale(.7);opacity:1;z-index:2}
-#jw4 .menu .nav{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:34px}
-#jw4 .menu .nav button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;font:400 20px/1 var(--sn);cursor:pointer;transition:all .25s}
-#jw4 .menu .nav button:hover{background:#f3d79b;color:var(--ink);border-color:#f3d79b}
-#jw4 .menu .nm{min-width:220px;text-align:center}
-#jw4 .menu .nm em{display:block;font:italic 500 14px/1 var(--en);letter-spacing:.25em;color:#f3d79b}
-#jw4 .menu .nm b{display:block;font:500 clamp(22px,2.4vw,30px)/1.3 var(--sr);margin-top:8px}
-#jw4 .menu .nm span{display:block;font-size:14px;color:rgba(255,255,255,.6);margin-top:4px}
 
 /* 8 처음 함께할 파트너 */
 #jw4 .fit{background:var(--pp2)}
@@ -302,6 +287,44 @@
   #jw4 .pcd{display:none}
 }
 @media (prefers-reduced-motion:reduce){#jw4 .rv{opacity:1;transform:none}#jw4 .promise .big .c{opacity:1}}
+/* 0 첫 화면 = 메뉴 무대 (12/20 대표 "크리에이터들 홈페이지처럼", studiodle_ 삼양 사이트) */
+#jw4 .hero video{filter:blur(6px) brightness(.55);transform:scale(1.06)}
+#jw4 .hero .tint{position:absolute;inset:0;background:radial-gradient(ellipse 55% 70% at 72% 48%,var(--hc,#6a2c14),transparent 70%);opacity:.55;transition:opacity .6s}
+#jw4 .hero .ghost{position:absolute;left:52%;right:0;bottom:4vh;overflow:hidden;text-align:right;padding-right:2vw;font:600 clamp(90px,11vw,180px)/1 var(--en);letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(243,215,155,.22);white-space:nowrap;pointer-events:none;transition:opacity .45s}
+#jw4 .hero .ghost.out{opacity:0}
+#jw4 .hero .in{z-index:4;pointer-events:none}
+#jw4 .hero .in>*{pointer-events:auto}
+#jw4 .hero .in>*{max-width:min(620px,44vw)}
+#jw4 .hero h1{font-size:clamp(40px,5vw,80px)}
+#jw4 .hero .hc{position:absolute;z-index:3;right:clamp(20px,5vw,90px);top:50%;transform:translateY(-50%);width:min(44vw,640px)}
+#jw4 .hero .stage{position:relative;height:clamp(320px,52vh,520px)}
+#jw4 .hero .sl{position:absolute;left:50%;top:0;height:100%;aspect-ratio:3/4;transform:translateX(-50%) scale(.6);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s;filter:brightness(.4) blur(1px);cursor:pointer}
+#jw4 .hero .sl img{width:100%;height:100%;object-fit:cover;border-radius:4px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+#jw4 .hero .sl.c{transform:translateX(-50%) scale(1);opacity:1;filter:none;z-index:3;cursor:default}
+#jw4 .hero .sl.l{transform:translateX(-122%) scale(.72);opacity:1;z-index:2}
+#jw4 .hero .sl.r{transform:translateX(22%) scale(.72);opacity:1;z-index:2}
+#jw4 .hero .nav{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:26px}
+#jw4 .hero .nav button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(14,11,9,.25);color:#fff;font:400 18px/1 var(--sn);cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
+#jw4 .hero .nav button:hover{background:#f3d79b;color:var(--ink);border-color:#f3d79b}
+#jw4 .hero .nm{min-width:200px;text-align:center}
+#jw4 .hero .nm em{display:block;font:italic 500 13px/1 var(--en);letter-spacing:.25em;color:#f3d79b}
+#jw4 .hero .nm b{display:block;font:500 clamp(19px,1.8vw,24px)/1.3 var(--sr);margin-top:8px;color:#fff}
+#jw4 .hero .nm span{display:block;font-size:13px;color:rgba(255,255,255,.62);margin-top:4px}
+@media (max-width:900px){
+  #jw4 .hero{height:auto;min-height:100svh;padding-bottom:40px}
+  #jw4 .hero .in{position:relative;bottom:auto;padding-top:120px}
+  #jw4 .hero .in>*{max-width:none}
+  #jw4 .hero h1{font-size:clamp(36px,10vw,48px)}
+  #jw4 .hero p{font-size:14.5px;line-height:1.75;margin-top:14px}
+  #jw4 .hero .btns{margin-top:22px}
+  #jw4 .hero .hc{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:34px}
+  #jw4 .hero .stage{height:min(62vw,300px)}
+  #jw4 .hero .sl.l{transform:translateX(-132%) scale(.7)}
+  #jw4 .hero .sl.r{transform:translateX(32%) scale(.7)}
+  #jw4 .hero .ghost{left:0;bottom:90px;font-size:30vw;padding-right:0}
+  #jw4 .hero .tint{background:radial-gradient(ellipse 90% 40% at 50% 70%,var(--hc,#6a2c14),transparent 70%)}
+  #jw4 .hero .scr{display:none}
+}
 </style>
 
 <!-- 0 여는 장면 -->
@@ -309,6 +332,8 @@
   <img class="po" src="v/hero.jpg" alt="숯불 위에서 익어 가는 장우 양념갈비">
   <video id="jwv" muted loop playsinline autoplay preload="auto" poster="v/hero.jpg" aria-hidden="true"></video>
   <div class="sh"></div>
+  <div class="tint" id="jwtint"></div>
+  <div class="ghost" id="jwghost" aria-hidden="true">GALBI</div>
   <button type="button" class="snd" id="jwsnd" aria-label="지글 소리 켜기"><i><b></b><b></b><b></b><b></b></i><span>지글 소리 켜기</span></button>
   <div class="top w"><img src="img/galbi-foil.png" alt="장우갈비"><span>FRANCHISE</span></div>
   <div class="in w">
@@ -316,6 +341,15 @@
     <h1><span class="ln"><span><b>40년 갈비</b> 맛을,</span></span><span class="ln"><span>내 가게에서</span></span></h1>
     <p>본점과 같은 양념으로,<br>고기 손질은 본사 HACCP 공장이 합니다.<br>매장은 굽고 손님을 맞으시면 됩니다.</p>
     <div class="btns"><a class="btn p" href="#jw-apply">가맹 상담 신청</a><a class="btn l" href="#jw-apply" data-visit>본점 시식 · 공장 견학</a></div>
+  </div>
+  <div class="hc" id="jwmenu">
+   <div class="stage">
+    <div class="sl" data-n="01 / 04" data-b="장우 양념 소갈비" data-s="40년 양념에 재운 본점 대표 메뉴" data-g="GALBI" data-c="#7a2e14"><img src="img/galbi_plate.jpg" alt="장우 양념 소갈비"></div>
+    <div class="sl" data-n="02 / 04" data-b="한돈 양념구이" data-s="본점에서 오래 사랑받은 돼지 양념구이" data-g="HANDON" data-c="#7a4a12"><img src="img/handon.jpg" alt="한돈 양념구이"></div>
+    <div class="sl" data-n="03 / 04" data-b="소불고기" data-s="같은 양념으로 만든 식사 메뉴" data-g="BULGOGI" data-c="#5e3a1c"><img src="img/bul.jpg" alt="소불고기"></div>
+    <div class="sl" data-n="04 / 04" data-b="생고기 및 특수부위" data-s="공장에서 손질해 보내는 생고기" data-g="BEEF" data-c="#6e1a22"><img src="img/beef2.jpg" alt="생고기 및 특수부위"></div>
+   </div>
+   <div class="nav"><button type="button" data-d="-1" aria-label="이전 메뉴">←</button><div class="nm"><em></em><b></b><span></span></div><button type="button" data-d="1" aria-label="다음 메뉴">→</button></div>
   </div>
   <div class="scr">SCROLL</div>
 </section>
@@ -433,20 +467,6 @@
 </section>
 
 <!-- 7 메뉴 -->
-<section class="menu pad" id="jwmenu">
-  <div class="w">
-    <div class="k">Signature</div>
-    <h2 class="rv">손님이 다시 찾는<br><b>장우의 네 가지</b></h2>
-  </div>
-  <div class="stage">
-    <div class="sl" data-n="No.1" data-b="장우 양념 소갈비" data-s="40년 양념에 재운 본점 대표 메뉴"><img src="img/galbi_plate.jpg" alt="장우 양념 소갈비"></div>
-    <div class="sl" data-n="No.2" data-b="한돈 양념구이" data-s="본점에서 오래 사랑받은 돼지 양념구이"><img src="img/handon.jpg" alt="한돈 양념구이" loading="lazy"></div>
-    <div class="sl" data-n="No.3" data-b="소불고기" data-s="같은 양념으로 만든 식사 메뉴"><img src="img/bul.jpg" alt="소불고기" loading="lazy"></div>
-    <div class="sl" data-n="No.4" data-b="생고기 및 특수부위" data-s="공장에서 손질해 보내는 생고기"><img src="img/beef2.jpg" alt="생고기 및 특수부위" loading="lazy"></div>
-  </div>
-  <div class="nav"><button type="button" data-d="-1" aria-label="이전 메뉴">←</button><div class="nm"><em></em><b></b><span></span></div><button type="button" data-d="1" aria-label="다음 메뉴">→</button></div>
-</section>
-
 <!-- 8 처음 함께할 파트너 -->
 <section class="fit pad">
   <div class="w">
@@ -616,13 +636,15 @@
   /* 7 메뉴 무대 */
   var sls=$$('#jwmenu .sl'),mi=0,nm=$('#jwmenu .nm');
   function mset(i){mi=(i+sls.length)%sls.length;sls.forEach(function(x,k){var d=(k-mi+sls.length)%sls.length;x.className='sl'+(d===0?' c':d===1?' r':d===sls.length-1?' l':'');});
-    var c=sls[mi];nm.querySelector('em').textContent=c.dataset.n;nm.querySelector('b').textContent=c.dataset.b;nm.querySelector('span').textContent=c.dataset.s;}
+    var c=sls[mi];$('#jw0').style.setProperty('--hc',c.dataset.c);var gh=$('#jwghost');gh.classList.add('out');setTimeout(function(){gh.textContent=c.dataset.g;gh.classList.remove('out');},450);nm.querySelector('em').textContent=c.dataset.n;nm.querySelector('b').textContent=c.dataset.b;nm.querySelector('span').textContent=c.dataset.s;}
   $$('#jwmenu .nav button').forEach(function(b){b.onclick=function(){mset(mi+(+b.dataset.d));}});
   sls.forEach(function(x,k){x.onclick=function(){mset(k)}});
   var mx=null,stg=$('#jwmenu .stage');
   stg.addEventListener('touchstart',function(e){mx=e.touches[0].clientX},{passive:true});
   stg.addEventListener('touchend',function(e){if(mx===null)return;var dx=e.changedTouches[0].clientX-mx;if(Math.abs(dx)>40)mset(mi+(dx<0?1:-1));mx=null;});
   mset(0);
+  var auto=setInterval(function(){mset(mi+1)},5000),stop=function(){clearInterval(auto)};
+  $$('#jwmenu .nav button').forEach(function(b){b.addEventListener('click',stop)});stg.addEventListener('touchstart',stop,{passive:true});sls.forEach(function(x){x.addEventListener('click',stop)});
 
   /* 인증서 */
   var lb=$('#jwlb');$$('[data-cert]').forEach(function(b){b.onclick=function(){lb.querySelector('img').src=b.getAttribute('data-cert');lb.classList.add('on');}});lb.onclick=function(){lb.classList.remove('on')};
