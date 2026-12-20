@@ -129,15 +129,18 @@
 
 /* 6 가족 */
 #jw4 .fam{background:var(--pp)}
-#jw4 .fam .fd{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:center;max-width:980px;margin:64px auto 0;text-align:left}
+#jw4 .fam .fd{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:center;max-width:980px;margin:64px auto 0;text-align:left}
 #jw4 .fam .fd .ph{position:relative}
-#jw4 .fam .fd .ph img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;filter:sepia(.18) contrast(1.04);box-shadow:0 30px 70px rgba(40,25,10,.22)}
+#jw4 .fam .fd .ph.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#jw4 .fam .fd .ph.two figure{margin:0}
+#jw4 .fam .fd .ph.two figcaption{margin-top:12px;text-align:center;font:500 14px/1 var(--sr);letter-spacing:.12em;color:var(--ink)}
+#jw4 .fam .fd .ph img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 22%;filter:sepia(.18) contrast(1.04);box-shadow:0 30px 70px rgba(40,25,10,.22)}
 #jw4 .fam .fd .yr{font:italic 500 15px/1 var(--en);letter-spacing:.3em;color:var(--au)}
 #jw4 .fam .fd h3{font:500 clamp(26px,2.8vw,36px)/1.35 var(--sr);margin-top:14px;letter-spacing:-.03em}
 #jw4 .fam .fd p{font-size:16px;line-height:1.9;color:var(--sub,#6b5f55);margin-top:18px}
 #jw4 .fam .fd .gen{display:flex;align-items:center;gap:14px;margin-top:28px;font:500 13px/1 var(--sn);letter-spacing:.2em;color:var(--au)}
 #jw4 .fam .fd .gen:before{content:"";width:40px;height:1px;background:var(--au)}
-@media(max-width:760px){#jw4 .fam .fd{grid-template-columns:1fr;margin-top:44px}#jw4 .fam .fd .ph{max-width:320px}}
+@media(max-width:760px){#jw4 .fam .fd{grid-template-columns:1fr;margin-top:44px}#jw4 .fam .fd .ph{max-width:none}}
 #jw4 .fam .fan{display:flex;justify-content:center;margin-top:70px;perspective:1200px;min-height:330px}
 #jw4 .fam .cd{width:clamp(200px,22vw,250px);height:320px;background:#fff;border:1px solid var(--ln);box-shadow:0 22px 50px rgba(40,25,10,.12);padding:34px 26px;display:flex;flex-direction:column;justify-content:space-between;margin:0 -30px;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),margin 1.1s cubic-bezier(.2,.8,.2,1);transform-origin:50% 120%}
 #jw4 .fam .cd:nth-child(1){transform:rotate(-9deg) translateY(16px)}
@@ -435,8 +438,15 @@
 #jw4 .day2 figure img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 #jw4 .day2 li:hover figure img{transform:scale(1.06)}
 #jw4 .day2 .tx{padding-top:22px}
-#jw4 .day2 time{display:block;font:600 clamp(34px,3.4vw,48px)/1 var(--en);color:#f3d79b}
-#jw4 .day2 li:nth-child(4) time{font-family:var(--sr);font-weight:700;font-size:clamp(26px,2.6vw,36px)}
+#jw4 .day2 time{display:block;font:700 clamp(24px,2.3vw,32px)/1 var(--sr);color:#f3d79b}
+#jw4 .day2 .tl li{transition:opacity .6s}
+#jw4 .day2 .tl.run li{opacity:.38}#jw4 .day2 .tl.run li.act{opacity:1}
+#jw4 .day2 .tl li:before{transition:transform .5s,box-shadow .5s}
+#jw4 .day2 .tl li.act:before{transform:scale(1.7);box-shadow:0 0 18px 6px rgba(243,215,155,.9)}
+#jw4 .day2 .tl li.act figure img{transform:scale(1.05)}
+#jw4 .day2 .cyc{margin-top:44px;display:flex;align-items:center;gap:14px;font:500 clamp(16px,1.5vw,19px)/1.5 var(--sr);color:rgba(244,237,226,.8)}
+#jw4 .day2 .cyc i{font-style:normal;font-size:28px;color:#f3d79b;display:inline-block;animation:jwspin 6s linear infinite}
+
 #jw4 .day2 .tx b{display:block;margin-top:14px;font:500 clamp(18px,1.6vw,21px)/1.45 var(--sr);color:#fff}
 #jw4 .day2 .tx span{display:block;margin-top:10px;font-size:14.5px;line-height:1.75;color:rgba(244,237,226,.66)}
 #jw4 .day2 .note{margin-top:40px;font-size:12.5px;color:rgba(255,255,255,.42)}
@@ -567,8 +577,8 @@
       <div><em>주 3회</em><span>본사 물류가<br>매장까지 갑니다</span></div>
       <div><em>발주 시스템</em><span>품목과 수량만<br>넣으면 주문 끝</span></div>
     </div>
-    <ol class="tl"><li class="rv" style="transition-delay:0.00s"><figure><img loading="lazy" decoding="async" src="img/w/galbi_tray.webp" alt="손질·양념이 끝나 매장에 도착한 장우 갈비"></figure><div class="tx"><time>10:00</time><b>문을 엽니다. 고기는 이미 와 있습니다</b><span>본사 물류가 일주일에 세 번, 손질·양념·숙성·소분까지 끝난 고기를 가져다 드립니다. 새벽에 나와 고기를 다듬지 않아도 됩니다.</span></div></li><li class="rv" style="transition-delay:0.12s"><figure><img loading="lazy" decoding="async" src="v/charcoal.jpg" alt="숯불"></figure><div class="tx"><time>11:30</time><b>숯에 불을 붙이고 점심 장사</b><span>장우의 맛은 숯불에서 끝납니다. 굽는 법은 개점 전 1주일 교육(2인)에서 본점 그대로 배웁니다.</span></div></li><li class="rv" style="transition-delay:0.24s"><figure><img loading="lazy" decoding="async" src="img/w/table2.webp" alt="장우 갈비 상차림"></figure><div class="tx"><time>18:00</time><b>저녁 손님 상에 갈비를 올립니다</b><span>소갈비·한돈·소불고기·생고기 및 특수부위. 상차림 기준은 본사가 정해 드립니다.</span></div></li><li class="rv" style="transition-delay:0.36s"><figure><div class="ph2" aria-label="발주 시스템 화면 예시"><div class="sc"><div class="hd"><i></i>장우 발주<em>다음 물류 날 도착</em></div><div class="rw"><span>돼지양념</span><u>－</u><b>3</b><u>＋</u></div><div class="rw"><span>이동갈비</span><u>－</u><b>2</b><u>＋</u></div><div class="rw"><span>등심</span><u>－</u><b>1</b><u>＋</u></div><div class="rw"><span>갈비탕고기</span><u>－</u><b>2</b><u>＋</u></div><div class="rw"><span>숯</span><u>－</u><b>4</b><u>＋</u></div><div class="go">주문 보내기</div></div><small>발주 시스템 화면 예시</small></div></figure><div class="tx"><time>마감 후</time><b>다음 물량을 주문합니다</b><span>본사 발주 시스템에 품목과 수량을 넣으면 공장으로 바로 들어가고, 다음 물류 날 받습니다. 지금 갈매 직영점이 이렇게 주문합니다.</span></div></li></ol>
-    <p class="note">점심·저녁 시간은 하루 흐름을 보여 드리는 예시입니다.</p>
+    <ol class="tl"><li class="rv" style="transition-delay:0.00s"><figure><img loading="lazy" decoding="async" src="img/w/galbi_tray.webp" alt="손질·양념이 끝나 매장에 도착한 장우 갈비"></figure><div class="tx"><time>오픈</time><b>문을 엽니다. 고기는 이미 와 있습니다</b><span>본사 물류가 일주일에 세 번, 손질·양념·숙성·소분까지 끝난 고기를 가져다 드립니다. 새벽에 나와 고기를 다듬지 않아도 됩니다.</span></div></li><li class="rv" style="transition-delay:0.12s"><figure><img loading="lazy" decoding="async" src="v/charcoal.jpg" alt="숯불"></figure><div class="tx"><time>숯불</time><b>숯에 불을 붙입니다</b><span>장우의 맛은 숯불에서 끝납니다. 굽는 법은 개점 전 1주일 교육(2인)에서 본점 그대로 배웁니다.</span></div></li><li class="rv" style="transition-delay:0.24s"><figure><img loading="lazy" decoding="async" src="img/w/table2.webp" alt="장우 갈비 상차림"></figure><div class="tx"><time>장사</time><b>문 닫을 때까지 손님 상에 갈비를 올립니다</b><span>소갈비·한돈·소불고기·생고기 및 특수부위. 상차림 기준은 본사가 정해 드립니다.</span></div></li><li class="rv" style="transition-delay:0.36s"><figure><div class="ph2" aria-label="발주 시스템 화면 예시"><div class="sc"><div class="hd"><i></i>장우 발주<em>다음 물류 날 도착</em></div><div class="rw"><span>돼지양념</span><u>－</u><b>3</b><u>＋</u></div><div class="rw"><span>이동갈비</span><u>－</u><b>2</b><u>＋</u></div><div class="rw"><span>등심</span><u>－</u><b>1</b><u>＋</u></div><div class="rw"><span>갈비탕고기</span><u>－</u><b>2</b><u>＋</u></div><div class="rw"><span>숯</span><u>－</u><b>4</b><u>＋</u></div><div class="go">주문 보내기</div></div><small>발주 시스템 화면 예시</small></div></figure><div class="tx"><time>주문</time><b>다음 물량을 주문합니다</b><span>본사 발주 시스템에 품목과 수량을 넣으면 공장으로 바로 들어가고, 다음 물류 날 받습니다. 지금 갈매 직영점이 이렇게 주문합니다.</span></div></li></ol>
+    <p class="cyc rv"><i>↻</i>문 닫고 주문하면, 다음 물류 날 고기가 와 있고 다시 10시에 엽니다</p>
   </div>
 </section>
 
@@ -640,7 +650,7 @@
     <div class="k" style="justify-content:center">The Family</div>
     <h2 class="rv">가맹점을 맡기는 곳이 아니라,<br><b>가족이 직접 책임지는 곳</b></h2>
     <div class="fd rv">
-      <div class="ph"><img src="img/w/founder_portrait.webp" alt="창업주 박우신" loading="lazy"></div>
+      <div class="ph two"><figure><img src="img/w/founder_portrait.webp" alt="창업주 박우신" loading="lazy"><figcaption>창업주 박우신</figcaption></figure><figure><img src="img/w/founder_mom.webp" alt="창업주 이진숙" loading="lazy"><figcaption>창업주 이진숙</figcaption></figure></div>
       <div>
         <div class="yr">1986 · 박우신 · 이진숙</div>
         <h3>창업주 두 분이<br>정육점 식당에서 시작했습니다</h3>
@@ -816,6 +826,10 @@
   function bigF(){var r=big.getBoundingClientRect(),p=cl((innerHeight*.85-r.top)/(innerHeight*.55),0,1),n=Math.round(p*cs.length);cs.forEach(function(c,i){c.classList.toggle('on',i<n)});}
 
   /* 2 사장님의 하루 */
+
+  /* 사장님의 하루: 오픈→숯불→장사→주문 계속 돌아감 (12/20 대표 "시간 하지 마, 계속 돌아가야지") */
+  (function(){var tl=document.querySelector('#jwday .tl');if(!tl)return;var li=[].slice.call(tl.children),k=0;tl.classList.add('run');
+    function go(){li.forEach(function(x,j){x.classList.toggle('act',j===k)});k=(k+1)%li.length;}go();setInterval(go,2600);})();
   /* 4 연혁 선 */
   var hist=$('#jwhist .line'),rail=$('#jwrail'),yrs=$$('#jwhist .yr');
   function histF(){var r=hist.getBoundingClientRect(),p=cl((innerHeight*.6-r.top)/r.height,0,1);rail.style.transform='scaleY('+p+')';
