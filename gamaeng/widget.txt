@@ -1060,6 +1060,7 @@
 #jw4 .ph3 .nf{left:auto;right:3%;bottom:auto;top:2.5%}
 
 /* 12/20 대표 휴대폰 점검 고침 */
+@media (max-width:900px){#jw4 .hist .pol.wide{width:112px!important;padding:5px 5px 14px}#jw4 .hist .yr:has(.pol.wide){padding-right:128px}}
 #jw4 .row::before,#jw4 .row::after{content:none!important;display:none!important}
 #jw4 .plate .cl{display:none!important}
 #jw4 .plate .ml{display:grid!important}
@@ -1228,7 +1229,7 @@
     <div class="k" style="justify-content:center">The Family</div>
     <h2 class="rv">가맹점을 맡기는 곳이 아니라,<br><b>가족이 직접 책임지는 곳</b></h2>
     <div class="fd rv">
-      <div class="ph two"><figure><img src="https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/img/w/founder_portrait2.webp" alt="창업주 박우신" loading="lazy"><figcaption>창업주 박우신</figcaption></figure><figure><img src="https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/img/w/founder_mom.webp" alt="창업주 이진숙" loading="lazy"><figcaption>창업주 이진숙</figcaption></figure></div>
+      <div class="ph two"><figure><img src="https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/img/w/founder_portrait3.webp" alt="창업주 박우신" loading="lazy"><figcaption>창업주 박우신</figcaption></figure><figure><img src="https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/img/w/founder_mom.webp" alt="창업주 이진숙" loading="lazy"><figcaption>창업주 이진숙</figcaption></figure></div>
       <div>
         <div class="yr">1986 · 박우신 · 이진숙</div>
         <h3>창업주 두 분이<br>정육점 식당에서 시작했습니다</h3>
