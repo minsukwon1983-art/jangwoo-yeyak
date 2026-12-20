@@ -86,7 +86,7 @@
     if (O) return {resv: ST.resv, ship: O.ship, money: ST.money, mkt: ST.mkt || {},
       updated: Object.assign({}, ST.updated, {ship: (O.updated || {}).ship}),
       lights: (O.lights || []).concat([{name: '사무실 연결', ok: true, note: O.at + ' 기준 · 1분마다'}]),
-      log: O.log || [], sys: O.sys || {cpu: 0, ram: 0, disk: 0}, conns: O.conns || [], connsAt: O.connsAt || '', now: new Date().toISOString()};
+      log: O.log || [], sys: O.sys || {cpu: 0, ram: 0, disk: 0}, conns: O.conns || [], connsAt: O.connsAt || '', gov: O.gov || [], gov2: O.gov2 || [], now: new Date().toISOString()};
     return {resv: ST.resv, ship: null, money: ST.money, mkt: ST.mkt || {}, updated: ST.updated,
       lights: [{name: '원격 보기', ok: !!KEY, note: KEY ? '노트북 · 휴대폰 어디서나' : '열쇠 없음 — 메일의 주소로 여세요'},
                {name: '예약 장부', ok: !!ST.resv, note: '노션 · 2분마다'},
@@ -101,6 +101,10 @@
   }
   window.fetch = async (url, opt) => {
     const u = String(url);
+    // 12/20 노트북 금빛 본부: 팀 보고·회의 상태는 사무실이 맡긴 것으로
+    if (/(^|\/)teams-today\.json/.test(u)) { await first; return json((ST.office || {}).teams || {}); }
+    if (/(^|\/)meeting\.json/.test(u)) { await first; return json((ST.office || {}).meeting || {}); }
+    if (u.startsWith('/api/gov_open')) { const t = new URL(u, location.href).searchParams.get('t'); const g = (((ST.office || {}).gov2) || []).find(x => x.t === t && x.url); if (g) window.open(g.url, '_blank'); return json({ok: !!g}); }
     if (!u.startsWith('/api/')) return real(url, opt);
     try{
       if (u.startsWith('/api/status')){ await first; if (u.includes('force=1')){ last.office = 0; await refresh(false); } else refresh(false); return json(status()); }
