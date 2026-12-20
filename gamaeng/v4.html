@@ -408,8 +408,40 @@
   #jw4 .mq span{font-size:13px;padding:16px 0}
 }
 @media (prefers-reduced-motion:reduce){#jw4 .mq .tr{animation:none}#jw4 .net .ln{stroke-dashoffset:0}#jw4 .net .nd,#jw4 .net .dot{opacity:1}#jw4 .plate .pt{transform:none}#jw4 .plate .cl{opacity:1}}
+
+/* ===== 2026-12-20 트렌드 2차 ===== */
+/* 6 스크롤 진행 줄 (서오릉피자 스크롤 이야기) */
+#jw4 .prog{position:fixed;left:0;top:0;height:3px;width:100%;z-index:90;pointer-events:none}
+#jw4 .prog u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a9321c,#d4b06a);transform-origin:left;transform:scaleX(0)}
+#jw4 .prog i{position:absolute;top:-5px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#f3d79b;box-shadow:0 0 12px 3px rgba(243,215,155,.8),0 0 30px 6px rgba(169,50,28,.5);left:0}
+/* 7 연혁 사진 카드 둥둥 (Delta) */
+#jw4 .hist .pol{transition:transform .2s linear;will-change:transform}
+/* 8 빙글 도는 도장 (Agrumea) */
+#jw4 .seal3{position:absolute;right:18px;top:clamp(50px,7vw,100px);width:clamp(96px,8.3vw,120px);aspect-ratio:1;pointer-events:none}
+#jw4 .seal3 svg{width:100%;height:100%;animation:jwspin 22s linear infinite}
+#jw4 .seal3 text{font:600 8.2px "Cormorant Garamond",serif;letter-spacing:.12em;fill:#d4b06a}
+#jw4 .seal3 b{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(22px,2.4vw,32px)/1 "Noto Serif KR",serif;color:#d4b06a}
+@keyframes jwspin{to{transform:rotate(360deg)}}
+#jw4 .apply{position:relative}
+/* 9 인스타 사진 모음 (Thunderbuns) */
+#jw4 .ig{background:var(--pp2)}
+#jw4 .ig .hd{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+#jw4 .ig .hd a{font:500 15px/1 var(--sn);color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:6px;text-decoration:none}
+#jw4 .ig .gr{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:44px}
+#jw4 .ig .gr a{position:relative;display:block;overflow:hidden;aspect-ratio:1}
+#jw4 .ig .gr img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#jw4 .ig .gr a:hover img{transform:scale(1.07)}
+#jw4 .ig .gr span{position:absolute;left:10px;bottom:10px;font:500 12px/1 var(--sn);color:#fff;background:rgba(14,11,9,.6);padding:6px 8px}
+#jw4 .ig .gr a:nth-child(even){transform:translateY(26px)}
+@media (max-width:900px){
+  #jw4 .ig .gr{grid-template-columns:repeat(3,1fr);gap:6px}
+  #jw4 .ig .gr a:nth-child(even){transform:none}
+  #jw4 .seal3{top:24px;right:12px;width:80px}
+}
+@media (prefers-reduced-motion:reduce){#jw4 .seal3 svg{animation:none}#jw4 .hist .pol{transition:none}}
 </style>
 
+<div class="prog" id="jwprog" aria-hidden="true"><u></u><i></i></div>
 <!-- 0 여는 장면 -->
 <section class="hero" id="jw0">
   <img class="po" src="v/hero.jpg" alt="숯불 위에서 익어 가는 장우 양념갈비">
@@ -675,9 +707,22 @@
   </div>
 </section>
 
+
+<!-- 10-2 인스타 사진 모음 -->
+<section class="ig pad">
+  <div class="w">
+    <div class="hd">
+      <div><div class="k">@jangwoogarden</div><h2 class="rv" style="margin-top:20px">장우의 식탁은<br><b>매일 인스타그램에 올라옵니다</b></h2></div>
+      <a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener">인스타그램에서 더 보기 →</a>
+    </div>
+    <div class="gr rv"><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/beef1.jpg" alt="장우 등심" loading="lazy"><span>등심</span></a><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/beef3.jpg" alt="장우 특수부위" loading="lazy"><span>특수부위</span></a><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/dwaeji.jpg" alt="장우 한돈 양념" loading="lazy"><span>한돈 양념</span></a><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/table1.jpg" alt="장우 숯불 한 상" loading="lazy"><span>숯불 한 상</span></a><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/yukhoe2.jpg" alt="장우 육회비빔밥" loading="lazy"><span>육회비빔밥</span></a><a href="https://www.instagram.com/jangwoogarden/" target="_blank" rel="noopener"><img src="img/naeng1.jpg" alt="장우 냉면" loading="lazy"><span>냉면</span></a></div>
+  </div>
+</section>
+
 <!-- 11 신청 -->
 <section class="apply pad" id="jw-apply">
   <div class="bgw" aria-hidden="true">長宇</div>
+  <div class="seal3" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="jwsc" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#jwsc">SINCE 1986 · JANGWOO GALBI · FRANCHISE · </textPath></text></svg><b>長宇</b></div>
   <div class="w">
     <div class="g">
       <div>
@@ -802,6 +847,19 @@
     document.querySelectorAll('#jwnet svg').forEach(function(s){io2.observe(s);});
     var yb=document.getElementById('jwyb'),hs=document.getElementById('jwhist');
     if(yb&&hs){var tick=function(){var r=hs.getBoundingClientRect(),vh=innerHeight;var p=Math.min(1,Math.max(0,(vh-r.top)/(r.height*0.8)));yb.textContent=Math.round(1986+40*p);};addEventListener('scroll',tick,{passive:true});tick();}
+  })();
+
+  /* 2026-12-20 트렌드 2차: 진행 줄·사진 카드 둥둥 */
+  (function(){
+    var pr=document.getElementById('jwprog'),u=pr&&pr.querySelector('u'),d=pr&&pr.querySelector('i');
+    var pols=[].slice.call(document.querySelectorAll('#jwhist .pol'));
+    var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function f(){
+      var h=document.documentElement.scrollHeight-innerHeight,p=h>0?scrollY/h:0;
+      if(u){u.style.transform='scaleX('+p+')';d.style.left=(p*100)+'%';}
+      if(!rm)pols.forEach(function(el,i){var r=el.getBoundingClientRect(),c=(r.top+r.height/2-innerHeight/2)/innerHeight;el.style.transform='translateY(calc(-50% + '+(c*-40).toFixed(1)+'px)) rotate('+((i%2?-1:1)*(4+c*6)).toFixed(2)+'deg)';});
+    }
+    addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();
   })();
 </script>
 </div>
