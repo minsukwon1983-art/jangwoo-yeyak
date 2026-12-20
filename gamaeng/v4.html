@@ -498,7 +498,6 @@
   <div class="sh"></div>
   <div class="tint" id="jwtint"></div>
   <div class="ghost" id="jwghost" aria-hidden="true">GALBI</div>
-  <button type="button" class="snd" id="jwsnd" aria-label="지글 소리 켜기"><i><b></b><b></b><b></b><b></b></i><span>지글 소리 켜기</span></button>
   <div class="top w"><img src="img/w/galbi-foil.webp" alt="장우갈비"><span>FRANCHISE</span></div>
   <div class="in w">
     <div class="since">Since 1986 · Namyangju</div>
@@ -803,11 +802,6 @@
 
   /* 0 영상: 휴대폰은 세로판 */
   var v=$('#jwv');v.src=mob()?'v/hero_m.mp4':'v/hero.mp4';if(mob())v.poster='v/hero_m.jpg';
-  /* 지글 소리: 브라우저는 소리 자동 재생을 막아서 한 번 눌러야 들림. 첫 화면을 벗어나면 저절로 끔 */
-  var sb=$('#jwsnd'),st=sb.querySelector('span');
-  function snd(on){v.muted=!on;sb.classList.toggle('on',on);st.textContent=on?'소리 끄기':'지글 소리 켜기';sb.setAttribute('aria-label',st.textContent);if(on){v.volume=.85;v.play();}}
-  sb.addEventListener('click',function(){snd(v.muted);});
-  new IntersectionObserver(function(e){if(!e[0].isIntersecting&&!v.muted)snd(false);},{threshold:.25}).observe($('#jw0'));
   var p0=v.play&&v.play();if(p0&&p0.catch)p0.catch(function(){});
 
   /* 나타나기 */
