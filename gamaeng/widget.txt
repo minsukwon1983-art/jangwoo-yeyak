@@ -1060,6 +1060,7 @@
 #jw4 .ph3 .nf{left:auto;right:3%;bottom:auto;top:2.5%}
 
 /* 12/20 대표 휴대폰 점검 고침 */
+#jw4 .hist .yr:has(.pol.wide){padding-right:310px}
 @media (max-width:900px){#jw4 .hist .pol.wide{width:112px!important;padding:5px 5px 14px}#jw4 .hist .yr:has(.pol.wide){padding-right:128px}}
 #jw4 .row::before,#jw4 .row::after{content:none!important;display:none!important}
 #jw4 .plate .cl{display:none!important}
@@ -1376,7 +1377,7 @@
 
   /* 0 영상: 휴대폰은 세로판 */
   var v=$('#jwv');v.src=mob()?'https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/v/hero_m.mp4':'https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/v/hero.mp4';if(mob())v.poster='https://minsukwon1983-art.github.io/jangwoo-yeyak/gamaeng/v/hero_m.jpg';
-  var p0=v.play&&v.play();if(p0&&p0.catch)p0.catch(function(){});
+  v.muted=true;v.volume=0;var p0=v.play&&v.play();if(p0&&p0.catch)p0.catch(function(){});
 
   /* 나타나기 */
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.14});
