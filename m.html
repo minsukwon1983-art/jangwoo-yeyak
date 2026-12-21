@@ -281,17 +281,18 @@ function bubble(cls, text, keep){ const d = document.createElement('div'); d.cla
   d.scrollIntoView({behavior: 'smooth', block: 'end'}); return d; }
 let SEEN = 0, pending = 0, waitB = null, waitT0 = 0;
 async function post(url, body){ for (let i = 0; i < 3; i++){ try{ const r = await fetch(url, {method: 'POST', body: JSON.stringify(body)}); const j = await r.json(); if (!j.error) return j; }catch(e){} await wait(1500 * (i + 1)); } return null; }
+const DONE = new Set();   // 12/21 대표 "두세 번씩 말하고 있어": 느린 요청이 겹쳐 같은 답을 여러 번 읽던 것 → 한 번 읽은 답은 다시 안 읽음
 async function pollResults(){
   const j = await post('/api/results?since=' + SEEN, {}); if (!j || !j.ok) return;
   if (!SEEN){ SEEN = j.now || Date.now(); localStorage.setItem('jv_seen', SEEN); return; }   // 처음엔 지금부터만
-  (j.results || []).forEach(r => { SEEN = Math.max(SEEN, r.at); if (waitB){ waitB.remove(); waitB = null; } pending = Math.max(0, pending - 1);
+  (j.results || []).forEach(r => { const dk = r.id + '|' + r.at; if (DONE.has(dk)) return; DONE.add(dk); SEEN = Math.max(SEEN, r.at); if (waitB){ waitB.remove(); waitB = null; } pending = Math.max(0, pending - 1);
     const raw = String(r.text || ''), sayT = (raw.match(/#say:([^\n]*)/) || [])[1] || '', tx = raw.replace(/\n?#(job:\S*|say:[^\n]*)/g, '').trim();
     if (tx.startsWith('🎙')){ bubble('u', tx, true); if (MEET) $('dtx').textContent = tx; if (/잘 안 들렸/.test(tx)){ if (waitB){ waitB.remove(); waitB = null; } st(); if (MEET) say('again'); } return; }
     const bb = bubble('j hq', tx, true); okCard(bb, tx, r.id); if (!MEET){ talk = 1; setTimeout(() => talk = 0, 1500); st(); }
     if (!pending) $('core').classList.remove('busy'); if (MEET && LIVE) liveRead(sayT || tx.split('\n')[0].slice(0, 90), tx); else if (MEET) say({id: r.id, text: tx}); });
   localStorage.setItem('jv_seen', SEEN);
 }
-(function loop(){ if (!document.hidden) pollResults(); setTimeout(loop, pending ? 1000 : 2500); })();   // 12/18 기다리는 중엔 1초마다
+(async function loop(){ if (!document.hidden) try{ await Promise.race([pollResults(), wait(12000)]); }catch(e){} setTimeout(loop, pending ? 1000 : 2500); })();   // 12/18 기다리는 중엔 1초마다
 setInterval(() => { if (MEET && waitB && !STILL && Date.now() - waitT0 > 60000){ STILL = 1; say('still'); }   // 1분 넘으면 한 번만 알려 줌
   if (waitB) waitB.querySelector('i').textContent = Math.floor((Date.now() - waitT0)/1000) + '초'; }, 1000);
 
