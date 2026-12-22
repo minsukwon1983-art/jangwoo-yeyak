@@ -348,10 +348,10 @@ function drv(t, cls){ if (cls === 'rec' && waitB){ t = '✨ 처리 중 · 더 �
 let ACKN = 0, STILL = 0;
 function waiting(){ $('core').classList.add('busy'); pending++; waitT0 = Date.now(); if (!waitB) waitB = bubble('j w', ''); waitB.innerHTML = '🧠 메인 자비스가 하는 중… <i>0초</i>\n끝나면 여기에 바로 떠요.'; st('🧠 메인 자비스가 일하는 중…', 'think'); }
 async function ask(text, extra){
-  text = (text || '').trim(); if (!text && !extra) return;
+  text = (text || '').trim(); plog('보냄 ' + text.slice(0, 30)); if (!text && !extra) return;
   if (text) bubble('u', text, true);
   st('📤 보내는 중…', 'think');
-  const j = await post('/api/ask', Object.assign({text: teamTag(text)}, extra || {}));
+  const j = await post('/api/ask', Object.assign({text: teamTag(text)}, extra || {})); plog('보냄 결과 ' + (j ? String(j.reply || 'ok').slice(0, 40) : '실패'));
   if (!j){ st(); bubble('j e', '⚠ 인터넷이 잠깐 끊겼어요. 와이파이를 확인하고 다시 보내 주세요.' + (text ? '\n(보낸 말: ' + text + ')' : ''), true); if (MEET) say('net'); return; }
   const a = String(j.reply || '');
   if (/메인 자비스|본부|사무실 컴퓨터|알려 드릴게요/.test(a)){ waiting(); STILL = 0; if (MEET) say('ack' + (1 + (ACKN++ % 2))); } else { st(); if (a) bubble('j', a, true); if (MEET && !LIVE) again(800); }
@@ -427,7 +427,7 @@ let SENDNOW = false;
 $('big').onclick = () => { if (!MEET) toggleMeet(); };
 $('dorb').onclick = () => { if (LIVE){ liveHush(); return; } if (talk){ AU.pause(); SPQ.length = 0; talk = 0; st(); again(200); } else SENDNOW = true; };   // 말하는 중이면 끊고 듣기, 듣는 중이면 바로 보내기
 $('dend').onclick = () => toggleMeet();
-function toggleMeet(){ if (MEET){ stopMeet(); bubble('j', '대화 마쳤어요.', true); return; }
+function toggleMeet(){ plog('원 누름 ' + (MEET ? '끄기' : '켜기') + ' 실시간=' + liveReady()); if (MEET){ stopMeet(); bubble('j', '대화 마쳤어요.', true); return; }
   try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}   // 아이폰은 누른 순간에만 소리 길이 열림
   MEET = true; talk = 0; $('dtx').textContent = ''; drv('마이크 켜는 중…'); awake(); mic.classList.add('meet'); AU.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAASDs90hvAAAAAAAAAAAAAAAAAAAA//tQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'; AU.play().catch(()=>{});   // 아이폰 소리 길 열기 (톡 누를 때)
   SPQ.length = 0; SPOKE = false; if (liveReady()){ liveStart(); return; } micOpen().then(() => say('hello')).catch(() => meetListen()); }
@@ -436,30 +436,35 @@ function stopMeet(){ MEET = false; liveStop(); SPQ.length = 0; SPOKE = false; cl
 /* ⚡ 12/21 대표 "너무 느려, 답을 최대한 빨리" → 휴대폰이 구글 실시간 음성에 직접 붙어 1초 안팎으로 대답.
    통행증(1시간짜리)과 회사 숫자는 메인 컴퓨터가 4분마다 새로 맡김(휴대폰실시간.py). 시키는 일만 메인 자비스로 넘기고 결과가 오면 읽어 줌.
    붙지 못하면 예전 방식(녹음 → 메인)으로 저절로 바뀜. */
+const PL = []; let PLT = 0;   // 12/22 휴대폰 기록: 무엇이 됐고 무엇이 멈췄는지 메인 자비스가 /api/plog 로 봄
+function plog(m){ PL.push(new Date().toTimeString().slice(0, 8) + ' ' + m); if (PL.length > 80) PL.shift(); clearTimeout(PLT); PLT = setTimeout(() => { fetch('/api/plog', {method: 'POST', body: PL.join('\n')}).catch(() => {}); }, 1500); }
+window.addEventListener('error', e => plog('오류 ' + (e.message || '') + ' @' + (e.lineno || '')));
+window.addEventListener('unhandledrejection', e => plog('오류(약속) ' + String(e.reason && (e.reason.message || e.reason)).slice(0, 120)));
 let LIVE = false; const LX = {cfg: null, ws: null, ok: false, node: null, src: null, at: 0, q: [], rq: [], you: '', ai: '', sent: '', sentAt: 0, forwarded: false, hush: false, until: 0, nodes: [], ask: '', fail: 0, heard: 0};
 async function liveFetch(){ if (document.hidden && LX.cfg) return; try{ const j = await (await fetch('/api/blob?k=live')).json(); if (j && j.ok && j.data){ const c = JSON.parse(j.data); if (c.token) LX.cfg = c; } }catch(e){} }
 liveFetch(); setInterval(liveFetch, 120e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) liveFetch(); });
 const liveReady = () => !!(LX.cfg && window.WebSocket && Date.now() - LX.cfg.at < 25*60e3);
-function liveStart(){
+function liveStart(){ plog('실시간 시작 (통행증 ' + Math.round((Date.now() - LX.cfg.at) / 60000) + '분 전)');
   LIVE = true; Object.assign(LX, {q: [], rq: [], you: '', ai: '', ask: '', fail: 0, until: 0, hush: false, handle: '', hist: []}); drv('연결 중…');
   liveOpen();
-  micOpen().then(() => { if (!MEET) return; liveMic(); }).catch(() => { bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); });
+  micOpen().then(() => { if (!MEET) return; liveMic(); }).catch(e => { plog('마이크 실패 ' + (e && e.name)); bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); });
 }
 function liveOpen(){
   const c = LX.cfg; LX.ok = false; try{ LX.ws && (LX.ws.onclose = null, LX.ws.close()); }catch(e){}
   const ws = LX.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(c.token));
   ws.binaryType = 'arraybuffer';
   const tm = setTimeout(() => { if (!LX.ok && LX.ws === ws) liveFail(); }, 6000);
-  ws.onopen = () => { ws.resumed = !!LX.handle; ws.send(JSON.stringify({setup: Object.assign({}, c.setup, {sessionResumption: LX.handle ? {handle: LX.handle} : {}})})); };   // 12/22 끊겨도 앞 대화 이어 붙임
+  ws.onerror = () => plog('연결 오류');
+  ws.onopen = () => { plog('연결 열림'); ws.resumed = !!LX.handle; ws.send(JSON.stringify({setup: Object.assign({}, c.setup, {sessionResumption: LX.handle ? {handle: LX.handle} : {}})})); };   // 12/22 끊겨도 앞 대화 이어 붙임
   ws.onmessage = e => { let j; try{ j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); }catch(x){ return; }
     if (LX.ws !== ws) return;
-    if (j.setupComplete){ clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0;
+    if (j.setupComplete){ plog('준비 끝'); clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0;
       if (!first && LX.hist && LX.hist.length && !ws.resumed){ try{ ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(연결이 잠깐 끊겼다 다시 붙음. 앞에서 나눈 대화 — 기억만 하고 대답하지 말 것)\n' + LX.hist.map(h => '대표: ' + h.you + (h.ai ? '\n자비스: ' + h.ai : '')).join('\n')}]}], turnComplete: false}})); }catch(e){} }   // 12/22 대표 "이전 대화 기록이 없대"
       if (first) liveHello(); liveState(); return; }
     liveMsg(j); };
-  ws.onclose = () => { clearTimeout(tm); if (LX.ws === ws && MEET && LIVE) liveFail(); };
+  ws.onclose = ev => { plog('연결 닫힘 ' + ev.code + ' ' + String(ev.reason || '').slice(0, 80)); clearTimeout(tm); if (LX.ws === ws && MEET && LIVE) liveFail(); };
 }
-async function liveFail(){   // 끊기면 바로 다시, 세 번 안 되면 예전 방식으로
+async function liveFail(){ plog('실패 ' + LX.fail + (document.hidden ? ' (화면 꺼짐)' : ''));   // 끊기면 바로 다시, 세 번 안 되면 예전 방식으로
   if (document.hidden){ LX.ok = false; try{ LX.ws.onclose = null; LX.ws.close(); }catch(e){} return; }   // 화면 꺼짐: 돌아오면 visibilitychange 가 다시 붙임
   if (LX.fail >= 1) LX.handle = '';   // 12/22 이어 붙이기가 안 되면 새 대화로 (앞 대화는 hist 로 넣음)
   LX.ok = false; try{ LX.ws.onclose = null; LX.ws.close(); }catch(e){}
@@ -490,7 +495,7 @@ function liveHush(){ LX.hush = LX.busy; LX.nodes.forEach(o => { try{ o.stop(); }
 function liveRead(line, full){ if (/\?\s*$/.test(line)) { LX.ask = line; LX.askAt = Date.now(); } if (full) $('dtx').textContent = full; LX.rq.push(line); }
 function liveNext(){ const t = LX.rq.shift(); LX.busy = true; LX.reading = true; LX.hush = false; LX.busyAt = Date.now();
   LX.ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(결과) ' + t}]}], turnComplete: true}})); }
-function liveSend(task){ task = String(task || '').trim(); const k = task.replace(/[\s.,?!]/g, ''); if (!k || LX.forwarded || (k === LX.sent && Date.now() - LX.sentAt < 15000)) return;   // 같은 말 두 번 넘기지 않음
+function liveSend(task){ plog('넘김 ' + String(task || '').slice(0, 30)); task = String(task || '').trim(); const k = task.replace(/[\s.,?!]/g, ''); if (!k || LX.forwarded || (k === LX.sent && Date.now() - LX.sentAt < 15000)) return;   // 같은 말 두 번 넘기지 않음
   LX.forwarded = true; LX.sent = k; LX.sentAt = Date.now();
   if (LX.ask && Date.now() - LX.askAt < 180e3 && k.length < 16) task += ' (방금 물은 것: "' + LX.ask + '")'; LX.ask = ''; ask(task); }
 function liveMsg(j){
@@ -503,7 +508,7 @@ function liveMsg(j){
   if (s.modelTurn) (s.modelTurn.parts || []).forEach(p => { if (p.inlineData && p.inlineData.data){ if (LX.acked && !LX.reading && Date.now() - LX.ackedAt < 6000) return; LX.busy = true; LX.busyAt = Date.now(); livePlay(p.inlineData.data); liveState(); } });
   if (s.outputTranscription && s.outputTranscription.text){ LX.ai += s.outputTranscription.text; }
   if (s.interrupted) liveHush();
-  if (s.turnComplete){ const you = LX.you.trim(), ai = LX.ai.trim(), rd = LX.reading; if (!rd && LX.forwarded && ai){ LX.acked = true; LX.ackedAt = Date.now(); }   /* 12/22 대표 '얘기하다가 안 나옴' → 막는 건 6초만 (다음 대답 소리까지 잘리던 것) */   /* '네, 처리하겠습니다'는 한 번만 */ LX.you = LX.ai = ''; LX.busy = false; LX.reading = false; LX.hush = false;
+  if (s.turnComplete){ const you = LX.you.trim(), ai = LX.ai.trim(), rd = LX.reading; plog('턴 끝 들음:"' + you.slice(0, 25) + '" 답:"' + ai.slice(0, 25) + '"' + (rd ? ' (결과 읽기)' : '') + (LX.acked ? ' 막힘' : '')); if (!rd && LX.forwarded && ai){ LX.acked = true; LX.ackedAt = Date.now(); }   /* 12/22 대표 '얘기하다가 안 나옴' → 막는 건 6초만 (다음 대답 소리까지 잘리던 것) */   /* '네, 처리하겠습니다'는 한 번만 */ LX.you = LX.ai = ''; LX.busy = false; LX.reading = false; LX.hush = false;
     if (!rd && (you || ai)){ LX.hist = (LX.hist || []).concat([{you: you.slice(0, 200), ai: ai.slice(0, 200)}]).slice(-8); }
     if (!rd){ if (you && !LX.forwarded) bubble('u', you, true); if (ai && !(LX.acked && LX.ackShown === LX.sentAt)){ if (LX.acked) LX.ackShown = LX.sentAt; bubble('j', ai, true); if (!LX.forwarded) $('dtx').textContent = ai; }
       if (you && !LX.forwarded && /(확인|처리|진행|전달)\s*하겠습니다|알려\s*드리겠/.test(ai)) liveSend(you); }   // 하겠다고만 하고 안 넘겼으면 대표 말을 그대로 넘김

@@ -113,6 +113,9 @@
         const since = Number(new URL(u, location.href).searchParams.get('since') || 0);
         try{ return json(JSON.parse(await post({type: 'jvresults', since}))); }catch(e){ return json({ok: false}); }
       }
+      if (u.startsWith('/api/plog')){   // 12/22 휴대폰 안에서 생긴 일을 메인 자비스가 보게 (원인 찾기용)
+        const B = (opt && opt.body) || ''; try{ await post({type: 'jvblobput', k: 'plog', data: String(B).slice(0, 20000)}); }catch(e){} return json({ok: true});
+      }
       if (u.startsWith('/api/blob')){   // 🔊 12/18 메인 자비스 남자 목소리 파일
         const k = new URL(u, location.href).searchParams.get('k') || '';
         try{ return json(JSON.parse(await post({type: 'jvblob', k}))); }catch(e){ return json({ok: false}); }
