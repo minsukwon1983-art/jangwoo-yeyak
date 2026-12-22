@@ -394,13 +394,14 @@ $('q').addEventListener('input', () => { const t = !!$('q').value.trim(); mic.te
 let MEET = false, vadT = null, againT = null, floor = .008, WL = null;
 function again(ms){ if (LIVE) return; clearTimeout(againT); againT = setTimeout(meetListen, ms); }   // 듣기는 늘 하나만
 async function awake(){ try{ WL = await navigator.wakeLock.request('screen'); }catch(e){} }   // 대화 중 화면 안 꺼지게
-document.addEventListener('visibilitychange', async () => { if (!document.hidden && MEET){ awake();
+document.addEventListener('visibilitychange', async () => { plog(document.hidden ? '앱 나감' : '앱 돌아옴'); if (!document.hidden && MEET){ awake();
   if (LIVE){   // 12/22 아이폰은 화면 잠김·뒤로 가기 뒤 마이크가 꺼짐 → 다시 잡는다
     const dead = !MS || !MS.active || MS.getAudioTracks().some(t => t.readyState === 'ended' || t.muted);
     if (dead){ try{ MS = null; await micOpen(); try{ LX.node && LX.node.disconnect(); LX.src && LX.src.disconnect(); }catch(e){} if (AC && AC.state === 'suspended') await AC.resume(); liveMic(); }
-      catch(e){ drv('마이크가 꺼졌어요 · 원을 다시 눌러 주세요', 'think'); } }
+      catch(e){ plog('마이크 다시 잡기 실패 ' + (e && e.name)); drv('마이크가 꺼졌어요 · 원을 다시 눌러 주세요', 'think'); } }
     else if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
-    if (!LX.ws || LX.ws.readyState > 1 || !LX.ok) liveOpen();
+    if ((!LX.ws || LX.ws.readyState > 1 || !LX.ok) && Date.now() - (LX.openAt || 0) > 2000) liveOpen();
+    setTimeout(() => { if (MEET && LIVE && (!LX.frameAt || Date.now() - LX.frameAt > 1500)){ plog('돌아왔는데 소리 안 들어옴'); drv('원을 한 번 눌러 주세요', 'think'); } }, 2500);
   } else if (!talk) again(500); } });
 async function meetListen(){
   if (!MEET || LIVE || talk || (MR && MR.state === 'recording')) return;
@@ -425,7 +426,8 @@ async function meetListen(){
 }
 let SENDNOW = false;
 $('big').onclick = () => { if (!MEET) toggleMeet(); };
-$('dorb').onclick = () => { if (LIVE){ liveHush(); return; } if (talk){ AU.pause(); SPQ.length = 0; talk = 0; st(); again(200); } else SENDNOW = true; };   // 말하는 중이면 끊고 듣기, 듣는 중이면 바로 보내기
+$('dorb').onclick = () => { if (LIVE && (!LX.frameAt || Date.now() - LX.frameAt > 1500 || !LX.ok)){ plog('멈춤 → 원 눌러 다시 시작'); stopMeet(); toggleMeet(); return; }   /* 12/22 대표 '나갔다 들어오면 멈춰' → 누르면 살아남 */
+  if (LIVE){ liveHush(); return; } if (talk){ AU.pause(); SPQ.length = 0; talk = 0; st(); again(200); } else SENDNOW = true; };   // 말하는 중이면 끊고 듣기, 듣는 중이면 바로 보내기
 $('dend').onclick = () => toggleMeet();
 function toggleMeet(){ plog('원 누름 ' + (MEET ? '끄기' : '켜기') + ' 실시간=' + liveReady()); if (MEET){ stopMeet(); bubble('j', '대화 마쳤어요.', true); return; }
   try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}   // 아이폰은 누른 순간에만 소리 길이 열림
@@ -449,7 +451,7 @@ function liveStart(){ plog('실시간 시작 (통행증 ' + Math.round((Date.now
   liveOpen();
   micOpen().then(() => { if (!MEET) return; liveMic(); }).catch(e => { plog('마이크 실패 ' + (e && e.name)); bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); });
 }
-function liveOpen(){
+function liveOpen(){ LX.openAt = Date.now();
   const c = LX.cfg; LX.ok = false; try{ LX.ws && (LX.ws.onclose = null, LX.ws.close()); }catch(e){}
   const ws = LX.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(c.token));
   ws.binaryType = 'arraybuffer';
@@ -476,7 +478,7 @@ const liveTalking = () => Date.now() < LX.until || (AC && LX.at > AC.currentTime
 function liveMic(){
   LX.src = AC.createMediaStreamSource(MS); LX.node = AC.createScriptProcessor(2048, 1, 1); const z = AC.createGain(); z.gain.value = 0;
   const k = AC.sampleRate / 16000; let rest = new Float32Array(0);
-  LX.node.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); let s = 0; for (const v of x) s += v*v; const rms = Math.sqrt(s / x.length);
+  LX.node.onaudioprocess = e => { LX.frameAt = Date.now(); const x = e.inputBuffer.getChannelData(0); let s = 0; for (const v of x) s += v*v; const rms = Math.sqrt(s / x.length);
     const t = liveTalking(); if (!t) LV = Math.max(LV*.8, Math.min(1, rms*9)); if (t !== LX.was){ LX.was = t; liveState(); }
     if (!LX.ok || !LX.ws || LX.ws.readyState !== 1) return;
     const a = new Float32Array(rest.length + x.length); a.set(rest); a.set(x, rest.length); const n = Math.floor(a.length / k), o = new Int16Array(n);
