@@ -492,7 +492,7 @@ function liveMic(){
     LX.ws.send(JSON.stringify({realtimeInput: {audio: {mimeType: 'audio/pcm;rate=16000', data: btoa(b)}}}));
     if (LX.rq.length && !t && (!LX.busy || Date.now() - LX.busyAt > 15000) && Date.now() - LX.heard > 1500) liveNext(); };
   LX.src.connect(LX.node); LX.node.connect(z); z.connect(AC.destination);
-  setTimeout(() => { if (MEET && LIVE) const tr = MS && MS.getAudioTracks()[0]; plog('마이크 소리 ' + (LX.frameAt && Date.now() - LX.frameAt < 1500 ? '들어옴' : '안 들어옴') + ' (소리 장치 ' + AC.state + ', 마이크 ' + (tr ? tr.readyState + (tr.muted ? '·음소거' : '') : '없음') + ')'); }, 3000);
+  setTimeout(() => { if (MEET && LIVE){ const tr = MS && MS.getAudioTracks()[0]; plog('마이크 소리 ' + (LX.frameAt && Date.now() - LX.frameAt < 1500 ? '들어옴' : '안 들어옴') + ' (소리 장치 ' + AC.state + ', 마이크 ' + (tr ? tr.readyState + (tr.muted ? '·음소거' : '') : '없음') + ')') }; }, 3000);
 }
 function liveState(){ if (!MEET || !LIVE) return; if (liveTalking()){ drv('🔊 자비스', 'speak'); } else drv(LX.ok ? '말씀하세요' : '연결 중…', 'rec'); }
 function livePlay(b64){ if (LX.hush) return; const s = atob(b64), n = s.length >> 1, bf = AC.createBuffer(1, n, 24000), d = bf.getChannelData(0);
