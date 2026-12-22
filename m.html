@@ -393,7 +393,14 @@ $('q').addEventListener('input', () => mic.textContent = $('q').value.trim() ? '
 let MEET = false, vadT = null, againT = null, floor = .008, WL = null;
 function again(ms){ if (LIVE) return; clearTimeout(againT); againT = setTimeout(meetListen, ms); }   // 듣기는 늘 하나만
 async function awake(){ try{ WL = await navigator.wakeLock.request('screen'); }catch(e){} }   // 대화 중 화면 안 꺼지게
-document.addEventListener('visibilitychange', () => { if (!document.hidden && MEET){ awake(); if (LIVE && LX.ws && LX.ws.readyState > 1) liveOpen(); else if (!talk) again(500); } });
+document.addEventListener('visibilitychange', async () => { if (!document.hidden && MEET){ awake();
+  if (LIVE){   // 12/22 아이폰은 화면 잠김·뒤로 가기 뒤 마이크가 꺼짐 → 다시 잡는다
+    const dead = !MS || !MS.active || MS.getAudioTracks().some(t => t.readyState === 'ended' || t.muted);
+    if (dead){ try{ MS = null; await micOpen(); try{ LX.node && LX.node.disconnect(); LX.src && LX.src.disconnect(); }catch(e){} if (AC && AC.state === 'suspended') await AC.resume(); liveMic(); }
+      catch(e){ drv('마이크가 꺼졌어요 · 원을 다시 눌러 주세요', 'think'); } }
+    else if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+    if (LX.ws && LX.ws.readyState > 1) liveOpen();
+  } else if (!talk) again(500); } });
 async function meetListen(){
   if (!MEET || LIVE || talk || (MR && MR.state === 'recording')) return;
   SPOKE = false; if (SPQ.length) return pump();
@@ -433,7 +440,7 @@ async function liveFetch(){ if (document.hidden && LX.cfg) return; try{ const j 
 liveFetch(); setInterval(liveFetch, 120e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) liveFetch(); });
 const liveReady = () => !!(LX.cfg && window.WebSocket && Date.now() - LX.cfg.at < 25*60e3);
 function liveStart(){
-  LIVE = true; Object.assign(LX, {q: [], rq: [], you: '', ai: '', ask: '', fail: 0, until: 0, hush: false}); drv('연결 중…');
+  LIVE = true; Object.assign(LX, {q: [], rq: [], you: '', ai: '', ask: '', fail: 0, until: 0, hush: false, handle: ''}); drv('연결 중…');
   liveOpen();
   micOpen().then(() => { if (!MEET) return; liveMic(); }).catch(() => { bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); });
 }
@@ -442,7 +449,7 @@ function liveOpen(){
   const ws = LX.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(c.token));
   ws.binaryType = 'arraybuffer';
   const tm = setTimeout(() => { if (!LX.ok && LX.ws === ws) liveFail(); }, 6000);
-  ws.onopen = () => ws.send(JSON.stringify({setup: c.setup}));
+  ws.onopen = () => ws.send(JSON.stringify({setup: Object.assign({}, c.setup, {sessionResumption: LX.handle ? {handle: LX.handle} : {}})}));   // 12/22 끊겨도 앞 대화 이어 붙임
   ws.onmessage = e => { let j; try{ j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); }catch(x){ return; }
     if (LX.ws !== ws) return;
     if (j.setupComplete){ clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0; if (first) liveHello(); liveState(); return; }
@@ -450,6 +457,7 @@ function liveOpen(){
   ws.onclose = () => { clearTimeout(tm); if (LX.ws === ws && MEET && LIVE) liveFail(); };
 }
 async function liveFail(){   // 끊기면 바로 다시, 세 번 안 되면 예전 방식으로
+  if (LX.fail >= 1) LX.handle = '';   // 12/22 이어 붙이기가 안 되면 새 대화로
   LX.ok = false; try{ LX.ws.onclose = null; LX.ws.close(); }catch(e){}
   if (++LX.fail <= 3){ drv('다시 연결 중…', 'think'); await wait(LX.fail > 1 ? 1200 : 200); if (LX.fail > 1) await liveFetch(); if (MEET && LIVE) liveOpen(); return; }
   liveStop(); if (MEET){ bubble('j', '실시간 연결이 안 돼 예전 방식으로 바꿨어요.', true); again(200); }
@@ -482,6 +490,7 @@ function liveSend(task){ task = String(task || '').trim(); const k = task.replac
   LX.forwarded = true; LX.sent = k; LX.sentAt = Date.now();
   if (LX.ask && Date.now() - LX.askAt < 180e3 && k.length < 16) task += ' (방금 물은 것: "' + LX.ask + '")'; LX.ask = ''; ask(task); }
 function liveMsg(j){
+  if (j.sessionResumptionUpdate && j.sessionResumptionUpdate.newHandle) LX.handle = j.sessionResumptionUpdate.newHandle;
   if (j.goAway){ LX.fail = 0; liveOpen(); return; }   // 구글이 10분마다 끊기 전 알려 줌 → 새로 붙음
   if (j.toolCall){ const rs = (j.toolCall.functionCalls || []).map(f => { if (f.name === 'send_to_main' && !LX.reading) liveSend((f.args || {}).task); if (f.name === 'end_talk') setTimeout(() => { if (MEET) toggleMeet(); }, 1200);
       return {id: f.id, name: f.name, response: {result: '전달함. 짧은 한마디만 말할 것'}}; }); LX.ws.send(JSON.stringify({toolResponse: {functionResponses: rs}})); }
