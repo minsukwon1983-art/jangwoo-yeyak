@@ -189,7 +189,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1221g'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1222c'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -430,7 +430,7 @@ $('dorb').onclick = () => { if (LIVE && (!LX.frameAt || Date.now() - LX.frameAt 
   if (LIVE){ liveHush(); return; } if (talk){ AU.pause(); SPQ.length = 0; talk = 0; st(); again(200); } else SENDNOW = true; };   // 말하는 중이면 끊고 듣기, 듣는 중이면 바로 보내기
 $('dend').onclick = () => toggleMeet();
 function toggleMeet(){ plog('원 누름 ' + (MEET ? '끄기' : '켜기') + ' 실시간=' + liveReady()); if (MEET){ stopMeet(); bubble('j', '대화 마쳤어요.', true); return; }
-  try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}   // 아이폰은 누른 순간에만 소리 길이 열림
+  try{ if (AC && AC.state !== 'running'){ plog('소리 장치 ' + AC.state + ' → 새로 만듦'); try{ AC.close(); }catch(x){} AC = null; } AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}   // 12/22 아이폰은 앱 나갔다 오면 소리 장치가 'interrupted'로 멈춤   // 아이폰은 누른 순간에만 소리 길이 열림
   MEET = true; talk = 0; $('dtx').textContent = ''; drv('마이크 켜는 중…'); awake(); mic.classList.add('meet'); AU.src = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjU0AAAAAAAAAAAAAAAAJAAAAAAAAAAAASDs90hvAAAAAAAAAAAAAAAAAAAA//tQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'; AU.play().catch(()=>{});   // 아이폰 소리 길 열기 (톡 누를 때)
   SPQ.length = 0; SPOKE = false; if (liveReady()){ liveStart(); return; } micOpen().then(() => say('hello')).catch(() => meetListen()); }
 function stopMeet(){ MEET = false; liveStop(); SPQ.length = 0; SPOKE = false; clearTimeout(againT); talk = 0; try{ AU.pause(); WL && WL.release(); }catch(e){} WL = null; $('drv').className = ''; clearInterval(vadT); mic.classList.remove('meet'); recStop(true); speechSynthesis.cancel(); st(); if (MS){ MS.getTracks().forEach(t => t.stop()); MS = null; } }
@@ -487,6 +487,7 @@ function liveMic(){
     LX.ws.send(JSON.stringify({realtimeInput: {audio: {mimeType: 'audio/pcm;rate=16000', data: btoa(b)}}}));
     if (LX.rq.length && !t && (!LX.busy || Date.now() - LX.busyAt > 15000) && Date.now() - LX.heard > 1500) liveNext(); };
   LX.src.connect(LX.node); LX.node.connect(z); z.connect(AC.destination);
+  setTimeout(() => { if (MEET && LIVE) plog('마이크 소리 ' + (LX.frameAt && Date.now() - LX.frameAt < 1500 ? '들어옴' : '안 들어옴') + ' (소리 장치 ' + AC.state + ')'); }, 3000);
 }
 function liveState(){ if (!MEET || !LIVE) return; if (liveTalking()){ drv('🔊 자비스', 'speak'); } else drv(LX.ok ? '말씀하세요' : '연결 중…', 'rec'); }
 function livePlay(b64){ if (LX.hush) return; const s = atob(b64), n = s.length >> 1, bf = AC.createBuffer(1, n, 24000), d = bf.getChannelData(0);
