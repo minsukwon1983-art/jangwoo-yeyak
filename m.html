@@ -500,10 +500,10 @@ function liveMsg(j){
       return {id: f.id, name: f.name, response: {result: '전달함. 짧은 한마디만 말할 것'}}; }); LX.ws.send(JSON.stringify({toolResponse: {functionResponses: rs}})); }
   const s = j.serverContent; if (!s) return;
   if (s.inputTranscription && s.inputTranscription.text){ if (!LX.you){ LX.forwarded = LX.acked = false; LX.hush = false; } LX.you += s.inputTranscription.text; LX.heard = Date.now(); $('dtx').textContent = LX.you.trim(); }
-  if (s.modelTurn) (s.modelTurn.parts || []).forEach(p => { if (p.inlineData && p.inlineData.data){ if (LX.acked && !LX.reading) return; LX.busy = true; LX.busyAt = Date.now(); livePlay(p.inlineData.data); liveState(); } });
+  if (s.modelTurn) (s.modelTurn.parts || []).forEach(p => { if (p.inlineData && p.inlineData.data){ if (LX.acked && !LX.reading && Date.now() - LX.ackedAt < 6000) return; LX.busy = true; LX.busyAt = Date.now(); livePlay(p.inlineData.data); liveState(); } });
   if (s.outputTranscription && s.outputTranscription.text){ LX.ai += s.outputTranscription.text; }
   if (s.interrupted) liveHush();
-  if (s.turnComplete){ const you = LX.you.trim(), ai = LX.ai.trim(), rd = LX.reading; if (!rd && LX.forwarded && ai) LX.acked = true;   /* '네, 처리하겠습니다'는 한 번만 */ LX.you = LX.ai = ''; LX.busy = false; LX.reading = false; LX.hush = false;
+  if (s.turnComplete){ const you = LX.you.trim(), ai = LX.ai.trim(), rd = LX.reading; if (!rd && LX.forwarded && ai){ LX.acked = true; LX.ackedAt = Date.now(); }   /* 12/22 대표 '얘기하다가 안 나옴' → 막는 건 6초만 (다음 대답 소리까지 잘리던 것) */   /* '네, 처리하겠습니다'는 한 번만 */ LX.you = LX.ai = ''; LX.busy = false; LX.reading = false; LX.hush = false;
     if (!rd && (you || ai)){ LX.hist = (LX.hist || []).concat([{you: you.slice(0, 200), ai: ai.slice(0, 200)}]).slice(-8); }
     if (!rd){ if (you && !LX.forwarded) bubble('u', you, true); if (ai && !(LX.acked && LX.ackShown === LX.sentAt)){ if (LX.acked) LX.ackShown = LX.sentAt; bubble('j', ai, true); if (!LX.forwarded) $('dtx').textContent = ai; }
       if (you && !LX.forwarded && /(확인|처리|진행|전달)\s*하겠습니다|알려\s*드리겠/.test(ai)) liveSend(you); }   // 하겠다고만 하고 안 넘겼으면 대표 말을 그대로 넘김
