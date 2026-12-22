@@ -132,6 +132,7 @@ body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(r
 #st{opacity:0}#st.rec,#st.think,#st.speak{opacity:1}#big{margin-top:7vh}
 .say textarea{padding:14px 18px;line-height:20px}
 #dend{width:100%;height:76px;border-radius:24px;border:1px solid rgba(255,77,106,.7);background:rgba(120,12,34,.75);color:#fff;font-size:23px;font-weight:800;font-family:inherit;flex:none}
+body:not(.typing) #mic{display:none!important}   /* 12/22 마이크 단추 접어 둠 — 지우지 않음 */
 </style>
 </head>
 <body>
@@ -355,7 +356,7 @@ async function ask(text, extra){
   const a = String(j.reply || '');
   if (/메인 자비스|본부|사무실 컴퓨터|알려 드릴게요/.test(a)){ waiting(); STILL = 0; if (MEET) say('ack' + (1 + (ACKN++ % 2))); } else { st(); if (a) bubble('j', a, true); if (MEET && !LIVE) again(800); }
 }
-if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); const v = $('q').value; $('q').value = ''; $('q').blur(); ask(v); mic.textContent = '🎙'; } });
+if ($('q')) $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); const v = $('q').value; $('q').value = ''; $('q').blur(); ask(v); (mic.textContent = '🎙', document.body.classList.remove('typing')); } });
 
 /* 🎙 녹음 (아이폰 홈 화면 앱에서도 되게 휴대폰 받아쓰기 대신 녹음 → 메인 컴퓨터가 글로 바꿈) */
 const mic = $('mic'); let MS = null, MR = null, CH_ = [], AC = null, AN = null, recT0 = 0, cancel = false;
@@ -385,9 +386,9 @@ mic.addEventListener('pointermove', e => { if (holding && MR && MR.state === 're
 function up(e){ if (!holding) return; holding = false; mic.classList.remove('rec');
   if (MR && MR.state === 'recording') recStop(downY - e.clientY > 70); }
 mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', up);
-mic.addEventListener('click', () => { const v = $('q').value.trim(); if (v){ $('q').value = ''; $('q').blur(); mic.textContent = '🎙'; ask(v); return; }
+mic.addEventListener('click', () => { const v = $('q').value.trim(); if (v){ $('q').value = ''; $('q').blur(); (mic.textContent = '🎙', document.body.classList.remove('typing')); ask(v); return; }
   if (Date.now() - downT < 250 || MEET) toggleMeet(); });
-$('q').addEventListener('input', () => mic.textContent = $('q').value.trim() ? '➤' : '🎙');
+$('q').addEventListener('input', () => { const t = !!$('q').value.trim(); mic.textContent = t ? '➤' : '🎙'; document.body.classList.toggle('typing', t); });   // 12/22 대표 "마이크 필요 없잖아": 마이크 단추는 접어 두고, 글을 쓸 때만 ➤ 보내기로 나옴 (말은 가운데 원)
 
 /* 🗣 회의 모드: 톡 → 말하면 저절로 끝을 알아채 보냄(1.3초 조용) → 대답을 목소리로 → 다시 듣기 */
 let MEET = false, vadT = null, againT = null, floor = .008, WL = null;
@@ -516,7 +517,7 @@ $('pic').onchange = async () => { const f = $('pic').files[0]; if (!f) return; $
   const img = await createImageBitmap(f).catch(() => null); if (!img){ bubble('j e', '사진을 못 읽었어요.', true); return; }
   const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   const url = c.toDataURL('image/jpeg', .82); const d = bubble('u', '', true); const im = new Image(); im.src = url; im.style.cssText = 'max-width:100%;border-radius:10px;display:block'; d.appendChild(im);
-  const say = ($('q').value.trim() || '이 사진 봐 줘'); $('q').value = ''; mic.textContent = '🎙';
+  const say = ($('q').value.trim() || '이 사진 봐 줘'); $('q').value = ''; (mic.textContent = '🎙', document.body.classList.remove('typing'));
   ask(say, {images: [url.split(',')[1]]}); };
 /* 🔊 켤 때·원격 조종 누를 때 소리 (12/9 대표 "열 때도 원격 조정 열 때도 누르면 부르르르 하고") — 메인 화면 아이언맨 슈트 소리를 줄여 옮김.
    아이폰은 화면을 한 번 눌러야 소리가 나서, 켤 때 "눌러서 자비스 켜기" 화면을 한 번 보여 준다. */
