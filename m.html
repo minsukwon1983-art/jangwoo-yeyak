@@ -147,6 +147,8 @@ body:not(.typing) #mic{display:none!important}   /* 12/22 마이크 단추 접�
 <div class="sum" id="sum">연결 확인 중…</div>
 <a class="remote big" href="rustdesk://7106312">🖐 메인 컴퓨터 원격 조종<small>RustDesk로 바로 열림 · 모니터 아이콘에서 1~4번 골라 크게 보기</small></a>
 <a class="remote" href="https://remotedesktop.google.com/access" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">RustDesk가 안 열리면: 예전 크롬 원격 (비상용)</a>
+<h3>📋 메인 자비스가 한 일 <small id="wlat"></small></h3>
+<div id="wlog" style="font-size:14px;line-height:1.5;max-height:46vh;overflow:auto;padding:4px 2px">불러오는 중…</div>
 <h3>비서 불빛 <small id="lsum"></small></h3>
 <div class="lights" id="lights"></div>
 <h3>우리 비서팀 <small>8팀 · 자비스 총괄</small></h3>
@@ -189,7 +191,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1222e'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1222f'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
@@ -298,7 +300,7 @@ setInterval(() => { if (MEET && waitB && !STILL && Date.now() - waitT0 > 60000){
   if (waitB) waitB.querySelector('i').textContent = Math.floor((Date.now() - waitT0)/1000) + '초'; }, 1000);
 
 /* ===== 12/18 새판: 비서 칸 → 그 비서의 버튼 ===== */
-$('mn').onclick = () => $('dr').classList.add('on'); $('drx').onclick = () => $('dr').classList.remove('on');
+$('mn').onclick = () => { $('dr').classList.add('on'); workLog(); }; $('drx').onclick = () => $('dr').classList.remove('on');
 $('dr').onclick = e => { if (e.target.id === 'dr') $('dr').classList.remove('on'); };
 const DESK = [
  ['🧠','자비스','', [['📅 오늘 예약','오늘 예약 알려 줘'],['📦 오늘 주문','오늘 들어온 주문 알려 줘'],['💰 이번 달 매출','이번 달 매출 알려 줘'],['📧 메일 확인','메일 온 거 있는지 확인해 줘']]],
@@ -578,6 +580,13 @@ async function bootLog(){
 gate.onclick = async () => { if (gate.dataset.on) return; gate.dataset.on = 1; FX.power(); talk = 1; gate.classList.add('run');
   await bootLog(); talk = 1; const vd = await FX.voice(); setTimeout(() => talk = 0, (vd || 1)*1000); gate.classList.add('off'); setTimeout(() => gate.remove(), 900); };
 document.querySelectorAll('.remote').forEach(a => a.addEventListener('click', e => { e.preventDefault(); FX.link(); talk = 1; setTimeout(() => location.href = a.href, 1100); }));</script>
-<script>requestAnimationFrame(orbDraw);</script>
+<script>requestAnimationFrame(orbDraw);
+/* 12/22 대표 "모든 업무를 밖에서도 볼 수 있게": 메인 자비스가 한 일(커밋·진행 메모)을 ☰ 메뉴에 */
+async function workLog(){ try{ const j = await (await fetch('/api/blob?k=worklog', {cache: 'no-store'})).json(); if (!j || !j.ok || !j.data) return; const d = JSON.parse(j.data); const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('wlat').textContent = d.at + ' 기준';
+  $('wlog').innerHTML = (d.done || []).map(x => `<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.6;font-size:12px;margin-right:6px">${esc(x.t)}</span>${esc(x.x)}</div>`).join('') + ((d.notes || []).length ? '<div style="margin-top:10px;opacity:.75;font-size:13px">' + d.notes.map(esc).join('<br>') + '</div>' : '') || '아직 기록이 없어요';
+}catch(e){} }
+setInterval(() => { if ($('dr').classList.contains('on')) workLog(); }, 60000);
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="icon" href="mic-192.png">
 <title>장우 본부</title>
-<script src="hud-remote.js?v=1797916227"></script>
+<script src="hud-remote.js?v=1797936476"></script>
 <script>window.__err=[];addEventListener('error',e=>{const src=e.target&&e.target.src||'';if(/hq3d|three/.test(src)){const n=Number(sessionStorage.hq3dTry||0);if(n<3){sessionStorage.hq3dTry=n+1;setTimeout(()=>location.reload(),1500)}}__err.push(String(e.message||src||'?'));document.title='장우 본부 · 오류: '+__err.slice(-1)[0].slice(0,120)},true);
 setTimeout(()=>{try{const L=JSON.parse(localStorage.hq3dLog||'[]');if(L.length)document.title='장우 본부 · 기록 '+L.slice(-3).join(' / ')}catch(e){}},3000);
 addEventListener('unhandledrejection',e=>{__err.push(String(e.reason));document.title='장우 본부 · 오류: '+String(e.reason).slice(0,120)});</script>
@@ -330,7 +330,7 @@ setTimeout(rollAll, 2500); setInterval(rollAll, 15000);
 </script>
 <script type="module" src="./lib/hq3d.js?v=16"></script>
 <script src="./lib/fx-show.js?v=1"></script>
-<script>(()=>{let S={on:false,t0:0,conns:[]};const pf=window.fetch.bind(window);const J=o=>new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}});const cs=async()=>{try{return (await (await pf("/api/status",{cache:"no-store"})).json()).conns||[]}catch(e){return []}};window.fetch=async(u,o)=>{const x=String(u);if(x.startsWith("./standby.json"))return J(S);if(x.startsWith("/api/show")){const on=!S.on;S={on,t0:Date.now(),conns:on?[]:await cs()};return J({ok:true})}if(x.startsWith("/api/lock/status"))return J({set:true,locked:false});if(x.startsWith("/api/recheck"))return J({conns:await cs()});return pf(u,o)};})();</script><script src="./lib/standby.js?v=1797916227"></script>
+<script>(()=>{let S={on:false,t0:0,conns:[]};const pf=window.fetch.bind(window);const J=o=>new Response(JSON.stringify(o),{headers:{"Content-Type":"application/json"}});const cs=async()=>{try{return (await (await pf("/api/status",{cache:"no-store"})).json()).conns||[]}catch(e){return []}};window.fetch=async(u,o)=>{const x=String(u);if(x.startsWith("./standby.json"))return J(S);if(x.startsWith("/api/show")){const on=!S.on;S={on,t0:Date.now(),conns:on?[]:await cs()};return J({ok:true})}if(x.startsWith("/api/lock/status"))return J({set:true,locked:false});if(x.startsWith("/api/recheck"))return J({conns:await cs()});return pf(u,o)};})();</script><script src="./lib/standby.js?v=1797936476"></script>
 <script>/* 가운데 상징 누르면 1·2·3·4 전체 대기화면 (대표가 손으로 할 때만) · 오른쪽 클릭 메뉴 안 뜨게 */
 document.addEventListener('contextmenu', e => e.preventDefault());
 /* 3D가 8초 넘게 안 그려지면 화면을 다시 불러온다 (대기화면일 때는 제외) */
@@ -354,5 +354,5 @@ document.addEventListener('click', e => {
   window.jvStandbyToggle && jvStandbyToggle();
 });</script>
 <script>addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});},true);addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}});</script>
-<script>window.JV_BUILD='1797916227';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
+<script>window.JV_BUILD='1797936476';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
 </body></html>
