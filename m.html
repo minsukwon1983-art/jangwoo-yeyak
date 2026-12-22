@@ -399,7 +399,7 @@ document.addEventListener('visibilitychange', async () => { if (!document.hidden
     if (dead){ try{ MS = null; await micOpen(); try{ LX.node && LX.node.disconnect(); LX.src && LX.src.disconnect(); }catch(e){} if (AC && AC.state === 'suspended') await AC.resume(); liveMic(); }
       catch(e){ drv('마이크가 꺼졌어요 · 원을 다시 눌러 주세요', 'think'); } }
     else if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
-    if (LX.ws && LX.ws.readyState > 1) liveOpen();
+    if (!LX.ws || LX.ws.readyState > 1 || !LX.ok) liveOpen();
   } else if (!talk) again(500); } });
 async function meetListen(){
   if (!MEET || LIVE || talk || (MR && MR.state === 'recording')) return;
@@ -440,7 +440,7 @@ async function liveFetch(){ if (document.hidden && LX.cfg) return; try{ const j 
 liveFetch(); setInterval(liveFetch, 120e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) liveFetch(); });
 const liveReady = () => !!(LX.cfg && window.WebSocket && Date.now() - LX.cfg.at < 25*60e3);
 function liveStart(){
-  LIVE = true; Object.assign(LX, {q: [], rq: [], you: '', ai: '', ask: '', fail: 0, until: 0, hush: false, handle: ''}); drv('연결 중…');
+  LIVE = true; Object.assign(LX, {q: [], rq: [], you: '', ai: '', ask: '', fail: 0, until: 0, hush: false, handle: '', hist: []}); drv('연결 중…');
   liveOpen();
   micOpen().then(() => { if (!MEET) return; liveMic(); }).catch(() => { bubble('j e', '마이크 허락이 필요해요. 설정 › Safari › 마이크 › 허용으로 바꿔 주세요.', true); stopMeet(); });
 }
@@ -449,15 +449,18 @@ function liveOpen(){
   const ws = LX.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(c.token));
   ws.binaryType = 'arraybuffer';
   const tm = setTimeout(() => { if (!LX.ok && LX.ws === ws) liveFail(); }, 6000);
-  ws.onopen = () => ws.send(JSON.stringify({setup: Object.assign({}, c.setup, {sessionResumption: LX.handle ? {handle: LX.handle} : {}})}));   // 12/22 끊겨도 앞 대화 이어 붙임
+  ws.onopen = () => { ws.resumed = !!LX.handle; ws.send(JSON.stringify({setup: Object.assign({}, c.setup, {sessionResumption: LX.handle ? {handle: LX.handle} : {}})})); };   // 12/22 끊겨도 앞 대화 이어 붙임
   ws.onmessage = e => { let j; try{ j = JSON.parse(typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data)); }catch(x){ return; }
     if (LX.ws !== ws) return;
-    if (j.setupComplete){ clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0; if (first) liveHello(); liveState(); return; }
+    if (j.setupComplete){ clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0;
+      if (!first && LX.hist && LX.hist.length && !ws.resumed){ try{ ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(연결이 잠깐 끊겼다 다시 붙음. 앞에서 나눈 대화 — 기억만 하고 대답하지 말 것)\n' + LX.hist.map(h => '대표: ' + h.you + (h.ai ? '\n자비스: ' + h.ai : '')).join('\n')}]}], turnComplete: false}})); }catch(e){} }   // 12/22 대표 "이전 대화 기록이 없대"
+      if (first) liveHello(); liveState(); return; }
     liveMsg(j); };
   ws.onclose = () => { clearTimeout(tm); if (LX.ws === ws && MEET && LIVE) liveFail(); };
 }
 async function liveFail(){   // 끊기면 바로 다시, 세 번 안 되면 예전 방식으로
-  if (LX.fail >= 1) LX.handle = '';   // 12/22 이어 붙이기가 안 되면 새 대화로
+  if (document.hidden){ LX.ok = false; try{ LX.ws.onclose = null; LX.ws.close(); }catch(e){} return; }   // 화면 꺼짐: 돌아오면 visibilitychange 가 다시 붙임
+  if (LX.fail >= 1) LX.handle = '';   // 12/22 이어 붙이기가 안 되면 새 대화로 (앞 대화는 hist 로 넣음)
   LX.ok = false; try{ LX.ws.onclose = null; LX.ws.close(); }catch(e){}
   if (++LX.fail <= 3){ drv('다시 연결 중…', 'think'); await wait(LX.fail > 1 ? 1200 : 200); if (LX.fail > 1) await liveFetch(); if (MEET && LIVE) liveOpen(); return; }
   liveStop(); if (MEET){ bubble('j', '실시간 연결이 안 돼 예전 방식으로 바꿨어요.', true); again(200); }
@@ -500,6 +503,7 @@ function liveMsg(j){
   if (s.outputTranscription && s.outputTranscription.text){ LX.ai += s.outputTranscription.text; }
   if (s.interrupted) liveHush();
   if (s.turnComplete){ const you = LX.you.trim(), ai = LX.ai.trim(), rd = LX.reading; if (!rd && LX.forwarded && ai) LX.acked = true;   /* '네, 처리하겠습니다'는 한 번만 */ LX.you = LX.ai = ''; LX.busy = false; LX.reading = false; LX.hush = false;
+    if (!rd && (you || ai)){ LX.hist = (LX.hist || []).concat([{you: you.slice(0, 200), ai: ai.slice(0, 200)}]).slice(-8); }
     if (!rd){ if (you && !LX.forwarded) bubble('u', you, true); if (ai && !(LX.acked && LX.ackShown === LX.sentAt)){ if (LX.acked) LX.ackShown = LX.sentAt; bubble('j', ai, true); if (!LX.forwarded) $('dtx').textContent = ai; }
       if (you && !LX.forwarded && /(확인|처리|진행|전달)\s*하겠습니다|알려\s*드리겠/.test(ai)) liveSend(you); }   // 하겠다고만 하고 안 넘겼으면 대표 말을 그대로 넘김
     liveState(); }
