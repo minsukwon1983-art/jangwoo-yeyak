@@ -147,7 +147,7 @@ body:not(.typing) #mic{display:none!important}   /* 12/22 마이크 단추 접�
 <div class="sum" id="sum">연결 확인 중…</div>
 <a class="remote big" href="rustdesk://7106312">🖐 메인 컴퓨터 원격 조종<small>RustDesk로 바로 열림 · 모니터 아이콘에서 1~4번 골라 크게 보기</small></a>
 <a class="remote" href="https://remotedesktop.google.com/access" style="display:block;text-align:center;margin-top:6px;font-size:13px;opacity:.85">RustDesk가 안 열리면: 예전 크롬 원격 (비상용)</a>
-<details class="remote" style="display:block;margin-top:10px;padding:10px 12px;font-size:13px;text-align:left"><summary style="font-weight:700;font-size:14px">⌚ 워치 자비스 만들기 (복사 버튼)</summary>
+<details style="display:block;margin-top:10px;padding:10px 12px;font-size:13px;text-align:left;border:1px solid #3fe0ff55;border-radius:12px;color:#dff9ff"><summary style="font-weight:700;font-size:14px">⌚ 워치 자비스 만들기 (복사 버튼)</summary>
 <div style="margin-top:8px;line-height:1.7">단축어 앱에서 쓸 값입니다. 눌러서 복사하세요.</div>
 <button type="button" onclick="wcopy(this,'https://script.google.com/macros/s/AKfycbwPOkSzu48JYIuWm_2B0cKNOdfr_rwQ3VTt1shG05Ew1wMB92dqQj2maYzbq36Mw0-_/exec')" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #3fe0ff55;background:#0b2230;color:#dff9ff;font-size:14px">① 주소 복사</button>
 <button type="button" onclick="wcopy(this,localStorage.getItem('jv_key')||localStorage.getItem('jw_k')||localStorage.getItem('jc_k')||'')" style="display:block;width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid #3fe0ff55;background:#0b2230;color:#dff9ff;font-size:14px">② 열쇠 복사</button>
@@ -197,7 +197,7 @@ function teams(){ const find = k => CONNS.filter(c => String(c.name || '').inclu
   $('teams').innerHTML = TEAMS.map(([n, L]) => { const bad = L.filter(k => find(k).some(c => c.ok === false));
     return `<div class="tm2 ${bad.length ? 'no' : ''}"><b>${n}<i></i></b><small>${bad.length ? '<em>확인 필요: ' + bad.join(', ') + '</em>' : '정상 · ' + L.slice(0, 3).join(' · ')}</small></div>`; }).join(''); }const FIRST = load(); setInterval(load, 30000);
 // VER_CHECK 12/9: 홈 화면 앱이 예전 화면을 붙잡고 있지 않게 — 새 판이 올라오면 저절로 새로 엶
-const PAGEVER = '1223a'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
+const PAGEVER = '1223b'; async function verCheck(){ try{ const t = await (await fetch('m.html?nc=' + Date.now(), {cache: 'no-store'})).text(); const m = t.match(/PAGEVER = '(\w+)'/); if (m && m[1] !== PAGEVER) location.replace(location.pathname + '?k=' + encodeURIComponent(localStorage.getItem('jv_key') || '') + '&v=' + m[1]); }catch(e){} }
 verCheck(); setInterval(verCheck, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(); });
 $('rf').onclick = async () => { $('rf').classList.add('spin'); $('mainS').textContent = '새로 확인하는 중…'; await load(true); $('rf').classList.remove('spin'); };   // 12/9 대표 '새로고침이 있어야 정상인지 바로 확인'
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
