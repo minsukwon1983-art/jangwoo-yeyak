@@ -298,7 +298,7 @@ async function pollResults(){
     const raw = String(r.text || ''), sayT = (raw.match(/#say:([^\n]*)/) || [])[1] || '', tx = raw.replace(/\n?#(job:\S*|say:[^\n]*)/g, '').trim();
     if (tx.startsWith('🎙')){ bubble('u', tx, true); if (MEET) $('dtx').textContent = tx; if (/잘 안 들렸/.test(tx)){ if (waitB){ waitB.remove(); waitB = null; } st(); if (MEET) say('again'); } return; }
     const bb = bubble('j hq', tx, true); okCard(bb, tx, r.id); if (!MEET){ talk = 1; setTimeout(() => talk = 0, 1500); st(); }
-    if (!pending) $('core').classList.remove('busy'); if (MEET && LIVE) liveRead(sayT || tx.split('\n')[0].slice(0, 90), tx); else if (MEET) say({id: r.id, text: tx}); });
+    if (!pending){ $('core').classList.remove('busy'); try{ LX.pend = null; }catch(e){} } if (MEET && LIVE) liveRead(sayT || tx.split('\n')[0].slice(0, 90), tx); else if (MEET) say({id: r.id, text: tx}); });
   localStorage.setItem('jv_seen', SEEN);
 }
 (async function loop(){ if (!document.hidden) try{ await Promise.race([pollResults(), wait(12000)]); }catch(e){} setTimeout(loop, pending ? 1000 : 2500); })();   // 12/18 기다리는 중엔 1초마다
@@ -475,6 +475,7 @@ function liveOpen(){ LX.openAt = Date.now();
     if (LX.ws !== ws) return;
     if (j.setupComplete){ plog('준비 끝'); clearTimeout(tm); LX.ok = true; const first = !LX.hello; LX.hello = true; LX.fail = 0;
       if ((!first || LX.carry) && LX.hist && LX.hist.length && !ws.resumed){ LX.carry = false; try{ ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(연결이 잠깐 끊겼다 다시 붙음. 앞에서 나눈 대화 — 기억만 하고 대답하지 말 것)\n' + LX.hist.map(h => '대표: ' + h.you + (h.ai ? '\n자비스: ' + h.ai : '')).join('\n')}]}], turnComplete: false}})); }catch(e){} }   // 12/22 대표 "이전 대화 기록이 없대"
+      if (LX.pend && !ws.resumed) setTimeout(liveNote, 300);   // 원을 껐다 켜도 맡긴 일을 기억
       if (first) liveHello(); liveState(); return; }
     liveMsg(j); };
   ws.onclose = ev => { plog('연결 닫힘 ' + ev.code + ' ' + String(ev.reason || '').slice(0, 80)); clearTimeout(tm); if (LX.ws === ws && MEET && LIVE) liveFail(); };
@@ -515,7 +516,10 @@ function liveNext(){ const t = LX.rq.shift(); LX.busy = true; LX.reading = true;
   LX.ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(결과) ' + t}]}], turnComplete: true}})); }
 function liveSend(task){ plog('넘김 ' + String(task || '').slice(0, 30)); task = String(task || '').trim(); const k = task.replace(/[\s.,?!]/g, ''); if (!k || LX.forwarded || (k === LX.sent && Date.now() - LX.sentAt < 15000)) return;   // 같은 말 두 번 넘기지 않음
   LX.forwarded = true; LX.sent = k; LX.sentAt = Date.now();
-  if (LX.ask && Date.now() - LX.askAt < 180e3 && k.length < 16) task += ' (방금 물은 것: "' + LX.ask + '")'; LX.ask = ''; ask(task); }
+  if (LX.ask && Date.now() - LX.askAt < 180e3 && k.length < 16) task += ' (방금 물은 것: "' + LX.ask + '")'; LX.ask = ''; ask(task);
+  LX.pend = {task: task.slice(0, 200), at: Date.now()}; setTimeout(liveNote, 2500); }   // 12/25 맡긴 일을 실시간 자비스가 알게 (모르고 '정상 대기 중'이라 지어냄)
+function liveNote(){ const p = LX.pend; if (!p || !LIVE || !LX.ok || !LX.ws || Date.now() - p.at > 15*60e3) return;
+  try{ LX.ws.send(JSON.stringify({clientContent: {turns: [{role: 'user', parts: [{text: '(상태) 대표가 시킨 일 "' + p.task + '" 을 ' + new Date(p.at).toTimeString().slice(0, 5) + '에 메인 자비스에게 넘겼고 아직 처리 중이다. 결과는 아직 없다. 이 글은 읽지 말고 기억만 할 것.'}]}], turnComplete: false}})); plog('상태 알림 넣음'); }catch(e){} }
 function liveMsg(j){
   if (j.sessionResumptionUpdate && j.sessionResumptionUpdate.newHandle) LX.handle = j.sessionResumptionUpdate.newHandle;
   if (j.goAway){ LX.fail = 0; liveOpen(); return; }   // 구글이 10분마다 끊기 전 알려 줌 → 새로 붙음
