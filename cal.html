@@ -238,11 +238,13 @@ body{zoom:1.1}   /* 12/1 대표 "글씨 크게" — 화면 전체 10% 크게 */
   <button data-t="margin" id="tbm" hidden><span class="i">💰</span>마진</button>
   <button data-t="offline" id="tbo" hidden><span class="i">🏪</span>오프라인</button>
   <button data-t="gift" id="tbg" hidden><span class="i">🎁</span>선물</button>
+  <button data-t="card" id="tbc" hidden><span class="i">💳</span>선불카드</button>
 </nav></div>
 <div class="srch" id="srch" hidden>
   <div class="bx"><button class="ib" id="sx">←</button><input id="sq" type="search" placeholder="이름 또는 전화번호 뒤 4자리" enterkeyhint="search"></div>
   <div id="sr"><div class="hint">예: 김철수, 5678</div></div>
 </div>
+<script src="pp.js?v=1"></script>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbwPOkSzu48JYIuWm_2B0cKNOdfr_rwQ3VTt1shG05Ew1wMB92dqQj2maYzbq36Mw0-_/exec";
 var DAYS = ["일","월","화","수","목","금","토"];
@@ -260,7 +262,7 @@ var HOL = {
 var q = new URLSearchParams(location.search), K = q.get("k") || "", V = q.get("v") || "";
 try { if (K || V) { localStorage.setItem("jc_k", K); localStorage.setItem("jc_v", V); } else { K = localStorage.getItem("jc_k") || ""; V = localStorage.getItem("jc_v") || ""; } } catch (e) {}
 try { if (K && localStorage.getItem("jw_k")) document.getElementById("fab").style.display = "flex"; } catch (e) {}
-if (!(V && !K)) { document.getElementById("tbm").hidden = false; document.getElementById("tbo").hidden = false; document.getElementById("tbg").hidden = false; [].forEach.call(document.querySelectorAll(".hq-x"), function (b) { b.remove(); }); }  // 12/1 대표: 임원판은 이번 주·달력·통계 지움 (직원 링크엔 남김)  // 💰 마진 탭은 임원 링크·본사 로그인만 (직원용 링크엔 안 보임)
+if (!(V && !K)) { document.getElementById("tbm").hidden = false; document.getElementById("tbo").hidden = false; document.getElementById("tbg").hidden = false; document.getElementById("tbc").hidden = false; [].forEach.call(document.querySelectorAll(".hq-x"), function (b) { b.remove(); }); }  // 12/1 대표: 임원판은 이번 주·달력·통계 지움 (직원 링크엔 남김)  // 💰 마진 탭은 임원 링크·본사 로그인만 (직원용 링크엔 안 보임)
 
 /* ---------- 로그인 (링크 열쇠가 없을 때: 예전 "장우가든 예약" 앱처럼 발주 앱 본사 계정으로) ---------- */
 var FIREBASE_API_KEY = "AIzaSyD1gPJ1VR0EEEDbi8drWSp5Zew9c2gvTo4";   // 파이어베이스 웹 키 (공개용, 비밀 아님)
@@ -351,11 +353,13 @@ function need(months, force) { return Promise.all(months.map(function (m) { retu
 function rowsOn(ds) { return (cache[ym(ds)] || []).filter(function (r) { return r.date === ds; }); }
 
 function go(force) {
+  if (window.PP && tab !== "card") PP.leave();
   if (force) OF = null;   // ↻ 누르면 매출도 새로
   if (!K && !V && !ls("jw_refresh") && !idToken) { showLogin(); return; }
   if (tab === "margin") { marginOpen(); return; }
   if (tab === "offline") { offlineOpen(); return; }
   if (tab === "gift") { giftOpen(force); return; }
+  if (tab === "card") { cardOpen(force); return; }   // 💳 VIP 선물 선불카드 (12/28 대표 "선물탭 옆", pp.js)
   var ms = [];
   if (tab === "today") ms = [ym(todayStr()), ym(add(todayStr(), 1))];
   if (tab === "week") ms = [ym(wkStart), ym(add(wkStart, 6))];
@@ -601,7 +605,7 @@ document.addEventListener("touchend", function (e) {
   else if (tab === "week") wkGo(dx < 0 ? 7 : -7);
 }, { passive: true });
 // 다시 열 때마다 새로
-document.addEventListener("visibilitychange", function () { if (!document.hidden) { cache = {}; go(true); } });
+document.addEventListener("visibilitychange", function () { if (!document.hidden) { cache = {}; if (tab !== "card") go(true); } });
 setInterval(function () { if (!document.hidden && tab === "today") draw(); }, 60000);   // "몇 분 뒤" 새로 계산
 go();
 </script>
@@ -936,6 +940,16 @@ document.addEventListener("click", function (e) {
     t.disabled = true; gfPost({ op: "cancel", id: t.getAttribute("data-cx") }).then(function (r) { gfShow(r); giftOpen(true); }, function () { t.disabled = false; });
   }
 });
+/* ---------- 💳 VIP 선물 선불카드 (임원만, 2026-12-28). 화면은 pp.js, 서버는 선불카드.gs ---------- */
+window.ppAuthFail = function (e) { return authFail(e); };
+function cardOpen(force) {
+  document.querySelector(".tb").hidden = false;
+  if (!window.PP) { app.innerHTML = head() + '<div class="msg">화면을 못 불러왔어요. ↻ 를 눌러 주세요.</div>'; return; }
+  PP.tab(app, head(), function () {
+    if (K) return Promise.resolve({ key: K });
+    return ensureToken().then(function (ok) { if (!ok) throw new Error("login"); return { token: idToken }; });
+  }, force);
+}
 </script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>장우가든 선물카드</title><link rel="icon" href="logo-192.png"><style>body{margin:0;background:#faf6ef;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.lg{display:block;height:84px;margin:0 auto;padding:12px 0 8px;box-sizing:content-box}</style></head>
+<body><img class="lg" src="hd-garden.png" alt="장우가든"><div id="app"></div><script src="pp.js?v=1"></script><script>
+var c = (new URLSearchParams(location.search).get("c") || "").toUpperCase();
+if (/^[A-Z0-9]{20}$/.test(c)) PP.card(document.getElementById("app"), c);
+else document.getElementById("app").innerHTML = '<p style="text-align:center;padding:20px;font-size:18px">카드 QR을 다시 찍어 주세요.</p>';
+</script></body></html>
