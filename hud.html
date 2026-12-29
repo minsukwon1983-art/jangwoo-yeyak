@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="icon" href="mic-192.png">
 <title>장우 본부</title>
-<script src="hud-remote.js?v=1798500109"></script>
+<script src="hud-remote.js?v=1798586462"></script>
 <script>window.__err=[];addEventListener('error',e=>{const src=e.target&&e.target.src||'';if(/hq3d|hq-robot|three/.test(src)){const n=Number(sessionStorage.hq3dTry||0);if(n<3){sessionStorage.hq3dTry=n+1;setTimeout(()=>location.reload(),1500)}}__err.push(String(e.message||src||'?'));document.title='장우 본부 · 오류: '+__err.slice(-1)[0].slice(0,120)},true);
 setTimeout(()=>{try{const L=JSON.parse(localStorage.hq3dLog||'[]');if(L.length)document.title='장우 본부 · 기록 '+L.slice(-3).join(' / ')}catch(e){}},3000);
 addEventListener('unhandledrejection',e=>{__err.push(String(e.reason));document.title='장우 본부 · 오류: '+String(e.reason).slice(0,120)});</script>
@@ -297,7 +297,8 @@ async function load() {
     if (warn) flag['예약팀'] = 1;
 
     const sh = S.ship || {}, sp = ['네이버', '자사몰', '카카오'].map(k => sh[k]);
-    if (sp.some(v => v != null)) { const n = sp.reduce((a, b) => a + (b || 0), 0); rep['판매팀'] = `${sh['공구'] ? sh['공구'] + ' · ' : ''}보낼 택배 ${n}건 (네이버 ${sh['네이버'] ?? '—'} · 자사몰 ${sh['자사몰'] ?? '—'} · 카카오 ${sh['카카오'] ?? '—'})`; }
+    if (sp.some(v => v != null)) { const n = sp.reduce((a, b) => a + (b || 0), 0); const gg = /^(\S+) 공구 (\S+) (\S+)(?: (\S+원))?(.*)$/.exec(sh['공구'] || '');   // 12/29 대표 "대장언니 얼마팔았는지" → 공구 중에는 금액이 맨 앞
+      rep['판매팀'] = `${gg ? `${gg[1]} ${gg[4] ? gg[4] + ' · ' : ''}${gg[2]} ${gg[3]}${gg[5]} · ` : ''}보낼 ${n}건 (자사몰 ${sh['자사몰'] ?? '—'}·네이버 ${sh['네이버'] ?? '—'}·카카오 ${sh['카카오'] ?? '—'})`; }
 
     const ig = S.mkt && S.mkt.instagram, yt = S.mkt && S.mkt.youtube;
     if (ig) { if (ig.followers != null) countUp($('s-fol'), ig.followers); else $('s-fol').textContent = '—';
@@ -340,7 +341,7 @@ async function load() {
     let line = rep[k] || (o.what ? `최근: ${o.what}` : (x.job || '—')), warn = !!flag[k];
     if (o.bad && o.bad.length) { line = '확인 필요: ' + o.bad.join(', '); warn = true; }
     if (!rep[k] && line !== '—') rep[k] = line;
-    return `<div class="tr"><div class="ic">${ICON[k]}</div><b>${k}</b><span class="tm ${last ? '' : 'na'}">${last ? '마지막 ' + last : '기록 없음'}</span><p class="${warn ? 'warn' : ''}">${esc(line)}</p></div>`; }).join('');
+    return `<div class="tr"><div class="ic">${ICON[k]}</div><b>${k}</b><span class="tm ${last ? '' : 'na'}">${k === '판매팀' && S && S.updated && S.updated.ship ? S.updated.ship + ' 기준' : last ? '마지막 ' + last : '기록 없음'}</span><p class="${warn ? 'warn' : ''}">${esc(line)}</p></div>`; }).join('');
   { const rows = $('teams').children; if (rows[popI]) rows[popI].classList.add('pop'); }
   if (!firstTeams) for (const r of $('teams').children) r.style.animation = 'none', r.querySelector('.ic').style.animation = '';
   $('tt-at').textContent = `${hm} 기준`;
@@ -375,7 +376,7 @@ setTimeout(rollAll, 2500); setInterval(rollAll, 15000);
 </script>
 <script type="module" src="./lib/hq-robot3.js?v=1"></script>
 <script src="./lib/fx-show.js?v=1"></script>
-<script src="./lib/standby.js?v=23"></script><script>(function k(n){setTimeout(function(){if(document.getElementById("jvsb")||n>9)return;var s=document.createElement("script");s.src="./lib/standby.js?v=23&r="+n;document.body.appendChild(s);k(n+1)},3000)})(0)</script>
+<script src="./lib/standby.js?v=24"></script><script>(function k(n){setTimeout(function(){if(document.getElementById("jvsb")||n>9)return;var s=document.createElement("script");s.src="./lib/standby.js?v=24&r="+n;document.body.appendChild(s);k(n+1)},3000)})(0)</script>
 <script>/* 가운데 상징 누르면 1·2·3·4 전체 대기화면 (대표가 손으로 할 때만) · 오른쪽 클릭 메뉴 안 뜨게 */
 document.addEventListener('contextmenu', e => e.preventDefault());
 /* 3D가 8초 넘게 안 그려지면 화면을 다시 불러온다 (대기화면일 때는 제외) */
@@ -399,6 +400,8 @@ document.addEventListener('click', e => {
   window.jvStandbyToggle && jvStandbyToggle();
 });</script>
 
+<script>/* 12/29 화면 코드를 고치면 1분 안에 스스로 새 판으로 (껐다 켜지 않게). 서버가 잠깐 꺼진 때는 그대로 둔다 */
+(() => { let v = null; setInterval(async () => { try { const r = await fetch('/hq.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const x = await r.text(); if (!/<\/html>|id="teams"/.test(x)) return; if (v !== null && x !== v) location.reload(); v = x; } catch (e) {} }, 60000); })();</script>
 <script>addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});},true);addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}});</script>
-<script>window.JV_BUILD='1798500109';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
+<script>window.JV_BUILD='1798586462';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
 </body></html>
