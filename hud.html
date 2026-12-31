@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="icon" href="mic-192.png">
 <title>장우 본부</title>
-<script src="hud-remote.js?v=1798672580"></script>
+<script src="hud-remote.js?v=1798759493"></script>
 <script>window.__err=[];addEventListener('error',e=>{const src=e.target&&e.target.src||'';if(/hq3d|hq-robot|three/.test(src)){const n=Number(sessionStorage.hq3dTry||0);if(n<3){sessionStorage.hq3dTry=n+1;setTimeout(()=>location.reload(),1500)}}__err.push(String(e.message||src||'?'));document.title='장우 본부 · 오류: '+__err.slice(-1)[0].slice(0,120)},true);
 setTimeout(()=>{try{const L=JSON.parse(localStorage.hq3dLog||'[]');if(L.length)document.title='장우 본부 · 기록 '+L.slice(-3).join(' / ')}catch(e){}},3000);
 addEventListener('unhandledrejection',e=>{__err.push(String(e.reason));document.title='장우 본부 · 오류: '+String(e.reason).slice(0,120)});</script>
@@ -274,7 +274,8 @@ async function load() {
     if (L.length) { const tot = L.reduce((a, b) => a + (b.today || 0), 0), yt = L.reduce((a, b) => a + (b.yday || 0), 0);
       // 12/25: 포스를 못 읽은 날 '0만원'이 진짜처럼 보였다 → 마지막 읽은 시각이 지금보다 늦거나(어제 것) 90분 넘게 묵었으면 오늘 숫자는 안 띄운다
       const ra = String(S.money.readAt || ''), rm = /^\d\d:\d\d$/.test(ra) ? (+ra.slice(0, 2)) * 60 + (+ra.slice(3)) : null, nm = now.getHours() * 60 + now.getMinutes();
-      const stale = rm == null || rm > nm + 5 || (nm - rm > 90 && nm >= 630 && nm <= 1290);
+      // 12/31: 밤 9시 반 뒤에는 위 조건이 풀려 '0만원'이 다시 나왔다 → 오늘·어제가 모두 0이면 못 읽은 것
+      const stale = (!tot && !yt) || rm == null || rm > nm + 5 || (nm - rm > 90 && nm >= 630 && nm <= 1290);
       if (stale) {
         $('rev').className = ''; $('rev').innerHTML = '<small>포스 못 읽는 중</small>';
         $('m-a').textContent = '—'; $('m-b').textContent = '—'; $('m-y').textContent = yt ? won(yt) + '원' : '—';
@@ -403,5 +404,5 @@ document.addEventListener('click', e => {
 <script>/* 12/29 화면 코드를 고치면 1분 안에 스스로 새 판으로 (껐다 켜지 않게). 서버가 잠깐 꺼진 때는 그대로 둔다 */
 (() => { let v = null; setInterval(async () => { try { const r = await fetch('/hq.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const x = await r.text(); if (!/<\/html>|id="teams"/.test(x)) return; if (v !== null && x !== v) location.reload(); v = x; } catch (e) {} }, 60000); })();</script>
 <script>addEventListener('pointerdown',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});},true);addEventListener('keydown',e=>{if(e.key==='F11'){e.preventDefault();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}});</script>
-<script>window.JV_BUILD='1798672580';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
+<script>window.JV_BUILD='1798759493';setInterval(async()=>{try{const t=await (await fetch('hud.html?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/JV_BUILD='(\d+)'/);if(m&&m[1]!==window.JV_BUILD&&!document.documentElement.classList.contains('jvsbon'))location.replace(location.pathname+'?full=1&b='+m[1]);}catch(e){}},300000);</script>
 </body></html>
